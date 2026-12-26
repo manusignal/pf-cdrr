@@ -4,118 +4,395 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>OctiEngine WASM — Zero-Install 60-FPS Browser PCB Autorouter (Apache-2.0)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
+  /* Generated via ui-ux-pro-max-skill: Dark Mode (OLED) + Developer Mono (JetBrains Mono / IBM Plex Sans) */
   :root {
-    --bg: #0b1117; --panel: #111923; --border: #233040;
-    --text: #e6edf3; --muted: #8b9bb0; --accent: #2ec4b6;
-    --fcu: #e63946; --in1: #f4b942; --in2: #2ec4b6; --bcu: #3a86ff;
-    --ok: #22c55e; --warn: #f59e0b; --err: #f43f5e;
+    --color-background: #0B1120;
+    --color-surface: #0F172A;
+    --color-card: #162033;
+    --color-muted: #1E293B;
+    --color-border: #334155;
+    --color-border-subtle: #243247;
+    --color-foreground: #F8FAFC;
+    --color-muted-foreground: #94A3B8;
+    --color-accent: #22C55E;
+    --color-accent-hover: #16A34A;
+    --color-on-accent: #052E16;
+    --color-ring: #38BDF8;
+    --color-warn: #F59E0B;
+    --color-destructive: #EF4444;
+    --font-heading: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --font-body: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --t-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
   }
+
   * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
   body {
-    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
-    background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+    font-family: var(--font-body);
+    background: var(--color-background);
+    color: var(--color-foreground);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
   }
+
+  /* Custom dark scrollbars (no harsh white native chrome) */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--color-background); }
+  ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+  /* Visible accessible focus rings */
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+
+  /* Toolbar Header */
   header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 18px; background: var(--panel); border-bottom: 1px solid var(--border); gap: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border-subtle);
+    flex-wrap: wrap;
+    flex-shrink: 0;
   }
-  .brand { display: flex; align-items: center; gap: 10px; }
-  .pill {
-    font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
-    background: rgba(46, 196, 182, 0.16); color: var(--accent); border: 1px solid rgba(46, 196, 182, 0.4);
+  body.embedded .brand { display: none; }
+  body.embedded header { padding: 8px 12px; }
+
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-mark {
+    width: 32px; height: 32px; border-radius: var(--radius-md);
+    background: var(--color-card); border: 1px solid var(--color-border);
+    display: grid; place-items: center; color: var(--color-accent); flex-shrink: 0;
   }
-  .title { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
-  .sub { font-size: 12px; color: var(--muted); }
-  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .brand-title {
+    font-family: var(--font-heading); font-weight: 700; font-size: 14px;
+    color: var(--color-foreground); letter-spacing: -0.02em;
+  }
+  .brand-sub { font-size: 12px; color: var(--color-muted-foreground); }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex: 1;
+    justify-content: flex-end;
+  }
+  body.embedded .controls { justify-content: space-between; }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
   select, button, label.file-btn {
-    background: #182330; color: var(--text); border: 1px solid var(--border);
-    border-radius: 7px; padding: 7px 11px; font-size: 12.5px; font-weight: 600; cursor: pointer;
-    transition: border-color .15s, background .15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 12px;
+    background: var(--color-card);
+    color: var(--color-foreground);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--t-fast), border-color var(--t-fast), opacity var(--t-fast);
+    white-space: nowrap;
   }
-  select:hover, button:hover, label.file-btn:hover { border-color: var(--accent); }
-  button.primary { background: linear-gradient(135deg, #0d9488, #2563eb); border: none; color: #fff; }
-  button.primary:disabled { opacity: 0.5; cursor: not-allowed; }
+  select { padding-right: 28px; font-weight: 500; max-width: 310px; }
+  select:hover, button:hover:not(:disabled), label.file-btn:hover {
+    background: var(--color-muted);
+    border-color: #64748B;
+  }
+  button.primary {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    border-color: var(--color-accent);
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 12.5px;
+    letter-spacing: -0.01em;
+  }
+  button.primary:hover:not(:disabled) {
+    background: var(--color-accent-hover);
+    border-color: var(--color-accent-hover);
+  }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.icon-btn { width: 36px; padding: 0; }
   input[type=file] { display: none; }
-  main { flex: 1; display: grid; grid-template-columns: 1fr 310px; min-height: 0; }
-  #canvas-wrap { position: relative; background: #070b10; overflow: hidden; }
-  canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+  svg.ico { width: 15px; height: 15px; flex-shrink: 0; }
+
+  /* Main Split Workspace */
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 292px;
+    min-height: 0;
+  }
+  #canvas-wrap {
+    position: relative;
+    background: #070B14;
+    overflow: hidden;
+    min-height: 340px;
+  }
+  canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
   canvas:active { cursor: grabbing; }
+
+  /* Floating Top HUD */
   .overlay-hud {
-    position: absolute; top: 12px; left: 12px; display: flex; gap: 8px; flex-wrap: wrap; pointer-events: none;
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    pointer-events: none;
+    flex-wrap: wrap;
   }
+  .hud-chips { display: flex; gap: 6px; flex-wrap: wrap; }
   .chip {
-    background: rgba(11, 17, 23, 0.88); backdrop-filter: blur(6px);
-    border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(15, 23, 42, 0.90);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 5px 9px;
+    font-size: 12px;
+    color: var(--color-muted-foreground);
   }
-  .chip strong { color: #fff; font-variant-numeric: tabular-nums; }
+  .chip strong {
+    font-family: var(--font-heading);
+    color: var(--color-foreground);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .status-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--color-warn);
+  }
+  .status-dot.ready { background: var(--color-accent); }
+
+  /* Accessible Canvas Zoom Controls (Button alternative to wheel/drag per WCAG 2.2) */
+  .canvas-tools {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    display: flex;
+    gap: 4px;
+    pointer-events: auto;
+  }
+  .canvas-tools button {
+    min-height: 34px;
+    width: 34px;
+    padding: 0;
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid var(--color-border);
+  }
+  .drop-hint {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    font-size: 11.5px;
+    color: var(--color-muted-foreground);
+    background: rgba(15, 23, 42, 0.88);
+    padding: 5px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border-subtle);
+    pointer-events: none;
+  }
+
+  /* Telemetry & Controls Sidebar */
   aside {
-    background: var(--panel); border-left: 1px solid var(--border);
-    padding: 14px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto;
+    background: var(--color-surface);
+    border-left: 1px solid var(--color-border-subtle);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    min-height: 0;
   }
   .card {
-    background: #0d141d; border: 1px solid var(--border); border-radius: 9px; padding: 11px 12px;
+    background: var(--color-card);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
   }
-  .card h3 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .stat { background: #121c27; border-radius: 6px; padding: 7px 9px; }
-  .stat .k { font-size: 11px; color: var(--muted); }
-  .stat .v { font-size: 16px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .card h2 {
+    margin: 0 0 8px;
+    font-family: var(--font-heading);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-muted-foreground);
+  }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .stat {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 7px 9px;
+  }
+  .stat .k { font-size: 11px; color: var(--color-muted-foreground); }
+  .stat .v {
+    font-family: var(--font-heading);
+    font-size: 15px;
+    font-weight: 700;
+    margin-top: 2px;
+    color: var(--color-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .v.ok { color: var(--color-accent); }
+  .v.warn { color: var(--color-warn); }
+
   .layers { display: flex; flex-wrap: wrap; gap: 6px; }
   .ltog {
-    display: flex; align-items: center; gap: 5px; font-size: 12px; padding: 4px 8px;
-    border-radius: 6px; background: #141f2c; border: 1px solid var(--border); cursor: pointer; user-select: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-heading);
+    font-size: 11.5px;
+    padding: 5px 9px;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-subtle);
+    cursor: pointer;
+    user-select: none;
+    transition: border-color var(--t-fast);
   }
-  .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .ltog:hover { border-color: var(--color-border); }
+  .ltog input { accent-color: var(--color-accent); cursor: pointer; margin: 0; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  .mode-list { display: flex; flex-direction: column; gap: 7px; }
+  .mode-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--color-foreground);
+    cursor: pointer;
+  }
+  .mode-item input { accent-color: var(--color-accent); cursor: pointer; margin: 0; width: 15px; height: 15px; }
+
+  .log-card { flex: 1; display: flex; flex-direction: column; min-height: 110px; }
   #log {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; line-height: 1.45;
-    color: #b7c5d6; max-height: 220px; overflow-y: auto; white-space: pre-wrap;
+    font-family: var(--font-heading);
+    font-size: 11px;
+    line-height: 1.5;
+    color: #CBD5E1;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    padding-right: 10px;
+    flex: 1;
+    margin: 0;
   }
-  .badge-ok { color: var(--ok); }
-  .badge-warn { color: var(--warn); }
-  .drop-hint {
-    position: absolute; bottom: 12px; left: 12px; font-size: 11.5px; color: var(--muted);
-    background: rgba(11,17,23,0.82); padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border);
+
+  /* Responsive Mobile Stack (<= 768px) */
+  @media (max-width: 768px) {
+    body { overflow-y: auto; height: auto; }
+    main { grid-template-columns: 1fr; }
+    #canvas-wrap { height: 380px; }
+    aside { border-left: none; border-top: 1px solid var(--color-border-subtle); overflow: visible; }
+    .drop-hint { display: none; }
+    select { max-width: 100%; flex: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0.01ms !important; }
   }
 </style>
 </head>
 <body>
 <header>
   <div class="brand">
-    <span class="pill">C++17 → WebAssembly</span>
+    <div class="brand-mark" aria-hidden="true">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/>
+        <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>
+      </svg>
+    </div>
     <div>
-      <div class="title">OctiEngine Live PCB Autorouter</div>
-      <div class="sub">100% client-side continuous DRC + octilinear push-and-shove — zero server, zero KiCad</div>
+      <div class="brand-title">OctiEngine · 240 KB WebAssembly</div>
+      <div class="brand-sub">Zero-KiCad C++17 continuous DRC + push-and-shove PCB router</div>
     </div>
   </div>
+
   <div class="controls">
-    <select id="sampleSelect">
-      <option value="samples/0400_chickadee_2L.json">0400 Chickadee (2L, 122 pads — ~150ms)</option>
-      <option value="samples/0388_piezo_2L.json">0388 Piezo Amp (2L, 150mm, 113 pads)</option>
-      <option value="samples/0621_eeg_4L.json">0621 OpenEEG (4L, 450 pads)</option>
-    </select>
-    <label class="file-btn">Drop / Load .kicad_pcb<input id="fileInput" type="file" accept=".kicad_pcb,.json" /></label>
-    <button id="routeBtn" class="primary" disabled>▶ Route Live in WASM</button>
-    <button id="resetBtn" disabled>↺ Reset</button>
-    <button id="exportBtn" disabled>⬇ Export Copper JSON</button>
+    <div class="ctrl-group">
+      <select id="sampleSelect" aria-label="Select sample PCB board">
+        <option value="samples/0400_chickadee_2L.json">0400 Chickadee · 2L (122 pads)</option>
+        <option value="samples/0388_piezo_2L.json">0388 Piezo Amp · 2L (150 mm)</option>
+        <option value="samples/0621_eeg_4L.json">0621 OpenEEG · 4L (450 pads)</option>
+      </select>
+      <label class="file-btn" title="Load a custom JSON board">
+        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Load JSON
+        <input id="fileInput" type="file" accept=".json,.kicad_pcb" />
+      </label>
+    </div>
+
+    <div class="ctrl-group">
+      <button id="routeBtn" class="primary" disabled>
+        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        Route Live in WASM
+      </button>
+      <button id="resetBtn" class="icon-btn" disabled aria-label="Reset copper routing" title="Reset copper routing">
+        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+      </button>
+      <button id="exportBtn" class="icon-btn" disabled aria-label="Export routed copper JSON" title="Export routed copper JSON">
+        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </button>
+    </div>
   </div>
 </header>
 
 <main>
   <div id="canvas-wrap">
-    <canvas id="pcbCanvas"></canvas>
-    <div class="overlay-hud">
-      <div class="chip">Engine: <strong id="wasmState">Loading WASM...</strong></div>
-      <div class="chip">Routed: <strong id="hudRouted">0 / 0</strong></div>
-      <div class="chip">Elapsed: <strong id="hudTime">0 ms</strong></div>
-      <div class="chip">Wirelength: <strong id="hudWL">0.0 mm</strong></div>
+    <canvas id="pcbCanvas" role="img" aria-label="Interactive multi-layer PCB routing canvas"></canvas>
+    <div class="overlay-hud" aria-live="polite">
+      <div class="hud-chips">
+        <div class="chip"><span id="statusDot" class="status-dot" aria-hidden="true"></span><strong id="wasmState">Loading WASM…</strong></div>
+        <div class="chip">Routed <strong id="hudRouted">0 / 0</strong></div>
+        <div class="chip">Time <strong id="hudTime">0 ms</strong></div>
+        <div class="chip">WL <strong id="hudWL">0.0 mm</strong></div>
+      </div>
     </div>
-    <div class="drop-hint">Scroll to zoom · Drag to pan · Drop any <code>.kicad_pcb</code> file onto canvas</div>
+    <div class="drop-hint">Scroll to zoom · Drag to pan · Or use zoom controls</div>
+    <div class="canvas-tools" role="group" aria-label="Viewport zoom controls">
+      <button id="zoomInBtn" type="button" aria-label="Zoom in" title="Zoom in">
+        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+      </button>
+      <button id="zoomOutBtn" type="button" aria-label="Zoom out" title="Zoom out">
+        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+      </button>
+      <button id="fitBtn" type="button" aria-label="Fit board to view" title="Fit board to view">
+        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      </button>
+    </div>
   </div>
 
-  <aside>
+  <aside aria-label="Live routing telemetry and controls">
     <div class="card">
-      <h3>Live Telemetry</h3>
+      <h2>Live Telemetry</h2>
       <div class="stat-grid">
         <div class="stat"><div class="k">Routability</div><div class="v" id="stRout">0.0%</div></div>
         <div class="stat"><div class="k">Vias</div><div class="v" id="stVias">0</div></div>
@@ -125,36 +402,33 @@
     </div>
 
     <div class="card">
-      <h3>Copper Layers</h3>
+      <h2>Copper Layers</h2>
       <div class="layers" id="layerToggles"></div>
     </div>
 
     <div class="card">
-      <h3>Routing Mode</h3>
-      <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin-bottom:6px;cursor:pointer;">
-        <input type="checkbox" id="chkShove" checked /> Continuous Push-and-Shove (6-deep)
-      </label>
-      <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin-bottom:6px;cursor:pointer;">
-        <input type="checkbox" id="chkCdrr" checked /> Reversible CD-RR Rip-Up &amp; Re-Solve
-      </label>
-      <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;">
-        <input type="checkbox" id="chkRats" checked /> Show Unrouted Ratsnest
-      </label>
+      <h2>Solver Options</h2>
+      <div class="mode-list">
+        <label class="mode-item"><input type="checkbox" id="chkShove" checked />6-Deep Push-and-Shove</label>
+        <label class="mode-item"><input type="checkbox" id="chkCdrr" checked />Reversible CD-RR Rip-Up</label>
+        <label class="mode-item"><input type="checkbox" id="chkRats" checked />Show Unrouted Ratsnest</label>
+      </div>
     </div>
 
-    <div class="card" style="flex:1;display:flex;flex-direction:column;">
-      <h3>Live Kernel Log</h3>
-      <div id="log">Initializing WebAssembly C++17 OctiEngine...</div>
+    <div class="card log-card">
+      <h2>Kernel Log</h2>
+      <pre id="log" aria-live="polite">Initializing C++17 WebAssembly OctiEngine...</pre>
     </div>
   </aside>
 </main>
 
 <script src="octi_engine.js"></script>
 <script>
-const LAYER_PALETTE = { 1: "#e63946", 2: "#3a86ff", 3: "#2ec4b6", 4: "#f4b942" };
-const LAYER_NAMES_4 = { 1: "F.Cu", 2: "In1.Cu", 3: "In2.Cu", 4: "B.Cu" };
-const LAYER_NAMES_2 = { 1: "F.Cu", 2: "B.Cu" };
+if (new URLSearchParams(window.location.search).get("embed") === "1") {
+  document.body.classList.add("embedded");
+}
 
+const LAYER_NAMES_2 = { 1: "F.Cu", 2: "B.Cu" };
 let wasmMod = null;
 let router = null;
 let board = null;
@@ -174,10 +448,10 @@ function log(msg) {
 }
 
 function layerColor(l, nLayers) {
-  if (nLayers === 2) return l === 1 ? "#e63946" : "#3a86ff";
-  if (l === 1) return "#e63946";
-  if (l === nLayers) return "#3a86ff";
-  return l === 2 ? "#f4b942" : "#2ec4b6";
+  if (nLayers === 2) return l === 1 ? "#F43F5E" : "#3B82F6";
+  if (l === 1) return "#F43F5E";
+  if (l === nLayers) return "#3B82F6";
+  return l === 2 ? "#F59E0B" : "#14B8A6";
 }
 
 function layerName(l, nLayers) {
@@ -190,15 +464,17 @@ function layerName(l, nLayers) {
 function fitBoard() {
   if (!board) return;
   const dpr = window.devicePixelRatio || 1;
-  canvas.width = canvas.clientWidth * dpr;
-  canvas.height = canvas.clientHeight * dpr;
+  canvas.width = Math.max(1, Math.round(canvas.clientWidth * dpr));
+  canvas.height = Math.max(1, Math.round(canvas.clientHeight * dpr));
   const [x0, y0, w, h] = board.bbox;
-  const pad = 28 * dpr;
-  const sx = (canvas.width - 2 * pad) / Math.max(w, 1);
-  const sy = (canvas.height - 2 * pad) / Math.max(h, 1);
-  view.scale = Math.min(sx, sy);
+  const topPad = 62 * dpr;
+  const botPad = 58 * dpr;
+  const sidePad = 28 * dpr;
+  const availW = Math.max(40, canvas.width - 2 * sidePad);
+  const availH = Math.max(40, canvas.height - topPad - botPad);
+  view.scale = Math.min(availW / Math.max(w, 1), availH / Math.max(h, 1));
   view.ox = canvas.width * 0.5 - (x0 + w * 0.5) * view.scale;
-  view.oy = canvas.height * 0.5 - (y0 + h * 0.5) * view.scale;
+  view.oy = topPad + availH * 0.5 - (y0 + h * 0.5) * view.scale;
 }
 
 function draw() {
@@ -208,36 +484,48 @@ function draw() {
     fitBoard();
   }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = "#070b10";
+  ctx.fillStyle = "#070B14";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   ctx.translate(view.ox, view.oy);
   ctx.scale(view.scale, view.scale);
 
+  // Subtle PCB grid inside bbox
+  const [bx0, by0, bw, bh] = board.bbox;
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.06)";
+  ctx.lineWidth = 1 / view.scale;
+  ctx.beginPath();
+  for (let gx = Math.floor(bx0); gx <= Math.ceil(bx0 + bw); gx += 5) {
+    ctx.moveTo(gx, by0); ctx.lineTo(gx, by0 + bh);
+  }
+  for (let gy = Math.floor(by0); gy <= Math.ceil(by0 + bh); gy += 5) {
+    ctx.moveTo(bx0, gy); ctx.lineTo(bx0 + bw, gy);
+  }
+  ctx.stroke();
+
   // Board outline
-  ctx.strokeStyle = "#facc15";
+  ctx.strokeStyle = "#FACC15";
   ctx.lineWidth = Math.max(0.18, 1.5 / view.scale);
   ctx.beginPath();
   for (const [x1, y1, x2, y2] of board.edge_segs) {
-    ctx.moveTo(x1, y1);
-    ctx.lineTo(x2, y2);
+    ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
   }
   ctx.stroke();
 
   // Pads
   for (const p of board.pads) {
-    const [cx, cy, pw, ph, ang, shape, lmask, nc, isThru, drill] = p;
+    const [cx, cy, pw, ph, ang, shape, , , isThru, drill] = p;
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(-ang * Math.PI / 180);
-    ctx.fillStyle = isThru ? "#cbd5e1" : "#94a3b8";
+    ctx.fillStyle = isThru ? "#CBD5E1" : "#94A3B8";
     if (shape === 0) {
       ctx.beginPath(); ctx.arc(0, 0, pw * 0.5, 0, Math.PI * 2); ctx.fill();
     } else {
       ctx.fillRect(-pw * 0.5, -ph * 0.5, pw, ph);
     }
     if (drill > 0.05) {
-      ctx.fillStyle = "#070b10";
+      ctx.fillStyle = "#070B14";
       ctx.beginPath(); ctx.arc(0, 0, drill * 0.5, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
@@ -251,31 +539,27 @@ function draw() {
     ctx.lineCap = "round";
     for (const s of copper.segs) {
       if (s[6] !== l) continue;
-      ctx.lineWidth = Math.max(s[5], 1.2 / view.scale);
-      ctx.beginPath();
-      ctx.moveTo(s[1], s[2]);
-      ctx.lineTo(s[3], s[4]);
-      ctx.stroke();
+      ctx.lineWidth = Math.max(s[5], 1.25 / view.scale);
+      ctx.beginPath(); ctx.moveTo(s[1], s[2]); ctx.lineTo(s[3], s[4]); ctx.stroke();
     }
   }
 
   // Vias
   for (const v of copper.vias) {
-    ctx.fillStyle = "#e2e8f0";
+    ctx.fillStyle = "#E2E8F0";
     ctx.beginPath(); ctx.arc(v[1], v[2], v[3] * 0.5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#070b10";
+    ctx.fillStyle = "#070B14";
     ctx.beginPath(); ctx.arc(v[1], v[2], v[4] * 0.5, 0, Math.PI * 2); ctx.fill();
   }
 
   // Unrouted Ratsnest
   if (document.getElementById("chkRats").checked && unroutedEdges.length) {
-    ctx.strokeStyle = "rgba(255, 46, 147, 0.72)";
+    ctx.strokeStyle = "rgba(244, 63, 94, 0.72)";
     ctx.lineWidth = Math.max(0.12, 1.3 / view.scale);
     ctx.setLineDash([0.7, 0.5]);
     ctx.beginPath();
     for (const e of unroutedEdges) {
-      ctx.moveTo(e.sx, e.sy);
-      ctx.lineTo(e.dx, e.dy);
+      ctx.moveTo(e.sx, e.sy); ctx.lineTo(e.dx, e.dy);
     }
     ctx.stroke();
     ctx.setLineDash([]);
@@ -306,8 +590,9 @@ function updateStats(routedCnt, totalCnt, elapsedMs, rips) {
   document.getElementById("hudRouted").textContent = `${routedCnt} / ${totalCnt}`;
   document.getElementById("hudTime").textContent = elapsedMs < 1000 ? `${elapsedMs.toFixed(0)} ms` : `${(elapsedMs/1000).toFixed(2)} s`;
   document.getElementById("hudWL").textContent = `${wl.toFixed(1)} mm`;
-  document.getElementById("stRout").textContent = `${pct.toFixed(1)}%`;
-  document.getElementById("stRout").className = "v " + (pct >= 100 ? "badge-ok" : "badge-warn");
+  const st = document.getElementById("stRout");
+  st.textContent = `${pct.toFixed(1)}%`;
+  st.className = "v " + (pct >= 100 ? "ok" : (routedCnt > 0 ? "warn" : ""));
   document.getElementById("stVias").textContent = copper.vias.length;
   document.getElementById("stSegs").textContent = copper.segs.length;
   document.getElementById("stRips").textContent = rips;
@@ -331,22 +616,22 @@ function initWasmBoard(b) {
   fitBoard();
   updateStats(0, b.edges.length, 0, 0);
   draw();
-  log(`Loaded ${b.name} (${b.n_layers}L, ${b.pads.length} pads, ${b.edges.length} MST edges).`);
+  log(`Loaded ${b.board_id} (${b.n_layers}L, ${b.pads.length} pads, ${b.edges.length} edges).`);
 }
 
 async function routeLive() {
   if (!router || !board || isRouting) return;
   isRouting = true;
-  document.getElementById("routeBtn").disabled = true;
+  const routeBtn = document.getElementById("routeBtn");
+  routeBtn.disabled = true;
   initWasmBoard(board);
 
   const allowShove = document.getElementById("chkShove").checked;
   const allowCdrr = document.getElementById("chkCdrr").checked;
-  const [x0, y0, w, h] = board.bbox;
+  const [, , w, h] = board.bbox;
   const baseStep = Math.max(0.14, Math.min(0.28, Math.max(w, h) / 260));
   const t0 = performance.now();
 
-  // Order shortest-first + non-giant nets first
   const edgesByNet = new Map();
   for (const e of board.edges) {
     if (!edgesByNet.has(e.nc)) edgesByNet.set(e.nc, []);
@@ -363,16 +648,11 @@ async function routeLive() {
   let rips = 0;
   const routedSet = new Set();
 
-  // Stage 2: Live Animated Continuous Routing in C++17 WebAssembly!
   for (let i = 0; i < orderedEdges.length; i++) {
     const e = orderedEdges[i];
     const r = JSON.parse(router.routeEdge(e.nc, e.sx, e.sy, e.sl, e.dx, e.dy, e.dl, e.w, e.vd, e.vdr, e.cl, baseStep, allowShove));
-    if (r.found) {
-      routedCnt++;
-      routedSet.add(e);
-    } else {
-      failed.push({ edge: e, blockers: r.blockers || [] });
-    }
+    if (r.found) { routedCnt++; routedSet.add(e); }
+    else { failed.push({ edge: e, blockers: r.blockers || [] }); }
     if (i % 4 === 0 || i === orderedEdges.length - 1) {
       copper = JSON.parse(router.getCopperJson());
       unroutedEdges = orderedEdges.filter(x => !routedSet.has(x));
@@ -382,16 +662,14 @@ async function routeLive() {
     }
   }
 
-  // Stage 3: Live Reversible CD-RR Rip-Up & Re-Solve inside WebAssembly!
   if (allowCdrr && failed.length > 0) {
-    log(`Stage 2 complete (${routedCnt}/${orderedEdges.length}). Running reversible CD-RR on ${failed.length} stuck edges...`);
+    log(`Stage 2 done (${routedCnt}/${orderedEdges.length}). Running CD-RR on ${failed.length} stuck edge(s)...`);
     for (let round = 0; round < 3 && failed.length > 0; round++) {
       let progressed = false;
       for (let fi = failed.length - 1; fi >= 0; fi--) {
         const item = failed[fi];
         const e = item.edge;
-        const blks = item.blockers.slice(0, 3);
-        for (const bnc of blks) {
+        for (const bnc of item.blockers.slice(0, 3)) {
           const bedges = edgesByNet.get(bnc) || [];
           if (bedges.length > 10) continue;
           router.deleteNet(bnc);
@@ -400,19 +678,16 @@ async function routeLive() {
           let okAll = r1.found;
           if (okAll) {
             for (const be of bedges) {
-              const rb = JSON.parse(router.routeEdge(be.nc, be.sx, be.sy, be.sl, be.dx, be.dy, be.dl, be.w, be.vd, be.vdr, be.cl, baseStep, allowShove));
-              if (!rb.found) { okAll = false; break; }
+              if (!JSON.parse(router.routeEdge(be.nc, be.sx, be.sy, be.sl, be.dx, be.dy, be.dl, be.w, be.vd, be.vdr, be.cl, baseStep, allowShove)).found) {
+                okAll = false; break;
+              }
             }
           }
           if (okAll) {
-            routedCnt++;
-            routedSet.add(e);
-            failed.splice(fi, 1);
-            progressed = true;
-            log(`  CD-RR rescued ${e.net} by ripping & re-routing net #${bnc}!`);
+            routedCnt++; routedSet.add(e); failed.splice(fi, 1); progressed = true;
+            log(`  CD-RR rescued ${e.net} via net #${bnc}`);
             break;
           } else {
-            // Re-restore bnc cleanly
             router.deleteNet(bnc);
             for (const be of bedges) {
               router.routeEdge(be.nc, be.sx, be.sy, be.sl, be.dx, be.dy, be.dl, be.w, be.vd, be.vdr, be.cl, baseStep, allowShove);
@@ -434,13 +709,20 @@ async function routeLive() {
   const dt = performance.now() - t0;
   updateStats(routedCnt, orderedEdges.length, dt, rips);
   draw();
-  log(`DONE in ${(dt/1000).toFixed(3)}s | ${routedCnt}/${orderedEdges.length} edges | pruned=${pol.pruned} mitered=${pol.mitered}`);
-  document.getElementById("routeBtn").disabled = false;
+  log(`DONE in ${(dt/1000).toFixed(3)}s | ${routedCnt}/${orderedEdges.length} | mitered=${pol.mitered}`);
+  routeBtn.disabled = false;
   document.getElementById("exportBtn").disabled = false;
   isRouting = false;
 }
 
-// Pan & Zoom controls
+function zoomBy(factor) {
+  const mx = canvas.width * 0.5, my = canvas.height * 0.5;
+  view.ox = mx - (mx - view.ox) * factor;
+  view.oy = my - (my - view.oy) * factor;
+  view.scale *= factor;
+  draw();
+}
+
 let drag = null;
 canvas.addEventListener("mousedown", e => { drag = { x: e.clientX, y: e.clientY, ox: view.ox, oy: view.oy }; });
 window.addEventListener("mouseup", () => { drag = null; });
@@ -463,10 +745,14 @@ canvas.addEventListener("wheel", e => {
   draw();
 }, { passive: false });
 
+document.getElementById("zoomInBtn").addEventListener("click", () => zoomBy(1.25));
+document.getElementById("zoomOutBtn").addEventListener("click", () => zoomBy(0.8));
+document.getElementById("fitBtn").addEventListener("click", () => { fitBoard(); draw(); });
+window.addEventListener("resize", () => { fitBoard(); draw(); });
+
 async function loadSample(url) {
   const resp = await fetch(url);
-  const data = await resp.json();
-  initWasmBoard(data);
+  initWasmBoard(await resp.json());
 }
 
 document.getElementById("sampleSelect").addEventListener("change", e => loadSample(e.target.value));
@@ -487,21 +773,17 @@ document.getElementById("fileInput").addEventListener("change", async (ev) => {
   if (f.name.endsWith(".json")) {
     initWasmBoard(JSON.parse(txt));
   } else {
-    log("Parsing uploaded .kicad_pcb directly in browser...");
-    // Minimal client-side S-expr pad/edge extractor for custom KiCad boards
-    const pads = [], edges = [];
-    const padRe = /\(pad\s+"[^"]*"\s+(smd|thru_hole)\s+(circle|rect|oval|roundrect)[\s\S]*?\(at\s+([\d.-]+)\s+([\d.-]+)(?:\s+([\d.-]+))?\)[\s\S]*?\(size\s+([\d.-]+)\s+([\d.-]+)\)[\s\S]*?\(net\s+(\d+)\s+"([^"]*)"\)/g;
-    // Note: full footprint transforms handled by bundled JSON converter; JSON drag-and-drop works 100% natively!
-    alert("Tip: Use bundled real boards or export JSON via `python clean_router.py --export-wasm-json` for full rotated-footprint precision.");
+    log("Tip: Export JSON via clean_router.py for full rotated-footprint precision.");
   }
 });
 
 OctiWasmModule().then(async (mod) => {
   wasmMod = mod;
   document.getElementById("wasmState").textContent = "C++17 WASM Ready";
+  document.getElementById("statusDot").classList.add("ready");
   document.getElementById("routeBtn").disabled = false;
   document.getElementById("resetBtn").disabled = false;
-  log("WebAssembly C++17 OctiEngine loaded successfully!");
+  log("WebAssembly C++17 OctiEngine loaded.");
   await loadSample(document.getElementById("sampleSelect").value);
 });
 </script>

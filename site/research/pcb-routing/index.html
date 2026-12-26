@@ -4,302 +4,557 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Breaking the 40% Irreversibility Wall in PCB Routing — ManuSignal Research</title>
-<meta name="description" content="How we broke 90.84% across 677 real KiCad boards with Reversible Macro-Action Tree Search (MACRO-MCTS) and built a 240 KB zero-KiCad WebAssembly C++17 PCB autorouter that beats FreeRouting@5." />
+<meta name="description" content="How Reversible Macro-Action Tree Search (MACRO-MCTS) breaks 90.84% across all 677 real KiCad boards — plus a 240 KB zero-KiCad WebAssembly C++17 router beating FreeRouting@5." />
 <meta property="og:title" content="Breaking the 40% Irreversibility Wall in PCB Routing (+ Live 240 KB WASM Router)" />
 <meta property="og:description" content="90.84% across all 677 PCBWorld-Bench boards (0 crashes) + 240 KB client-side WebAssembly C++17 push-and-shove PCB autorouter beating FreeRouting@5." />
 <meta property="og:image" content="https://manusignal.com/research/pcb-routing/visuals/fig_macro_mcts_copper_rescue.png" />
 <meta property="og:type" content="article" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
+  /* Design System from ui-ux-pro-max-skill MASTER.md (Dark Mode OLED + Developer Mono) */
   :root {
-    --bg: #080d13; --surface: #0e151f; --surface2: #131d2b; --border: #1f2e40;
-    --text: #e6edf3; --muted: #93a4b8; --accent: #2ec4b6; --accent2: #3b82f6;
-    --ok: #22c55e; --warn: #f59e0b; --err: #f43f5e;
+    --color-background: #0B1120;
+    --color-surface: #0F172A;
+    --color-card: #162033;
+    --color-muted: #1E293B;
+    --color-border: #334155;
+    --color-border-subtle: #1F2D42;
+    --color-foreground: #F8FAFC;
+    --color-body: #CBD5E1;
+    --color-muted-foreground: #94A3B8;
+    --color-accent: #22C55E;
+    --color-accent-hover: #16A34A;
+    --color-on-accent: #052E16;
+    --color-info: #38BDF8;
+    --color-ring: #38BDF8;
+    --font-heading: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --font-body: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 32px;
+    --space-2xl: 48px;
+    --space-3xl: 64px;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --t-ui: 180ms cubic-bezier(0.2, 0, 0, 1);
   }
+
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
-    margin: 0; background: var(--bg); color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
-    line-height: 1.68; font-size: 16.5px; -webkit-font-smoothing: antialiased;
+    margin: 0;
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
   }
-  a { color: var(--accent); text-decoration: none; }
-  a:hover { text-decoration: underline; }
+
+  /* Accessible Skip Link & Visible Focus Rings */
+  .skip-link {
+    position: absolute; left: -9999px; top: 8px; z-index: 100;
+    background: var(--color-accent); color: var(--color-on-accent);
+    padding: 10px 16px; border-radius: var(--radius-sm); font-weight: 700;
+  }
+  .skip-link:focus { left: 12px; }
+  :focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
+
+  a { color: var(--color-info); text-decoration: none; transition: color var(--t-ui); }
+  a:hover { text-decoration: underline; color: #7DD3FC; }
+  svg.ico { width: 16px; height: 16px; flex-shrink: 0; }
+
+  /* Sticky Top Navigation (scroll-margin-top ensures headings never hide behind nav) */
   nav {
     position: sticky; top: 0; z-index: 40;
-    background: rgba(8, 13, 19, 0.88); backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--border);
+    background: rgba(11, 17, 32, 0.90);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--color-border-subtle);
   }
   .nav-inner {
-    max-width: 1040px; margin: 0 auto; padding: 12px 22px;
+    max-width: 1080px; margin: 0 auto; padding: 0 24px; height: 60px;
     display: flex; align-items: center; justify-content: space-between; gap: 16px;
   }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: #fff; font-size: 15px; }
-  .brand span.tag {
-    font-size: 11px; padding: 2px 8px; border-radius: 999px;
-    background: rgba(46,196,182,0.15); color: var(--accent); border: 1px solid rgba(46,196,182,0.35);
+  .brand {
+    display: inline-flex; align-items: center; gap: 10px;
+    color: var(--color-foreground); font-family: var(--font-heading);
+    font-weight: 700; font-size: 14.5px; letter-spacing: -0.02em;
   }
-  .nav-links { display: flex; gap: 16px; font-size: 13.5px; font-weight: 500; align-items: center; }
-  .nav-links a { color: var(--muted); }
-  .nav-links a:hover { color: #fff; text-decoration: none; }
-  .wrap { max-width: 960px; margin: 0 auto; padding: 44px 22px 90px; }
+  .brand:hover { text-decoration: none; color: #fff; }
+  .brand-pill {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: rgba(34, 197, 94, 0.14); color: var(--color-accent);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+  }
+  .nav-links { display: flex; align-items: center; gap: 6px; }
+  .nav-links a {
+    color: var(--color-muted-foreground); font-size: 13.5px; font-weight: 500;
+    padding: 8px 10px; border-radius: var(--radius-sm); min-height: 36px;
+    display: inline-flex; align-items: center; gap: 5px;
+    transition: color var(--t-ui), background var(--t-ui);
+  }
+  .nav-links a:hover { color: var(--color-foreground); background: var(--color-muted); text-decoration: none; }
+
+  /* Main Container */
+  .wrap { max-width: 1040px; margin: 0 auto; padding: var(--space-2xl) 24px 96px; }
+  .prose { max-width: 72ch; }
+
+  /* Hero Section */
   .eyebrow {
-    font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
-    color: var(--accent); margin-bottom: 10px;
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--font-heading); font-size: 12px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-accent);
+    margin-bottom: var(--space-md);
   }
   h1 {
-    font-size: clamp(28px, 4.4vw, 44px); line-height: 1.15; letter-spacing: -0.025em;
-    margin: 0 0 16px; color: #fff;
+    font-family: var(--font-heading);
+    font-size: clamp(26px, 3.8vw, 40px);
+    line-height: 1.18;
+    letter-spacing: -0.03em;
+    color: var(--color-foreground);
+    margin: 0 0 18px;
+    max-width: 24ch;
+    text-wrap: balance;
   }
-  .lead { font-size: 18.5px; color: #b7c6d8; line-height: 1.55; margin: 0 0 24px; max-width: 820px; }
-  .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 30px; }
+  .lead {
+    font-size: 18px; line-height: 1.6; color: var(--color-body);
+    margin: 0 0 28px; max-width: 68ch;
+  }
+  .lead strong { color: var(--color-foreground); font-weight: 600; }
+
+  /* CTA Row (44px accessible touch targets, zero layout-shift hover) */
+  .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: var(--space-xl); }
   .btn {
-    display: inline-flex; align-items: center; gap: 7px; padding: 10px 16px; border-radius: 8px;
-    font-size: 14px; font-weight: 600; border: 1px solid var(--border); background: var(--surface2); color: #fff;
-    transition: transform .12s, border-color .15s;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 44px; padding: 0 18px; border-radius: var(--radius-md);
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    border: 1px solid var(--color-border); background: var(--color-card); color: var(--color-foreground);
+    transition: background var(--t-ui), border-color var(--t-ui), color var(--t-ui);
   }
-  .btn:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-1px); }
-  .btn.primary { background: linear-gradient(135deg, #0d9488, #2563eb); border: none; }
+  .btn:hover { text-decoration: none; background: var(--color-muted); border-color: #64748B; color: #fff; }
+  .btn.primary {
+    background: var(--color-accent); color: var(--color-on-accent); border-color: var(--color-accent);
+    font-family: var(--font-heading); font-weight: 700; font-size: 13.5px;
+  }
+  .btn.primary:hover { background: var(--color-accent-hover); border-color: var(--color-accent-hover); color: var(--color-on-accent); }
+
+  /* KPI Grid */
   .kpi-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; margin: 22px 0 36px;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px; margin: 0 0 var(--space-2xl);
   }
   .kpi {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
   }
-  .kpi .num { font-size: 26px; font-weight: 800; color: #fff; letter-spacing: -0.02em; }
-  .kpi .num.teal { color: var(--accent); }
-  .kpi .num.green { color: var(--ok); }
-  .kpi .lbl { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
-  .demo-box {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-    overflow: hidden; margin: 26px 0 42px; box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+  .kpi .num {
+    font-family: var(--font-heading); font-size: 26px; font-weight: 700;
+    letter-spacing: -0.02em; color: var(--color-foreground); font-variant-numeric: tabular-nums;
   }
-  .demo-bar {
-    display: flex; align-items: center; justify-content: space-between; padding: 10px 16px;
-    background: var(--surface2); border-bottom: 1px solid var(--border); font-size: 13px;
+  .kpi .num.accent { color: var(--color-accent); }
+  .kpi .num.info { color: var(--color-info); }
+  .kpi .lbl { font-size: 13px; color: var(--color-muted-foreground); margin-top: 4px; line-height: 1.4; }
+
+  /* Embedded Live 240 KB WebAssembly Demo Shell */
+  .demo-section { scroll-margin-top: 76px; margin-bottom: var(--space-3xl); }
+  .demo-shell {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
   }
-  .demo-bar strong { color: #fff; }
-  .demo-frame { width: 100%; height: 640px; border: 0; display: block; background: #070b10; }
+  .demo-topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 10px 16px; background: var(--color-card);
+    border-bottom: 1px solid var(--color-border-subtle);
+    flex-wrap: wrap;
+  }
+  .demo-title {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--font-heading); font-size: 12.5px; font-weight: 600; color: var(--color-foreground);
+  }
+  .live-badge {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--color-accent);
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+  }
+  .demo-meta { font-size: 12.5px; color: var(--color-muted-foreground); }
+  .demo-frame {
+    width: 100%; height: 590px; border: 0; display: block; background: #070B14;
+  }
+
+  /* Article Headings & Body Typography */
   h2 {
-    font-size: 25px; letter-spacing: -0.02em; color: #fff; margin: 46px 0 14px;
-    padding-bottom: 8px; border-bottom: 1px solid var(--border);
+    scroll-margin-top: 80px;
+    font-family: var(--font-heading);
+    font-size: clamp(20px, 2.5vw, 24px);
+    line-height: 1.28;
+    letter-spacing: -0.02em;
+    color: var(--color-foreground);
+    margin: var(--space-3xl) 0 var(--space-md);
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--color-border-subtle);
   }
-  h3 { font-size: 18px; color: #f1f5f9; margin: 28px 0 10px; }
-  p { margin: 0 0 16px; color: #d3dee9; }
-  ul, ol { margin: 0 0 18px; padding-left: 22px; color: #d3dee9; }
-  li { margin-bottom: 7px; }
+  p { margin: 0 0 var(--space-md); color: var(--color-body); }
+  ul { margin: 0 0 var(--space-lg); padding-left: 22px; color: var(--color-body); }
+  li { margin-bottom: 10px; }
+  li strong { color: var(--color-foreground); }
+
   code {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em;
-    background: #14202e; border: 1px solid #223247; padding: 1px 6px; border-radius: 5px; color: #a5f3fc;
+    font-family: var(--font-heading); font-size: 0.86em;
+    background: var(--color-card); border: 1px solid var(--color-border-subtle);
+    padding: 2px 6px; border-radius: 5px; color: #E2E8F0;
   }
+
+  /* Callout */
+  .callout {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-subtle);
+    border-left: 3px solid var(--color-accent);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    padding: 16px 20px; margin: var(--space-lg) 0;
+    color: var(--color-foreground); max-width: 72ch;
+  }
+  .callout p { margin: 0; color: var(--color-body); }
+  .callout strong { color: var(--color-foreground); }
+
+  /* Figures */
+  figure {
+    margin: var(--space-xl) 0;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    padding: 14px;
+  }
+  figure img { width: 100%; height: auto; display: block; border-radius: var(--radius-sm); }
+  figcaption {
+    font-size: 13.5px; color: var(--color-muted-foreground);
+    margin-top: 12px; line-height: 1.5; max-width: 82ch;
+  }
+  figcaption strong { color: var(--color-foreground); }
+  .fig-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px; margin: var(--space-xl) 0;
+  }
+  .fig-grid figure { margin: 0; }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto; margin: var(--space-lg) 0 var(--space-xl);
+    border: 1px solid var(--color-border-subtle); border-radius: var(--radius-md);
+    background: var(--color-surface);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--color-border-subtle); }
+  th {
+    background: var(--color-card); color: var(--color-muted-foreground);
+    font-family: var(--font-heading); font-size: 11.5px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap;
+  }
+  td { color: var(--color-body); font-variant-numeric: tabular-nums; }
+  tr:last-child td { border-bottom: none; }
+  tr.hl td { background: rgba(34, 197, 94, 0.08); color: var(--color-foreground); font-weight: 600; }
+  td.num, th.num { text-align: right; }
+
+  /* Code Block with Copy Button */
+  .code-block {
+    position: relative; margin: var(--space-lg) 0;
+    background: var(--color-surface); border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md); overflow: hidden;
+  }
+  .code-hdr {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 14px; background: var(--color-card);
+    border-bottom: 1px solid var(--color-border-subtle);
+    font-family: var(--font-heading); font-size: 11.5px; color: var(--color-muted-foreground);
+  }
+  .copy-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--color-surface); color: var(--color-foreground);
+    border: 1px solid var(--color-border); border-radius: var(--radius-sm);
+    padding: 4px 10px; font-family: var(--font-body); font-size: 12px; font-weight: 600;
+    cursor: pointer; min-height: 28px; transition: background var(--t-ui), border-color var(--t-ui);
+  }
+  .copy-btn:hover { background: var(--color-muted); border-color: #64748B; }
   pre {
-    background: #0c131c; border: 1px solid var(--border); border-radius: 9px;
-    padding: 14px 16px; overflow-x: auto; font-size: 13.2px; line-height: 1.5; color: #dbeafe;
+    margin: 0; padding: 16px; overflow-x: auto;
+    font-family: var(--font-heading); font-size: 13px; line-height: 1.55; color: #E2E8F0;
   }
   pre code { background: none; border: none; padding: 0; color: inherit; }
-  figure {
-    margin: 26px 0; background: var(--surface); border: 1px solid var(--border);
-    border-radius: 10px; padding: 12px; overflow: hidden;
-  }
-  figure img { width: 100%; height: auto; display: block; border-radius: 6px; }
-  figcaption { font-size: 13px; color: var(--muted); margin-top: 10px; line-height: 1.45; }
-  .fig-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin: 22px 0; }
-  .fig-grid figure { margin: 0; }
-  .table-wrap { overflow-x: auto; margin: 20px 0 26px; border: 1px solid var(--border); border-radius: 10px; }
-  table { width: 100%; border-collapse: collapse; font-size: 13.8px; background: var(--surface); }
-  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
-  th { background: var(--surface2); color: #f8fafc; font-weight: 700; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.04em; }
-  tr:last-child td { border-bottom: none; }
-  tr.hl td { background: rgba(46, 196, 182, 0.09); color: #fff; font-weight: 600; }
-  .callout {
-    background: rgba(46, 196, 182, 0.08); border-left: 3px solid var(--accent);
-    padding: 14px 18px; border-radius: 0 9px 9px 0; margin: 22px 0; color: #dbeafe;
-  }
+
+  /* Footer */
   footer {
-    margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--border);
-    font-size: 13.5px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+    margin-top: var(--space-3xl); padding-top: var(--space-lg);
+    border-top: 1px solid var(--color-border-subtle);
+    font-size: 13.5px; color: var(--color-muted-foreground);
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px;
+  }
+  .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+
+  /* Responsive Breakpoints (375px, 768px, 1024px) */
+  @media (max-width: 900px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .nav-links a.hide-sm { display: none; }
+  }
+  @media (max-width: 680px) {
+    .wrap { padding: var(--space-xl) 16px 64px; }
+    .nav-inner { padding: 0 16px; }
+    .kpi-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .fig-grid { grid-template-columns: 1fr; }
+    .demo-frame { height: 760px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition-duration: 0.01ms !important; }
   }
 </style>
 </head>
 <body>
-<nav>
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<nav aria-label="Primary navigation">
   <div class="nav-inner">
-    <a class="brand" href="https://manusignal.com">ManuSignal <span class="tag">Research</span></a>
+    <a class="brand" href="https://manusignal.com">
+      ManuSignal <span class="brand-pill">Research</span>
+    </a>
     <div class="nav-links">
-      <a href="#live-demo">Live 240 KB WASM</a>
-      <a href="#wall">40% Wall</a>
-      <a href="#macro-mcts">MACRO-MCTS</a>
-      <a href="#benchmarks">677-Board SOTA</a>
-      <a href="#gnn">Conflict-Graph GNN</a>
-      <a href="https://github.com/manusignal/pf-cdrr" target="_blank" rel="noopener">GitHub ↗</a>
+      <a href="#live-demo">Live Demo</a>
+      <a href="#wall" class="hide-sm">40% Wall</a>
+      <a href="#macro-mcts" class="hide-sm">MACRO-MCTS</a>
+      <a href="#benchmarks">Benchmarks</a>
+      <a href="#gnn" class="hide-sm">GNN &amp; Harness</a>
+      <a href="https://github.com/manusignal/pf-cdrr" target="_blank" rel="noopener">
+        GitHub
+        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      </a>
     </div>
   </div>
 </nav>
 
-<article class="wrap">
+<main id="main-content" class="wrap">
   <div class="eyebrow">ManuSignal Engineering &amp; Research · Apache-2.0 Open Source</div>
-  <h1>Breaking the 40% Irreversibility Wall in PCB Routing — With a 240 KB WebAssembly C++17 Router</h1>
+  <h1>Breaking the 40% Irreversibility Wall in Engine-Grounded PCB Routing</h1>
   <p class="lead">
     Why RL, frontier LLMs, and one-pass routers collapse on real multi-layer KiCad boards — and how
-    <strong>Reversible Macro-Action Tree Search (<code>MACRO-MCTS</code>)</strong> breaks <strong>90.84% across all 677 PCBWorld-Bench boards</strong>
-    while our zero-KiCad C++17 kernel (<code>octi_engine v3</code>) beats <code>FreeRouting@5</code> and runs at 60 FPS inside your browser.
+    <strong>Reversible Macro-Action Tree Search (<code>MACRO-MCTS</code>)</strong> breaks <strong>90.84% across all 677 PCBWorld-Bench boards</strong>,
+    while our zero-KiCad C++17 kernel (<code>octi_engine v3</code>) beats <code>FreeRouting@5</code> and runs at 60 FPS inside a 240 KB WebAssembly binary.
   </p>
 
   <div class="cta-row">
-    <a class="btn primary" href="#live-demo">▶ Try Live 240 KB Browser Router</a>
-    <a class="btn" href="https://github.com/manusignal/pf-cdrr" target="_blank" rel="noopener">GitHub (Apache-2.0) ↗</a>
-    <a class="btn" href="paper.pdf" target="_blank" rel="noopener">Read 8-Page Paper (PDF)</a>
-    <a class="btn" href="https://github.com/manusignal/pf-cdrr/releases" target="_blank" rel="noopener">1-Click KiCad 9 Plugin</a>
+    <a class="btn primary" href="#live-demo">
+      <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+      Try Live 240 KB WASM Router
+    </a>
+    <a class="btn" href="https://github.com/manusignal/pf-cdrr" target="_blank" rel="noopener">
+      <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+      GitHub Repo
+    </a>
+    <a class="btn" href="paper.pdf" target="_blank" rel="noopener">
+      <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Read 8-Page Paper (PDF)
+    </a>
+    <a class="btn" href="https://github.com/manusignal/pf-cdrr/releases" target="_blank" rel="noopener">
+      <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
+      1-Click KiCad 9 Plugin
+    </a>
   </div>
 
   <div class="kpi-grid">
-    <div class="kpi"><div class="num green">90.84%</div><div class="lbl">615/677 Official D3 Clean Pass (0 crashes)</div></div>
-    <div class="kpi"><div class="num teal">76.96%</div><div class="lbl">521/677 Zero-KiCad C++17 (beats FR@5 &amp; CADET@3)</div></div>
-    <div class="kpi"><div class="num">240 KB</div><div class="lbl">Client-side WebAssembly binary (~340 ms live)</div></div>
-    <div class="kpi"><div class="num">+46.7 pp</div><div class="lbl">Causal jump from irreversible to reversible CD-RR</div></div>
+    <div class="kpi"><div class="num accent">90.84%</div><div class="lbl">615/677 Official D3 Clean Pass · 0 crashes</div></div>
+    <div class="kpi"><div class="num info">76.96%</div><div class="lbl">521/677 Zero-KiCad C++17 · beats FR@5</div></div>
+    <div class="kpi"><div class="num">240 KB</div><div class="lbl">Client-side WASM binary · ~340 ms live</div></div>
+    <div class="kpi"><div class="num">+46.7 pp</div><div class="lbl">Causal jump from irreversible to reversible</div></div>
   </div>
 
   <!-- Live Embedded 240 KB WebAssembly PCB Router -->
-  <section id="live-demo">
-    <div class="demo-box">
-      <div class="demo-bar">
-        <div><strong>Interactive 240 KB WebAssembly PCB Autorouter</strong> — 100% client-side C++17, zero server, zero KiCad</div>
-        <a href="demo/index.html" target="_blank" rel="noopener" style="font-weight:600;">Open Fullscreen ↗</a>
+  <section id="live-demo" class="demo-section" aria-label="Interactive WebAssembly PCB Router">
+    <div class="demo-shell">
+      <div class="demo-topbar">
+        <div class="demo-title">
+          <span class="live-badge" aria-hidden="true"></span>
+          Live 240 KB WebAssembly PCB Autorouter · Client-Side C++17
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;">
+          <span class="demo-meta">Zero server · Zero KiCad</span>
+          <a href="demo/index.html" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;">
+            Fullscreen
+            <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          </a>
+        </div>
       </div>
-      <iframe class="demo-frame" src="demo/index.html" title="OctiEngine Live 240 KB WebAssembly PCB Autorouter" loading="lazy"></iframe>
+      <iframe class="demo-frame" src="demo/index.html?embed=1" title="OctiEngine Live 240 KB WebAssembly PCB Autorouter"></iframe>
     </div>
   </section>
 
   <h2 id="wall">1. The Real Villain: The 40% Irreversibility Wall</h2>
-  <p>
-    Recent benchmarks from LG AI Research — <strong>PCBWorld</strong>, <strong>CADET</strong>, and <strong>PW-MCTS</strong> (2026) —
-    finally grounded PCB autorouting inside KiCad 9's production Push-and-Shove (PNS) DRC engine across <strong>677 real open-source boards</strong>
-    (<code>D3-A/B/C</code>, 2–8 layers, 6 to 2,103 pads). Yet on hard boards (<code>D3-C</code>), every paradigm collapsed:
-    <code>PPO@5</code> hit <code>2.0%</code>, <code>FreeRouting@1</code> (1,800 s cap) hit <code>28.5%</code>, and <code>FreeRouting@5</code> (9,000 s) hit <code>48.4%</code>.
-  </p>
-  <p>
-    To isolate <em>why</em>, we ran a strict 30-board stratified <code>D3-C</code> ablation inside KiCad 9's exact PNS router:
-  </p>
+  <div class="prose">
+    <p>
+      Recent benchmarks from LG AI Research — <strong>PCBWorld</strong>, <strong>CADET</strong>, and <strong>PW-MCTS</strong> (2026) —
+      grounded PCB autorouting inside KiCad 9's production Push-and-Shove (PNS) DRC engine across <strong>677 real open-source boards</strong>
+      (<code>D3-A/B/C</code>, 2–8 layers, 6 to 2,103 pads). Yet on hard boards (<code>D3-C</code>), every paradigm hit a cliff:
+      <code>PPO@5</code> scored <code>2.0%</code>, <code>FreeRouting@1</code> (1,800 s cap) scored <code>28.5%</code>, and <code>FreeRouting@5</code> (9,000 s) scored <code>48.4%</code>.
+    </p>
+    <p>
+      To isolate <em>why</em>, we ran a controlled 30-board stratified <code>D3-C</code> ablation inside KiCad 9's exact PNS router:
+    </p>
+  </div>
 
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Variant (120 s cap, KiCad 9.0.8 DRC, 45° check)</th><th>Strict Clean Pass</th><th>Mean Rout.</th><th>Mean Time</th></tr></thead>
+      <thead><tr><th>Variant (120 s cap · KiCad 9.0.8 DRC · 45° check)</th><th class="num">Strict Clean Pass</th><th class="num">Mean Rout.</th><th class="num">Mean Time</th></tr></thead>
       <tbody>
-        <tr><td>Greedy One-Pass (KiCad PNS, no PathFinder, no rip-up)</td><td>13/30 (43.3%)</td><td>98.3%</td><td>9.8 s</td></tr>
-        <tr><td><strong>Global PathFinder + One-Pass KiCad PNS</strong></td><td><strong>12/30 (40.0%)</strong></td><td>97.7%</td><td>14.3 s</td></tr>
-        <tr class="hl"><td>+ Reversible Conflict-Directed Rip-Up (PF-CDRR v3.2)</td><td>26/30 (86.7%) (+46.7 pp)</td><td>99.4%</td><td>34.0 s</td></tr>
+        <tr><td>Greedy One-Pass (KiCad PNS, no PathFinder, no rip-up)</td><td class="num">13/30 (43.3%)</td><td class="num">98.3%</td><td class="num">9.8 s</td></tr>
+        <tr><td><strong>Global PathFinder + One-Pass KiCad PNS</strong></td><td class="num"><strong>12/30 (40.0%)</strong></td><td class="num">97.7%</td><td class="num">14.3 s</td></tr>
+        <tr class="hl"><td>+ Reversible Conflict-Directed Rip-Up (PF-CDRR v3.2)</td><td class="num">26/30 (86.7%) (+46.7 pp)</td><td class="num">99.4%</td><td class="num">34.0 s</td></tr>
       </tbody>
     </table>
   </div>
 
   <div class="callout">
-    <strong>Core Finding:</strong> Even when handed a global negotiated-congestion PathFinder solution <em>and</em> KiCad's exact gridless Push-and-Shove engine,
-    irreversible one-pass routing hits a hard <strong>40% wall</strong>. Early routes across dense TQFP/QFN pin rows form topological cut-sets that permanently seal later pins.
+    <p>
+      <strong>Core Finding:</strong> Even with a global negotiated-congestion PathFinder solution <em>and</em> KiCad's exact gridless Push-and-Shove engine,
+      irreversible one-pass routing saturates at <strong>40%</strong>. Early traces across dense TQFP/QFN pin rows form topological cut-sets that permanently seal later pins.
+    </p>
   </div>
 
   <figure>
-    <img src="visuals/race_0388_greedy_vs_zero_kicad.gif" alt="Live copper race on 150mm 2L PCB: greedy one-pass fails on 4 nets while zero-KiCad C++17 push-and-shove finishes Clean Pass in 0.94s" />
-    <figcaption><strong>Real PCB Copper Race (150 mm 2-layer <code>0388_piezo</code>):</strong> Greedy one-pass gets trapped on 4 nets (magenta X) while our zero-KiCad C++17 push-and-shove engine finishes 100% Clean Pass in 0.94 s (15.5× faster than KiCad PNS).</figcaption>
+    <img src="visuals/race_0388_greedy_vs_zero_kicad.gif" loading="lazy" alt="Live copper race on 150mm 2L PCB: greedy one-pass fails on 4 nets while zero-KiCad C++17 push-and-shove finishes Clean Pass in 0.94s" />
+    <figcaption><strong>Real PCB Copper Race (150 mm 2-layer <code>0388_piezo</code>):</strong> Greedy one-pass traps 4 nets (magenta X) while our zero-KiCad C++17 push-and-shove engine finishes 100% Clean Pass in 0.94 s (15.5× faster than KiCad PNS).</figcaption>
   </figure>
 
   <h2 id="macro-mcts">2. Breaking the 1-Step Ceiling: Non-Monotonic <code>MACRO-MCTS</code></h2>
-  <p>
-    Adding 1-step reversible Conflict-Directed Rip-Up (<code>PF-CDRR v3.2</code>) lifted <code>D3-C</code> from <code>40%</code> to <code>78.77%</code> (<code>230/292</code>).
-    Yet 38 boards stalled at 95%–99.8% routability — often just <strong>1 trapped pin</strong> away from Clean Pass — because every greedy 1-step rip-up insists on monotonic progress
-    (<code>unrouted_after &lt; unrouted_before</code>).
-  </p>
-  <p>
-    We formalized deadlock escape as a <strong>Reversible Macro-Action Semi-MDP (<code>MACRO-MCTS</code>)</strong> running progressive-widening UCB1 tree search over the exact
-    <strong>Topological Conflict Graph</strong> (computed via soft-obstacle ghost A* in C++17) and 6 transactional operators:
-    <code>SWAP_CHAIN_STEP</code>, <code>LAYER_FLIP_BLOCKER</code>, <code>CONFLICT_2HOP_SOLVE</code>, <code>LOCAL_PATCH_CARVE</code>, <code>NECKDOWN_SWAP</code>, and <code>DANGLING_SURGERY</code>.
-  </p>
+  <div class="prose">
+    <p>
+      Adding 1-step reversible Conflict-Directed Rip-Up (<code>PF-CDRR v3.2</code>) lifted <code>D3-C</code> from <code>40%</code> to <code>78.77%</code> (<code>230/292</code>).
+      Yet 38 boards stalled at 95%–99.8% routability — often just <strong>1 trapped pin</strong> away from Clean Pass — because greedy 1-step rip-up requires monotonic progress
+      (<code>unrouted_after &lt; unrouted_before</code>).
+    </p>
+    <p>
+      We formalized deadlock escape as a <strong>Reversible Macro-Action Semi-MDP (<code>MACRO-MCTS</code>)</strong> running progressive-widening UCB1 tree search over the exact
+      <strong>Topological Conflict Graph</strong> (soft-obstacle ghost A* in C++17) and 6 transactional operators:
+      <code>SWAP_CHAIN_STEP</code>, <code>LAYER_FLIP_BLOCKER</code>, <code>CONFLICT_2HOP_SOLVE</code>, <code>LOCAL_PATCH_CARVE</code>, <code>NECKDOWN_SWAP</code>, and <code>DANGLING_SURGERY</code>.
+    </p>
+  </div>
 
   <figure>
-    <img src="visuals/fig_macro_mcts_copper_rescue.png" alt="2x4 real multi-layer PCB copper step-by-step deadlock rescue by MACRO-MCTS on 0455 STM32 and 4L 0620 memsarray" />
+    <img src="visuals/fig_macro_mcts_copper_rescue.png" loading="lazy" alt="2x4 real multi-layer PCB copper step-by-step deadlock rescue by MACRO-MCTS on 0455 STM32 and 4L 0620 memsarray" />
     <figcaption>
       <strong>Multi-Step Non-Monotonic Rescue on Real PCB Copper:</strong>
-      <em>Top row (<code>0455_STM32F373_LQFP48</code>, 2L):</em> Depth 1 makes an <strong>uphill</strong> move (<code>1u → 2u</code>) that every greedy 1-step solver rejects; Depth 2 Kempe-transfers to <code>PC14</code>; Depth 3 resolves all 4 nets to <strong>0 DRV Clean Pass</strong>.
+      <em>Top row (<code>0455_STM32F373_LQFP48</code>, 2L):</em> Depth 1 executes an <strong>uphill</strong> move (<code>1u → 2u</code>) that every greedy 1-step solver rejects; Depth 2 Kempe-transfers to <code>PC14</code>; Depth 3 resolves all 4 nets to <strong>0 DRV Clean Pass</strong>.
       <em>Bottom row (<code>0620_memsarray</code>, 4L, 311p):</em> Heterogeneous <code>LAYER_FLIP → SWAP_CHAIN → DANGLING_SURGERY</code> rescues a 4-layer deadlock in 20.1 s.
     </figcaption>
   </figure>
 
   <div class="fig-grid">
     <figure>
-      <img src="visuals/macro_mcts_nonmonotonic_rescue_0455.gif" alt="Animated uphill 1u to 2u to 1u to 0u copper rescue on STM32 LQFP-48" />
+      <img src="visuals/macro_mcts_nonmonotonic_rescue_0455.gif" loading="lazy" alt="Animated uphill 1u to 2u to 1u to 0u copper rescue on STM32 LQFP-48" />
       <figcaption>Step-by-step uphill copper rescue (<code>0455 STM32 LQFP-48</code>).</figcaption>
     </figure>
     <figure>
-      <img src="visuals/timelapse_0621_4L_pfcdrr.gif" alt="4-layer 450-pad live copper routing on 0621_eeg" />
+      <img src="visuals/timelapse_0621_4L_pfcdrr.gif" loading="lazy" alt="4-layer 450-pad live copper routing on 0621_eeg" />
       <figcaption>4-layer 450-pad live routing (<code>0621_eeg</code>, 100% Clean Pass).</figcaption>
     </figure>
   </div>
 
-  <p>
-    Across all 38 deadlocked <code>D3-C</code> near-miss boards, <code>MACRO-MCTS</code> rescued <strong>11/38 (28.95%)</strong> to verified KiCad 9.0.8 Clean Pass —
-    and <strong>7 of the 11 rescues (63.6%) required multi-step depth 2–3 non-monotonic paths</strong>. That pushed <code>D3-C</code> to <strong>241/292 (82.53%)</strong>
-    and broke 90% across all 677 official boards at <strong>615/677 (90.84%, 0 crashes)</strong>.
-  </p>
+  <div class="prose">
+    <p>
+      Across all 38 deadlocked <code>D3-C</code> near-miss boards, <code>MACRO-MCTS</code> rescued <strong>11/38 (28.95%)</strong> to verified KiCad 9.0.8 Clean Pass —
+      and <strong>7 of the 11 rescues (63.6%) required multi-step depth 2–3 non-monotonic paths</strong>. That pushed <code>D3-C</code> to <strong>241/292 (82.53%)</strong>
+      and broke 90% across all 677 official boards at <strong>615/677 (90.84%, 0 crashes)</strong>.
+    </p>
+  </div>
 
-  <h2 id="benchmarks">3. Full 677-Board Results &amp; Zero-KiCad C++17 (<code>octi_engine v3</code>)</h2>
-  <p>
-    KiCad 9's PNS router is GPLv3 and takes <code>50–500 ms</code> per call. To unlock permissive embedding, fast RL rollouts, and browser execution, we built
-    <strong><code>octi_engine.cpp</code></strong> (~2,280 LOC clean-room Apache-2.0 C++17): exact spatial-hash continuous DRC, 6-deep spring-relaxation corridor push-and-shove,
-    native coupled differential pairs, geometric T-junction-safe stub pruning, 135° mitering, and in-memory 2-step Kempe swaps.
-    Every single output below is independently scored by unmodified KiCad 9.0.8 DRC (<code>check_angle=45</code>, <strong>677/677 ok, 0 crashes</strong>):
-  </p>
+  <h2 id="benchmarks">3. Full 677-Board SOTA &amp; Zero-KiCad C++17 (<code>octi_engine v3</code>)</h2>
+  <div class="prose">
+    <p>
+      KiCad 9's PNS router is GPLv3 and takes <code>50–500 ms</code> per step. To unlock permissive embedding, fast RL rollouts, and browser execution, we built
+      <strong><code>octi_engine.cpp</code></strong> (~2,280 LOC clean-room Apache-2.0 C++17): exact spatial-hash continuous DRC, 6-deep spring-relaxation corridor push-and-shove,
+      native coupled differential pairs, geometric T-junction-safe stub pruning, 135° mitering, and in-memory 2-step Kempe swaps.
+      Every output below is independently scored by unmodified KiCad 9.0.8 DRC (<code>check_angle=45</code>, <strong>677/677 ok, 0 crashes</strong>):
+    </p>
+  </div>
 
   <div class="table-wrap">
     <table>
       <thead>
-        <tr><th>Tier</th><th>Method</th><th>Strict Clean Pass</th><th>Mean Rout.</th><th>Mean Time</th><th>Speedup vs. PNS</th></tr>
+        <tr><th>Tier</th><th>Method</th><th class="num">Strict Clean Pass</th><th class="num">Mean Rout.</th><th class="num">Mean Time</th><th class="num">Speedup vs. PNS</th></tr>
       </thead>
       <tbody>
-        <tr><td><code>D3-A</code> (99)</td><td>CADET@3 / FreeRouting@5 (2026)</td><td>96.3% / 98.8%</td><td>—</td><td>12.3 s / —</td><td>—</td></tr>
-        <tr class="hl"><td><code>D3-A</code> (99)</td><td>Zero-KiCad <code>octi_engine v3</code> (Apache-2.0)</td><td>97/99 (97.98%)</td><td>100.0%</td><td>0.020 s</td><td>21.2×</td></tr>
-        <tr><td><code>D3-A</code> (99)</td><td><strong>PF-CDRR v3.2 (KiCad PNS)</strong></td><td><strong>98/99 (98.99%)</strong></td><td>99.78%</td><td>0.73 s</td><td>1.0×</td></tr>
-        <tr><td><code>D3-B</code> (286)</td><td>GPT-6 Astra / CADET@3 / FreeRouting@5</td><td>56.0% / 79.8% / 76.5%</td><td>—</td><td>491.7 / 47.6 s</td><td>—</td></tr>
-        <tr class="hl"><td><code>D3-B</code> (286)</td><td>Zero-KiCad <code>octi_engine v3</code> (Apache-2.0)</td><td>254/286 (88.81%)</td><td>99.43%</td><td>1.59 s</td><td>7.2×</td></tr>
-        <tr><td><code>D3-B</code> (286)</td><td><strong>PF-CDRR v3.2 (KiCad PNS)</strong></td><td><strong>276/286 (96.50%)</strong></td><td>99.66%</td><td>4.16 s</td><td>1.0×</td></tr>
-        <tr><td><code>D3-C</code> (292)</td><td>PPO@5 / FreeRouting@1 / FreeRouting@5</td><td>2.0% / 28.5% / 48.4%</td><td>—</td><td>≤1,800 / 9,000 s</td><td>—</td></tr>
-        <tr class="hl"><td><code>D3-C</code> (292)</td><td>Zero-KiCad <code>octi_engine v3</code> (Apache-2.0)</td><td>170/292 (58.22%)</td><td>96.21%</td><td>18.73 s</td><td>5.4× (+9.8 pp vs FR@5)</td></tr>
-        <tr><td><code>D3-C</code> (292)</td><td>PF-CDRR v3.2 Anytime (≤420 s)</td><td>230/292 (78.77%)</td><td>97.74%</td><td>105.6 s</td><td>1.0×</td></tr>
-        <tr class="hl"><td><code>D3-C</code> (292)</td><td>PF-CDRR v3.2 + MACRO-MCTS</td><td>241/292 (82.53%)</td><td>97.92%</td><td>+8.5 s avg</td><td>+54.0 pp vs FR@1</td></tr>
-        <tr class="hl"><td><strong>All D3 (677)</strong></td><td><strong>Zero-KiCad octi_engine v3 / Full MACRO-MCTS</strong></td><td><strong>521 (76.96%) / 615 (90.84%)</strong></td><td><strong>98.12% / 98.93%</strong></td><td><strong>8.75 s / —</strong></td><td><strong>0 crashes</strong></td></tr>
+        <tr><td><code>D3-A</code> (99)</td><td>CADET@3 / FreeRouting@5 (2026)</td><td class="num">96.3% / 98.8%</td><td class="num">—</td><td class="num">12.3 s / —</td><td class="num">—</td></tr>
+        <tr class="hl"><td><code>D3-A</code> (99)</td><td>Zero-KiCad <code>octi_engine v3</code> (Apache-2.0)</td><td class="num">97/99 (97.98%)</td><td class="num">100.0%</td><td class="num">0.020 s</td><td class="num">21.2×</td></tr>
+        <tr><td><code>D3-A</code> (99)</td><td><strong>PF-CDRR v3.2 (KiCad PNS)</strong></td><td class="num"><strong>98/99 (98.99%)</strong></td><td class="num">99.78%</td><td class="num">0.73 s</td><td class="num">1.0×</td></tr>
+        <tr><td><code>D3-B</code> (286)</td><td>GPT-6 Astra / CADET@3 / FreeRouting@5</td><td class="num">56.0% / 79.8% / 76.5%</td><td class="num">—</td><td class="num">491.7 / 47.6 s</td><td class="num">—</td></tr>
+        <tr class="hl"><td><code>D3-B</code> (286)</td><td>Zero-KiCad <code>octi_engine v3</code> (Apache-2.0)</td><td class="num">254/286 (88.81%)</td><td class="num">99.43%</td><td class="num">1.59 s</td><td class="num">7.2×</td></tr>
+        <tr><td><code>D3-B</code> (286)</td><td><strong>PF-CDRR v3.2 (KiCad PNS)</strong></td><td class="num"><strong>276/286 (96.50%)</strong></td><td class="num">99.66%</td><td class="num">4.16 s</td><td class="num">1.0×</td></tr>
+        <tr><td><code>D3-C</code> (292)</td><td>PPO@5 / FreeRouting@1 / FreeRouting@5</td><td class="num">2.0% / 28.5% / 48.4%</td><td class="num">—</td><td class="num">≤1,800 / 9,000 s</td><td class="num">—</td></tr>
+        <tr class="hl"><td><code>D3-C</code> (292)</td><td>Zero-KiCad <code>octi_engine v3</code> (Apache-2.0)</td><td class="num">170/292 (58.22%)</td><td class="num">96.21%</td><td class="num">18.73 s</td><td class="num">5.4× (+9.8 pp vs FR@5)</td></tr>
+        <tr><td><code>D3-C</code> (292)</td><td>PF-CDRR v3.2 Anytime (≤420 s)</td><td class="num">230/292 (78.77%)</td><td class="num">97.74%</td><td class="num">105.6 s</td><td class="num">1.0×</td></tr>
+        <tr class="hl"><td><code>D3-C</code> (292)</td><td>PF-CDRR v3.2 + MACRO-MCTS</td><td class="num">241/292 (82.53%)</td><td class="num">97.92%</td><td class="num">+8.5 s avg</td><td class="num">+54.0 pp vs FR@1</td></tr>
+        <tr class="hl"><td><strong>All D3 (677)</strong></td><td><strong>Zero-KiCad octi_engine v3 / Full MACRO-MCTS</strong></td><td class="num"><strong>521 (76.96%) / 615 (90.84%)</strong></td><td class="num"><strong>98.12% / 98.93%</strong></td><td class="num"><strong>8.75 s / —</strong></td><td class="num"><strong>0 crashes</strong></td></tr>
       </tbody>
     </table>
   </div>
 
-  <h2 id="gnn">4. Where ML &amp; Agents Actually Win (Conflict-Graph GNN + Co-Design Harness)</h2>
-  <p>
-    We also tested where machine learning and agentic harnesses genuinely outperform classical heuristics — and where they don't:
-  </p>
-  <ul>
-    <li><strong>Order-Confounding Trap in ML Net Ordering:</strong> A board-disjoint ML net-priority classifier (<code>1,893</code> nets, <code>45</code> boards) hit <code>0.844</code> CV AUC yet regressed end-to-end routing because it learned <code>+0.985</code> weight on late PathFinder rank. De-confounding (<code>0.807</code> AUC) proved deterministic PathFinder + CD-RR already captures ~99% of net-ordering value.</li>
-    <li><strong>Conflict-Graph Attention Policy (<code>CG-GATv2</code>):</strong> Using <code>octi_engine</code> as a 20 ms/rollout simulator, we collected <strong>917 real continuous-DRC deadlock states (9,319 macro-action rollouts across 335 boards)</strong>. On <strong>67 strictly unseen held-out boards</strong> (3-seed average), 2-layer Edge-Conditioned <code>CG-GATv2</code> monotonically beat every baseline:
-      <code>Random 49.9% &lt; Heuristic 62.5% &lt; Node-Only MLP 63.9% &lt; CG-GATv2 67.4%</code> Top-1 (best seed <strong>73.6%</strong>, <code>0.664</code> vs <code>0.577</code> AUC, <code>-10.5%</code> fewer expansions).</li>
-    <li><strong>Reversible MCP Harness &amp; Closed-Loop Floorplan + Routing Co-Design:</strong> Exposing our 20 ms engine as a 15-tool stdio MCP server (<code>pcb_harness/mcp_server.py</code>) plus courtyard-DRC-verified component moves/rotations let Conflict-Graph blame attribution rescue previously-failed fixed-placement <code>D3-C</code> boards directly to 100% KiCad 9.0.8 Clean Pass (e.g. rotating <code>U2</code> 180° on <code>0462_HellScribe</code> in <code>5.5 s</code>; nudging <code>R1, R3</code> 3 mm on <code>0391_ToslinkCNC</code> in <code>26.4 s</code>; slashing <code>0668_Keyboard_PCB</code> unrouted edges from <code>45 → 1</code> by sliding <code>U3</code> 3 mm).</li>
-  </ul>
+  <h2 id="gnn">4. Conflict-Graph GNN, MCP Harness &amp; Floorplan Co-Design</h2>
+  <div class="prose">
+    <ul>
+      <li><strong>Order-Confounding Trap in ML Net Ordering:</strong> A board-disjoint ML net-priority classifier (<code>1,893</code> nets, <code>45</code> boards) hit <code>0.844</code> CV AUC yet regressed end-to-end routing by putting <code>+0.985</code> weight on late PathFinder rank. De-confounding (<code>0.807</code> AUC) proved deterministic PathFinder + CD-RR already captures ~99% of net-ordering value.</li>
+      <li><strong>Conflict-Graph Attention Policy (<code>CG-GATv2</code>):</strong> Using <code>octi_engine</code> as a 20 ms/rollout simulator, we collected <strong>917 real continuous-DRC deadlock states (9,319 macro-action rollouts across 335 boards)</strong>. On <strong>67 strictly unseen held-out boards</strong> (3-seed average), 2-layer Edge-Conditioned <code>CG-GATv2</code> monotonically beat every baseline: <code>Random 49.9% &lt; Heuristic 62.5% &lt; Node-Only MLP 63.9% &lt; CG-GATv2 67.4%</code> Top-1 (best seed <strong>73.6%</strong>, <code>0.664</code> vs <code>0.577</code> AUC, <code>-10.5%</code> fewer expansions).</li>
+      <li><strong>Reversible MCP Harness &amp; Closed-Loop Floorplan + Routing Co-Design:</strong> Exposing our 20 ms engine as a 15-tool stdio MCP server (<code>pcb_harness/mcp_server.py</code>) plus courtyard-DRC-verified component moves/rotations let Conflict-Graph blame attribution rescue previously-failed fixed-placement <code>D3-C</code> boards directly to 100% KiCad 9.0.8 Clean Pass (e.g., rotating <code>U2</code> 180° on <code>0462_HellScribe</code> in <code>5.5 s</code>; nudging <code>R1, R3</code> 3 mm on <code>0391_ToslinkCNC</code> in <code>26.4 s</code>; slashing 674-pad <code>0668_Keyboard_PCB</code> unrouted edges from <code>45 → 1</code> by sliding <code>U3</code> 3 mm).</li>
+    </ul>
+  </div>
 
   <h2>5. Quick Start (Apache-2.0)</h2>
-  <pre><code>git clone https://github.com/manusignal/pf-cdrr.git && cd pf-cdrr
-make build          # Compiles C++17 pf_core + zero-KiCad octi_engine (macOS &amp; Linux)
-./demo.sh           # Routes bundled 120-pad .dsn -> .ses in ~0.33s (zero KiCad)
+  <div class="code-block">
+    <div class="code-hdr">
+      <span>bash · macOS &amp; Linux</span>
+      <button id="copyBtn" class="copy-btn" type="button" aria-label="Copy quick start commands">
+        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <span id="copyLbl">Copy</span>
+      </button>
+    </div>
+    <pre><code id="quickCode">git clone https://github.com/manusignal/pf-cdrr.git &amp;&amp; cd pf-cdrr
+make build          # Compiles C++17 pf_core + zero-KiCad octi_engine
+./demo.sh           # Routes bundled 120-pad .dsn -&gt; .ses in ~0.33s (zero KiCad)
 
-# Or run the 15-tool MCP Agent Harness in Claude Code / Cursor / Antigravity:
+# Run the 15-tool MCP Agent Harness in Claude Code / Cursor / Antigravity:
 python3 pcb_harness/mcp_server.py</code></pre>
+  </div>
 
-  <p>
-    <strong>Honest limitations:</strong> Not yet a replacement for Cadence Allegro or Siemens Xpedition on 12–24L commercial motherboards with full SI/crosstalk signoff
-    (though <code>hs_router.py</code> already includes 6L–8L BGA radial dog-bone breakout, coupled diff-pairs, and <code>0.000 mm</code> verified intra-pair serpentine skew tuning).
-  </p>
+  <div class="prose">
+    <p>
+      <strong>Honest limitations:</strong> Not yet a replacement for Cadence Allegro or Siemens Xpedition on 12–24L commercial motherboards with full SI/crosstalk signoff
+      (though <code>hs_router.py</code> already includes 6L–8L BGA radial dog-bone breakout, coupled diff-pairs, and <code>0.000 mm</code> verified intra-pair serpentine skew tuning).
+    </p>
+  </div>
 
   <footer>
     <div>© 2026 ManuSignal · Apache-2.0 Open Source · Zero-KiCad C++17 &amp; WebAssembly</div>
-    <div>
-      <a href="https://github.com/manusignal/pf-cdrr">GitHub</a> ·
-      <a href="demo/index.html">Fullscreen WASM Demo</a> ·
-      <a href="paper.pdf">Paper PDF</a>
+    <div class="footer-links">
+      <a href="https://github.com/manusignal/pf-cdrr" target="_blank" rel="noopener">GitHub</a>
+      <a href="demo/index.html" target="_blank" rel="noopener">Fullscreen WASM Demo</a>
+      <a href="paper.pdf" target="_blank" rel="noopener">Paper PDF</a>
     </div>
   </footer>
-</article>
+</main>
+
+<script>
+document.getElementById("copyBtn").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(document.getElementById("quickCode").textContent);
+    const lbl = document.getElementById("copyLbl");
+    lbl.textContent = "Copied";
+    setTimeout(() => { lbl.textContent = "Copy"; }, 1800);
+  } catch (_) {}
+});
+</script>
 </body>
 </html>
