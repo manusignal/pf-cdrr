@@ -1,0 +1,26 @@
+services:
+  pf-cdrr-appliance:
+    build:
+      context: ..
+      dockerfile: appliance/Dockerfile
+    image: pf-cdrr-eco-appliance:4.1
+    container_name: pf-cdrr-eco
+    ports:
+      - "127.0.0.1:8090:8090"
+    network_mode: "bridge"
+    # Works standalone in 100% Apache-2.0 zero-KiCad mode (--engine clean).
+    # Uncomment the vendor/PCBWorld mount below to also enable --engine pns & KiCad round-trip DRC.
+    volumes:
+      - pfcdrr_jobs:/tmp/pfcdrr_appliance_jobs
+      # - ../vendor/PCBWorld:/opt/pf-cdrr/vendor/PCBWorld:ro
+    environment:
+      - KICAD_ENGINE_IPC=0
+    deploy:
+      resources:
+        limits:
+          cpus: "8.0"
+          memory: 16G
+    restart: unless-stopped
+
+volumes:
+  pfcdrr_jobs:

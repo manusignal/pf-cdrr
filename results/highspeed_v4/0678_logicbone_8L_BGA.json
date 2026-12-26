@@ -1,0 +1,113 @@
+{
+  "name": "0678_logicbone_8L_BGA",
+  "layers": 8,
+  "elapsed_s": 182.295,
+  "stage0_highspeed": {
+    "bga_fanout": {
+      "bgas_detected": 2,
+      "bga_summaries": [
+        {
+          "layer": 1,
+          "balls": 381,
+          "pitch_mm": 0.8,
+          "grid": "20x20"
+        },
+        {
+          "layer": 8,
+          "balls": 16,
+          "pitch_mm": 0.97,
+          "grid": "4x4"
+        }
+      ],
+      "inner_balls": 299,
+      "dogbones_placed": 164,
+      "elapsed_s": 3.13
+    },
+    "diff_pairs": {
+      "pairs_detected": 22,
+      "pairs_routed": 6,
+      "pairs_tuned": 6,
+      "locked_net_codes": [
+        198,
+        199,
+        200,
+        201,
+        265,
+        266,
+        268,
+        270,
+        342,
+        346,
+        350,
+        352
+      ],
+      "details": [
+        {
+          "pair": "/Ethernet/ETH_TRXD1P / /Ethernet/ETH_TRXD1N",
+          "len_p_mm": 14.39,
+          "len_n_mm": 14.39,
+          "skew_before_mm": 2.348,
+          "skew_after_mm": 0.0,
+          "serpentine_bumps": 1
+        },
+        {
+          "pair": "/Ethernet/ETH_TRXD2P / /Ethernet/ETH_TRXD2N",
+          "len_p_mm": 14.8,
+          "len_n_mm": 14.8,
+          "skew_before_mm": 3.006,
+          "skew_after_mm": 0.0,
+          "serpentine_bumps": 2
+        },
+        {
+          "pair": "/FPGA SERDES/PCIE_RX0+ / /FPGA SERDES/PCIE_RX0-",
+          "len_p_mm": 22.36,
+          "len_n_mm": 22.36,
+          "skew_before_mm": 0.446,
+          "skew_after_mm": 0.0,
+          "serpentine_bumps": 1
+        },
+        {
+          "pair": "/FPGA SERDES/PCIE_RX1+ / /FPGA SERDES/PCIE_RX1-",
+          "len_p_mm": 28.33,
+          "len_n_mm": 28.33,
+          "skew_before_mm": 0.491,
+          "skew_after_mm": 0.0,
+          "serpentine_bumps": 1
+        },
+        {
+          "pair": "/USB and Programming/USBSS_TX1+ / /USB and Programming/USBSS_TX1-",
+          "len_p_mm": 32.51,
+          "len_n_mm": 32.88,
+          "skew_before_mm": 0.556,
+          "skew_after_mm": 0.374,
+          "serpentine_bumps": 1
+        },
+        {
+          "pair": "/USB and Programming/USBSS_TX2+ / /USB and Programming/USBSS_TX2-",
+          "len_p_mm": 43.16,
+          "len_n_mm": 43.56,
+          "skew_before_mm": 6.446,
+          "skew_after_mm": 0.396,
+          "serpentine_bumps": 4
+        }
+      ],
+      "elapsed_s": 5.51
+    }
+  },
+  "stage1_pf_ms": 2510.7,
+  "stage2": {
+    "routed_edges": 420,
+    "remaining_edges": 710,
+    "non_unconn_err": 0,
+    "vias": 283,
+    "elapsed_s": 120.3
+  },
+  "eval": {
+    "clean_pass_ep": false,
+    "routability": 0.4074,
+    "drv_err": 704,
+    "drv_ep": 704,
+    "vias": 286,
+    "wl_mm": 4291.4
+  }
+}

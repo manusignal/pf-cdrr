@@ -1,0 +1,63 @@
+{
+  "name": "lpddr4_6L_bga",
+  "layers": 6,
+  "elapsed_s": 180.739,
+  "stage0_highspeed": {
+    "bga_fanout": {
+      "bgas_detected": 4,
+      "bga_summaries": [
+        {
+          "layer": 1,
+          "balls": 50,
+          "pitch_mm": 0.65,
+          "grid": "5x10"
+        },
+        {
+          "layer": 1,
+          "balls": 50,
+          "pitch_mm": 0.65,
+          "grid": "5x10"
+        },
+        {
+          "layer": 1,
+          "balls": 50,
+          "pitch_mm": 0.65,
+          "grid": "5x10"
+        },
+        {
+          "layer": 1,
+          "balls": 50,
+          "pitch_mm": 0.65,
+          "grid": "5x10"
+        }
+      ],
+      "inner_balls": 63,
+      "dogbones_placed": 63,
+      "elapsed_s": 1.33
+    },
+    "diff_pairs": {
+      "pairs_detected": 0,
+      "pairs_routed": 0,
+      "pairs_tuned": 0,
+      "locked_net_codes": [],
+      "details": [],
+      "elapsed_s": 0.0
+    }
+  },
+  "stage1_pf_ms": 220.8,
+  "stage2": {
+    "routed_edges": 295,
+    "remaining_edges": 20,
+    "non_unconn_err": 2,
+    "vias": 170,
+    "elapsed_s": 78.2
+  },
+  "eval": {
+    "clean_pass_ep": false,
+    "routability": 0.9419,
+    "drv_err": 22,
+    "drv_ep": 22,
+    "vias": 170,
+    "wl_mm": 1093.0
+  }
+}

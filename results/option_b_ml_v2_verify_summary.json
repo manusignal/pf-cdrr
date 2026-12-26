@@ -1,0 +1,59 @@
+{
+  "cv_metrics": {
+    "n_samples": 1893,
+    "n_boards": 45,
+    "n_positive_hard": 112,
+    "pos_rate": 0.0592,
+    "cv5_auc_logistic": 0.8066,
+    "cv5_auc_mlp16": 0.7274,
+    "cv5_auc_ensemble": 0.8066,
+    "best_blend_mlp": 0.0,
+    "top_linear_weights": {
+      "log_n_pads": 1.862,
+      "log_n_edges": -1.771,
+      "min_other_pitch_mm": -0.964,
+      "cl_ratio": -0.709,
+      "frac_fine_rect": 0.614,
+      "log_mst_len": 0.485,
+      "log_max_edge": 0.478,
+      "bbox_area_frac": -0.167
+    }
+  },
+  "results": [
+    {
+      "board": "0475_ESP_BaPoTeSta_ESP_BaPoTeSta",
+      "mlv2_cp": false,
+      "mlv2_rout": 0.9815,
+      "mlv2_ep": 2,
+      "mlv2_s": 1.697
+    },
+    {
+      "board": "0562_MAVRIC_Hardware__autosave-Motherboard",
+      "mlv2_cp": false,
+      "mlv2_rout": 0.9747,
+      "mlv2_ep": 4,
+      "mlv2_s": 45.252
+    },
+    {
+      "board": "0591_PoEPi-hardware_pizero-poe",
+      "mlv2_cp": true,
+      "mlv2_rout": 1.0,
+      "mlv2_ep": 0,
+      "mlv2_s": 1.999
+    },
+    {
+      "board": "0649_kitspace_mppt-1210-hus",
+      "mlv2_cp": false,
+      "mlv2_rout": 0.9759,
+      "mlv2_ep": 7,
+      "mlv2_s": 45.025
+    },
+    {
+      "board": "lpddr4_6L_bga",
+      "mlv2_cp": false,
+      "mlv2_rout": 0.689,
+      "mlv2_ep": 107,
+      "mlv2_s": 45.034
+    }
+  ]
+}

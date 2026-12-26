@@ -1,0 +1,51 @@
+{
+  "name": "ddr5_6L_bga",
+  "layers": 6,
+  "elapsed_s": 180.682,
+  "stage0_highspeed": {
+    "bga_fanout": {
+      "bgas_detected": 2,
+      "bga_summaries": [
+        {
+          "layer": 1,
+          "balls": 47,
+          "pitch_mm": 0.798,
+          "grid": "15x5"
+        },
+        {
+          "layer": 1,
+          "balls": 45,
+          "pitch_mm": 0.798,
+          "grid": "15x5"
+        }
+      ],
+      "inner_balls": 64,
+      "dogbones_placed": 63,
+      "elapsed_s": 2.12
+    },
+    "diff_pairs": {
+      "pairs_detected": 3,
+      "pairs_routed": 0,
+      "pairs_tuned": 0,
+      "locked_net_codes": [],
+      "details": [],
+      "elapsed_s": 0.02
+    }
+  },
+  "stage1_pf_ms": 159.2,
+  "stage2": {
+    "routed_edges": 210,
+    "remaining_edges": 19,
+    "non_unconn_err": 1,
+    "vias": 142,
+    "elapsed_s": 123.78
+  },
+  "eval": {
+    "clean_pass_ep": false,
+    "routability": 0.9255,
+    "drv_err": 20,
+    "drv_ep": 20,
+    "vias": 142,
+    "wl_mm": 1118.6
+  }
+}

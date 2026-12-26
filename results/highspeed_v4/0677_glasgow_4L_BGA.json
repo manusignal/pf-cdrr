@@ -1,0 +1,67 @@
+{
+  "name": "0677_glasgow_4L_BGA",
+  "layers": 4,
+  "elapsed_s": 181.172,
+  "stage0_highspeed": {
+    "bga_fanout": {
+      "bgas_detected": 1,
+      "bga_summaries": [
+        {
+          "layer": 1,
+          "balls": 121,
+          "pitch_mm": 0.8,
+          "grid": "11x11"
+        }
+      ],
+      "inner_balls": 80,
+      "dogbones_placed": 75,
+      "elapsed_s": 3.67
+    },
+    "diff_pairs": {
+      "pairs_detected": 14,
+      "pairs_routed": 2,
+      "pairs_tuned": 1,
+      "locked_net_codes": [
+        116,
+        117,
+        121,
+        122
+      ],
+      "details": [
+        {
+          "pair": "/IO_Banks/Z11_P / /IO_Banks/Z11_N",
+          "len_p_mm": 26.71,
+          "len_n_mm": 26.71,
+          "skew_before_mm": 0.457,
+          "skew_after_mm": 0.0,
+          "serpentine_bumps": 1
+        },
+        {
+          "pair": "/IO_Banks/Z3_P / /IO_Banks/Z3_N",
+          "len_p_mm": 16.78,
+          "len_n_mm": 16.99,
+          "skew_before_mm": 0.206,
+          "skew_after_mm": 0.206,
+          "serpentine_bumps": 0
+        }
+      ],
+      "elapsed_s": 1.27
+    }
+  },
+  "stage1_pf_ms": 563.7,
+  "stage2": {
+    "routed_edges": 549,
+    "remaining_edges": 245,
+    "non_unconn_err": 0,
+    "vias": 258,
+    "elapsed_s": 124.15
+  },
+  "eval": {
+    "clean_pass_ep": false,
+    "routability": 0.7067,
+    "drv_err": 237,
+    "drv_ep": 237,
+    "vias": 261,
+    "wl_mm": 2898.6
+  }
+}

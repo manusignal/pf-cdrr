@@ -1,0 +1,75 @@
+{
+  "boards": [
+    "0388_kitspace_piezo_amplifier",
+    "0400_laptimer58_Chickadee",
+    "0403_Mini-Ultra-8-MHz_RS-MINI-ULTRA-8M",
+    "0417_Open-Source-Power-Supply_PowerSupply_PCB_backup",
+    "0423_induction-hob_temperature-sender",
+    "0432_RaspberryPi-PoE_PoELLi_PI",
+    "0446_kitspace_flypi_v2",
+    "0448_uedaino_uedaino",
+    "0461_AzizLight_AzizLight",
+    "0473_data-manager_data-manager",
+    "0476_RX5808_diversityModule",
+    "0490_fifogfx_c64cart",
+    "0496_kitspace_f-91w",
+    "0505_Dekada_dekada",
+    "0519_LogicBoxen_LogicBoxen",
+    "0520_RGBMatrixPanelCPLD-PhotonBackpack_RGBMatrixPanel_CPLD_negative",
+    "0534_kitspace_Driverino-Shield",
+    "0546_ozinverter_ozinverterkicad",
+    "0549_bmw-ibus-bluetooth_bmw_bt_cdcemu_digital",
+    "0563_OpAmpPassXsistorBenchSupply_OpAmpPassXsistorBenchSupply",
+    "0571_Brushless_ESC_Brushless_ESC",
+    "0578_stubby_hex",
+    "0592_protoarray_proto_array",
+    "0599_RGBMatrixPanelCPLD-PhotonBackpack_RGBMatrixPanel_CPLD",
+    "0607_tmk_HHKB_controller",
+    "0621_eeg_brainboardv0",
+    "0626_TOBS_HybridChargeController",
+    "0636_kitspace_120-channel-test-board",
+    "0650_kitspace_PSLab",
+    "0664_klangorium_logic_noise_playground"
+  ],
+  "variants": {
+    "greedy_pns": {
+      "cp": 13,
+      "n": 30,
+      "cp_pct": 43.33,
+      "mean_routability": 0.983,
+      "mean_time_s": 9.76,
+      "mean_vias": 38.97,
+      "mean_wl_mm": 1576.9,
+      "wall_s": 92.9
+    },
+    "pf_plus_pns": {
+      "cp": 12,
+      "n": 30,
+      "cp_pct": 40.0,
+      "mean_routability": 0.9773,
+      "mean_time_s": 14.28,
+      "mean_vias": 42.6,
+      "mean_wl_mm": 1594.2,
+      "wall_s": 69.7
+    },
+    "pf_cdrr_no_restart": {
+      "cp": 26,
+      "n": 30,
+      "cp_pct": 86.67,
+      "mean_routability": 0.9945,
+      "mean_time_s": 33.82,
+      "mean_vias": 47.77,
+      "mean_wl_mm": 1649.1,
+      "wall_s": 164.7
+    },
+    "pf_cdrr_v32_full": {
+      "cp": 26,
+      "n": 30,
+      "cp_pct": 86.67,
+      "mean_routability": 0.9943,
+      "mean_time_s": 34.03,
+      "mean_vias": 48.17,
+      "mean_wl_mm": 1651.8
+    }
+  }
+}

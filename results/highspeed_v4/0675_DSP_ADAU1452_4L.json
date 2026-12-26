@@ -1,0 +1,22 @@
+{
+  "name": "0675_DSP_ADAU1452_4L",
+  "layers": 4,
+  "elapsed_s": 180.376,
+  "stage0_highspeed": null,
+  "stage1_pf_ms": 125.5,
+  "stage2": {
+    "routed_edges": 733,
+    "remaining_edges": 9,
+    "non_unconn_err": 0,
+    "vias": 134,
+    "elapsed_s": 100.57
+  },
+  "eval": {
+    "clean_pass_ep": false,
+    "routability": 0.9987,
+    "drv_err": 1,
+    "drv_ep": 1,
+    "vias": 139,
+    "wl_mm": 4580.6
+  }
+}

@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+*.so
+*.o
+*.dylib
+.DS_Store
+vendor/
+experiments/full_*/
+experiments/eco_demo/
+experiments/ablation_*/
+*.kicad_prl
+paper/arxiv/*.aux
+paper/arxiv/*.bbl
+paper/arxiv/*.blg
+paper/arxiv/*.log
+paper/arxiv/*.out

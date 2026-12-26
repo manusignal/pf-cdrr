@@ -1,0 +1,1290 @@
+{
+  "base_cp": 214,
+  "n_escalated": 64,
+  "rescued_at_300s": 16,
+  "combined_cp": 230,
+  "combined_cp_pct": 78.77,
+  "wall_s": 2226.6,
+  "results": [
+    {
+      "board_id": "0391_ToslinkCNC_toslink_arduino_shield",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 124.34,
+      "pf_ms": 66.5,
+      "s2_routed": 74,
+      "s2_rem": 4,
+      "n_s3": 12,
+      "eval": {
+        "clean_pass_ep": true,
+        "clean_pass_err": true,
+        "routability": 1.0,
+        "drv_errors_only": 0,
+        "drv_ep": 0,
+        "vias": 69,
+        "wirelength_mm": 1926.605164432939,
+        "final_potential": 124.48811450192741
+      }
+    },
+    {
+      "board_id": "0405_dust_sensor_dust_sensor",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 36.08,
+      "pf_ms": 48.1,
+      "s2_routed": 77,
+      "s2_rem": 2,
+      "n_s3": 6,
+      "eval": {
+        "clean_pass_ep": true,
+        "clean_pass_err": true,
+        "routability": 1.0,
+        "drv_errors_only": 0,
+        "drv_ep": 0,
+        "vias": 55,
+        "wirelength_mm": 1394.8790003748263,
+        "final_potential": 166.0929312026438
+      }
+    },
+    {
+      "board_id": "0440_Starling_Starling_V1",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 302.616,
+      "pf_ms": 46.5,
+      "s2_routed": 75,
+      "s2_rem": 4,
+      "n_s3": 7,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9873417721518988,
+        "drv_errors_only": 1,
+        "drv_ep": 1,
+        "vias": 79,
+        "wirelength_mm": 1382.0898660528499,
+        "final_potential": 54.09898785616494
+      }
+    },
+    {
+      "board_id": "0455_STM32F373_LQFP48_STM32_LQFP48",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 300.263,
+      "pf_ms": 26.3,
+      "s2_routed": 78,
+      "s2_rem": 5,
+      "n_s3": 11,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9879518072289156,
+        "drv_errors_only": 1,
+        "drv_ep": 3,
+        "vias": 47,
+        "wirelength_mm": 988.0396589996163,
+        "final_potential": 65.57110211182936
+      }
+    },
+    {
+      "board_id": "0457_mojo-nes_mojo-nes",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 171.677,
+      "pf_ms": 14.7,
+      "s2_routed": 67,
+      "s2_rem": 7,
+      "n_s3": 11,
+      "eval": {
+        "clean_pass_ep": true,
+        "clean_pass_err": true,
+        "routability": 1.0,
+        "drv_errors_only": 0,
+        "drv_ep": 0,
+        "vias": 47,
+        "wirelength_mm": 2020.5631673505634,
+        "final_potential": 253.47900685956697
+      }
+    },
+    {
+      "board_id": "0466_Hardware_Playground_minimal_node_rfm69w",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 290.14,
+      "pf_ms": 15.5,
+      "s2_routed": 95,
+      "s2_rem": 8,
+      "n_s3": 15,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9805825242718447,
+        "drv_errors_only": 2,
+        "drv_ep": 2,
+        "vias": 50,
+        "wirelength_mm": 636.2373479659818,
+        "final_potential": 29.62519957845796
+      }
+    },
+    {
+      "board_id": "0482_Hardware_Playground_rfm69w_adapter",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 305.488,
+      "pf_ms": 4.6,
+      "s2_routed": 108,
+      "s2_rem": 6,
+      "n_s3": 11,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9912280701754386,
+        "drv_errors_only": 1,
+        "drv_ep": 1,
+        "vias": 37,
+        "wirelength_mm": 406.60499412473865,
+        "final_potential": 37.89884994487572
+      }
+    },
+    {
+      "board_id": "0483_Hardware_Playground_Touch_Switch_1ch_PCB",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 243.769,
+      "pf_ms": 15.7,
+      "s2_routed": 97,
+      "s2_rem": 10,
+      "n_s3": 20,
+      "eval": {
+        "clean_pass_ep": true,
+        "clean_pass_err": true,
+        "routability": 1.0,
+        "drv_errors_only": 0,
+        "drv_ep": 0,
+        "vias": 58,
+        "wirelength_mm": 712.6145742886539,
+        "final_potential": 198.24427561013718
+      }
+    },
+    {
+      "board_id": "0487_nunchuk_rf_hw_NunchukRF_V3",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 300.988,
+      "pf_ms": 43.3,
+      "s2_routed": 97,
+      "s2_rem": 4,
+      "n_s3": 8,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9901960784313726,
+        "drv_errors_only": 1,
+        "drv_ep": 1,
+        "vias": 63,
+        "wirelength_mm": 997.7573470404863,
+        "final_potential": 52.126532395301496
+      }
+    },
+    {
+      "board_id": "0493_gdrom_adapter_board_adapter",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 300.21,
+      "pf_ms": 242.7,
+      "s2_routed": 94,
+      "s2_rem": 15,
+      "n_s3": 8,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9357798165137615,
+        "drv_errors_only": 7,
+        "drv_ep": 7,
+        "vias": 149,
+        "wirelength_mm": 3384.586703553187,
+        "final_potential": 12.943484562638368
+      }
+    },
+    {
+      "board_id": "0496_kitspace_f-91w",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 301.209,
+      "pf_ms": 58.3,
+      "s2_routed": 73,
+      "s2_rem": 10,
+      "n_s3": 9,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.927710843373494,
+        "drv_errors_only": 6,
+        "drv_ep": 6,
+        "vias": 66,
+        "wirelength_mm": 656.7907182997864,
+        "final_potential": 73.50443581330121
+      }
+    },
+    {
+      "board_id": "0502_MYS-PMS7003_MYS-PMS7003",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 300.329,
+      "pf_ms": 79.1,
+      "s2_routed": 110,
+      "s2_rem": 6,
+      "n_s3": 7,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9913793103448276,
+        "drv_errors_only": 1,
+        "drv_ep": 1,
+        "vias": 107,
+        "wirelength_mm": 2459.936094015397,
+        "final_potential": 44.630683821417605
+      }
+    },
+    {
+      "board_id": "0503_WS2811LEDMatrix_matrixcontrol",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 168.141,
+      "pf_ms": 44.0,
+      "s2_routed": 107,
+      "s2_rem": 6,
+      "n_s3": 17,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9911504424778761,
+        "drv_errors_only": 1,
+        "drv_ep": 1,
+        "vias": 59,
+        "wirelength_mm": 1281.2221061951327,
+        "final_potential": 54.79149180114885
+      }
+    },
+    {
+      "board_id": "0513_esp32-ethernet_esp32-ethernet",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 283.139,
+      "pf_ms": 44.0,
+      "s2_routed": 109,
+      "s2_rem": 5,
+      "n_s3": 19,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9912280701754386,
+        "drv_errors_only": 1,
+        "drv_ep": 1,
+        "vias": 62,
+        "wirelength_mm": 1327.2518873755705,
+        "final_potential": 78.72281281433031
+      }
+    },
+    {
+      "board_id": "0516_MicroMaple_MicroMaple",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 293.183,
+      "pf_ms": 104.9,
+      "s2_routed": 94,
+      "s2_rem": 17,
+      "n_s3": 9,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9099099099099099,
+        "drv_errors_only": 10,
+        "drv_ep": 10,
+        "vias": 113,
+        "wirelength_mm": 1212.0056794636018,
+        "final_potential": 28.126859014977953
+      }
+    },
+    {
+      "board_id": "0517_bobc_MS-F100",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 300.242,
+      "pf_ms": 50.9,
+      "s2_routed": 102,
+      "s2_rem": 10,
+      "n_s3": 15,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9910714285714286,
+        "drv_errors_only": 1,
+        "drv_ep": 1,
+        "vias": 69,
+        "wirelength_mm": 1121.2520731718103,
+        "final_potential": 74.56387558749063
+      }
+    },
+    {
+      "board_id": "0527_WHCS-Base-Station_base-station",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 258.614,
+      "pf_ms": 148.0,
+      "s2_routed": 121,
+      "s2_rem": 7,
+      "n_s3": 21,
+      "eval": {
+        "clean_pass_ep": true,
+        "clean_pass_err": true,
+        "routability": 1.0,
+        "drv_errors_only": 0,
+        "drv_ep": 0,
+        "vias": 129,
+        "wirelength_mm": 2970.9594230153234,
+        "final_potential": 214.19374106735438
+      }
+    },
+    {
+      "board_id": "0530_RC2014_RC2014 Tandy Sound Card",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 306.002,
+      "pf_ms": 87.0,
+      "s2_routed": 115,
+      "s2_rem": 10,
+      "n_s3": 6,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.968,
+        "drv_errors_only": 4,
+        "drv_ep": 5,
+        "vias": 48,
+        "wirelength_mm": 2624.4430807229573,
+        "final_potential": 56.3876791699243
+      }
+    },
+    {
+      "board_id": "0533_headstage-adapter_headstage adapter",
+      "status": "ok",
+      "copper_layers": 4,
+      "elapsed_s": 300.278,
+      "pf_ms": 384.1,
+      "s2_routed": 105,
+      "s2_rem": 5,
+      "n_s3": 6,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9818181818181818,
+        "drv_errors_only": 2,
+        "drv_ep": 2,
+        "vias": 85,
+        "wirelength_mm": 1980.1397344797692,
+        "final_potential": 87.42906470927582
+      }
+    },
+    {
+      "board_id": "0534_kitspace_Driverino-Shield",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 300.173,
+      "pf_ms": 44.5,
+      "s2_routed": 97,
+      "s2_rem": 17,
+      "n_s3": 24,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9912280701754386,
+        "drv_errors_only": 1,
+        "drv_ep": 1,
+        "vias": 58,
+        "wirelength_mm": 1403.0718083712572,
+        "final_potential": 67.57101161491744
+      }
+    },
+    {
+      "board_id": "0536_avr-fuser-32_adapter",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 304.019,
+      "pf_ms": 81.0,
+      "s2_routed": 146,
+      "s2_rem": 12,
+      "n_s3": 32,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9683544303797469,
+        "drv_errors_only": 5,
+        "drv_ep": 5,
+        "vias": 102,
+        "wirelength_mm": 4670.943814429587,
+        "final_potential": -10.558710024544041
+      }
+    },
+    {
+      "board_id": "0541_cnlohr_wiflier",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 300.678,
+      "pf_ms": 20.7,
+      "s2_routed": 132,
+      "s2_rem": 10,
+      "n_s3": 15,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.993006993006993,
+        "drv_errors_only": 1,
+        "drv_ep": 1,
+        "vias": 69,
+        "wirelength_mm": 678.7409501059366,
+        "final_potential": 48.61194471808338
+      }
+    },
+    {
+      "board_id": "0547_kitspace_Oak",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 300.887,
+      "pf_ms": 213.4,
+      "s2_routed": 124,
+      "s2_rem": 15,
+      "n_s3": 5,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9357142857142857,
+        "drv_errors_only": 9,
+        "drv_ep": 9,
+        "vias": 79,
+        "wirelength_mm": 1814.6225414802122,
+        "final_potential": 94.49109029330113
+      }
+    },
+    {
+      "board_id": "0558_cnlohr_wiflier_B",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 132.703,
+      "pf_ms": 19.6,
+      "s2_routed": 137,
+      "s2_rem": 13,
+      "n_s3": 15,
+      "eval": {
+        "clean_pass_ep": true,
+        "clean_pass_err": true,
+        "routability": 1.0,
+        "drv_errors_only": 0,
+        "drv_ep": 0,
+        "vias": 86,
+        "wirelength_mm": 731.2015232918031,
+        "final_potential": 245.14079889971197
+      }
+    },
+    {
+      "board_id": "0569_stm32-network-rs232_stm32-network-rs232",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 79.32,
+      "pf_ms": 375.1,
+      "s2_routed": 141,
+      "s2_rem": 6,
+      "n_s3": 7,
+      "eval": {
+        "clean_pass_ep": true,
+        "clean_pass_err": true,
+        "routability": 1.0,
+        "drv_errors_only": 0,
+        "drv_ep": 0,
+        "vias": 82,
+        "wirelength_mm": 1575.270766383801,
+        "final_potential": 351.36629093561663
+      }
+    },
+    {
+      "board_id": "0576_srambo_1_srambo_1",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 300.348,
+      "pf_ms": 187.8,
+      "s2_routed": 117,
+      "s2_rem": 14,
+      "n_s3": 12,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9772727272727273,
+        "drv_errors_only": 3,
+        "drv_ep": 3,
+        "vias": 171,
+        "wirelength_mm": 4038.545827768056,
+        "final_potential": 122.9887500330002
+      }
+    },
+    {
+      "board_id": "0579_Hardware_Playground_esp8266_uno",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 66.555,
+      "pf_ms": 44.7,
+      "s2_routed": 183,
+      "s2_rem": 9,
+      "n_s3": 12,
+      "eval": {
+        "clean_pass_ep": true,
+        "clean_pass_err": true,
+        "routability": 1.0,
+        "drv_errors_only": 0,
+        "drv_ep": 0,
+        "vias": 55,
+        "wirelength_mm": 1731.2358644842998,
+        "final_potential": 259.39647175726424
+      }
+    },
+    {
+      "board_id": "0583_elec-power-bms_OSBMS Balancer Rev1",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 300.447,
+      "pf_ms": 51.7,
+      "s2_routed": 144,
+      "s2_rem": 21,
+      "n_s3": 17,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9757575757575757,
+        "drv_errors_only": 4,
+        "drv_ep": 4,
+        "vias": 92,
+        "wirelength_mm": 1280.9576495071776,
+        "final_potential": 77.63792745199908
+      }
+    },
+    {
+      "board_id": "0587_xwhatits-capsense-controller_amkey-usb",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 300.269,
+      "pf_ms": 232.4,
+      "s2_routed": 167,
+      "s2_rem": 10,
+      "n_s3": 13,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9887005649717514,
+        "drv_errors_only": 2,
+        "drv_ep": 2,
+        "vias": 74,
+        "wirelength_mm": 2172.118284519522,
+        "final_potential": 86.46788119731085
+      }
+    },
+    {
+      "board_id": "0588_DSKY-alarm-panel-replica_DSKY_alarm",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 288.772,
+      "pf_ms": 97.3,
+      "s2_routed": 168,
+      "s2_rem": 9,
+      "n_s3": 8,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9830508474576272,
+        "drv_errors_only": 3,
+        "drv_ep": 3,
+        "vias": 99,
+        "wirelength_mm": 2823.128321195166,
+        "final_potential": 85.34821835710584
+      }
+    },
+    {
+      "board_id": "0589_kassenautomat.mdb-interface_mdb-interface",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 117.264,
+      "pf_ms": 78.7,
+      "s2_routed": 154,
+      "s2_rem": 10,
+      "n_s3": 13,
+      "eval": {
+        "clean_pass_ep": true,
+        "clean_pass_err": true,
+        "routability": 1.0,
+        "drv_errors_only": 0,
+        "drv_ep": 0,
+        "vias": 67,
+        "wirelength_mm": 2395.728061959465,
+        "final_potential": 357.63930073909404
+      }
+    },
+    {
+      "board_id": "0592_protoarray_proto_array",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 221.055,
+      "pf_ms": 674.8,
+      "s2_routed": 180,
+      "s2_rem": 9,
+      "n_s3": 14,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": true,
+        "routability": 1.0,
+        "drv_errors_only": 0,
+        "drv_ep": 2,
+        "vias": 59,
+        "wirelength_mm": 2393.1815190763023,
+        "final_potential": 259.0674672104065
+      }
+    },
+    {
+      "board_id": "0601_kitspace_USB-C-Screen-Adapter",
+      "status": "ok",
+      "copper_layers": 4,
+      "elapsed_s": 300.666,
+      "pf_ms": 146.2,
+      "s2_routed": 188,
+      "s2_rem": 6,
+      "n_s3": 24,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9948453608247423,
+        "drv_errors_only": 1,
+        "drv_ep": 1,
+        "vias": 83,
+        "wirelength_mm": 1061.8522864710815,
+        "final_potential": 115.57102157663351
+      }
+    },
+    {
+      "board_id": "0602_PoEPi-hardware__autosave-pizero-poe",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 165.672,
+      "pf_ms": 141.5,
+      "s2_routed": 184,
+      "s2_rem": 9,
+      "n_s3": 10,
+      "eval": {
+        "clean_pass_ep": true,
+        "clean_pass_err": true,
+        "routability": 1.0,
+        "drv_errors_only": 0,
+        "drv_ep": 0,
+        "vias": 73,
+        "wirelength_mm": 1445.646246088399,
+        "final_potential": 419.7022031624686
+      }
+    },
+    {
+      "board_id": "0607_tmk_HHKB_controller",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 135.03,
+      "pf_ms": 144.1,
+      "s2_routed": 196,
+      "s2_rem": 15,
+      "n_s3": 16,
+      "eval": {
+        "clean_pass_ep": true,
+        "clean_pass_err": true,
+        "routability": 1.0,
+        "drv_errors_only": 0,
+        "drv_ep": 0,
+        "vias": 98,
+        "wirelength_mm": 2768.6650029755842,
+        "final_potential": 418.62364052621615
+      }
+    },
+    {
+      "board_id": "0608_cdi-tach_cdi-tach",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 225.89,
+      "pf_ms": 118.6,
+      "s2_routed": 186,
+      "s2_rem": 7,
+      "n_s3": 8,
+      "eval": {
+        "clean_pass_ep": true,
+        "clean_pass_err": true,
+        "routability": 1.0,
+        "drv_errors_only": 0,
+        "drv_ep": 0,
+        "vias": 206,
+        "wirelength_mm": 3242.2434745342784,
+        "final_potential": 358.61306303277945
+      }
+    },
+    {
+      "board_id": "0613_Teensy-3.5-Breakout-Boaard_TeensyMegaIoShield",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 300.258,
+      "pf_ms": 148.7,
+      "s2_routed": 183,
+      "s2_rem": 20,
+      "n_s3": 10,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9516908212560387,
+        "drv_errors_only": 10,
+        "drv_ep": 10,
+        "vias": 89,
+        "wirelength_mm": 3730.4706301592246,
+        "final_potential": 92.43851950308074
+      }
+    },
+    {
+      "board_id": "0616_MixSID_mixsid",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 300.055,
+      "pf_ms": 54.3,
+      "s2_routed": 192,
+      "s2_rem": 12,
+      "n_s3": 8,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9757281553398058,
+        "drv_errors_only": 5,
+        "drv_ep": 5,
+        "vias": 85,
+        "wirelength_mm": 2855.9698789526287,
+        "final_potential": 151.32267443700746
+      }
+    },
+    {
+      "board_id": "0620_memsarray_mems_array",
+      "status": "ok",
+      "copper_layers": 4,
+      "elapsed_s": 301.24,
+      "pf_ms": 206.4,
+      "s2_routed": 239,
+      "s2_rem": 6,
+      "n_s3": 17,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9918367346938776,
+        "drv_errors_only": 2,
+        "drv_ep": 4,
+        "vias": 162,
+        "wirelength_mm": 8667.835381208939,
+        "final_potential": 229.96973299904928
+      }
+    },
+    {
+      "board_id": "0623_rk86kngmd_rk86kngmd",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 301.163,
+      "pf_ms": 182.4,
+      "s2_routed": 207,
+      "s2_rem": 12,
+      "n_s3": 10,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9863013698630136,
+        "drv_errors_only": 3,
+        "drv_ep": 3,
+        "vias": 257,
+        "wirelength_mm": 8179.476865761398,
+        "final_potential": 231.5665264589322
+      }
+    },
+    {
+      "board_id": "0628_digital_clock_led_clock_3_and_4_digit",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 83.513,
+      "pf_ms": 66.8,
+      "s2_routed": 250,
+      "s2_rem": 3,
+      "n_s3": 6,
+      "eval": {
+        "clean_pass_ep": true,
+        "clean_pass_err": true,
+        "routability": 1.0,
+        "drv_errors_only": 0,
+        "drv_ep": 0,
+        "vias": 43,
+        "wirelength_mm": 4942.96706999037,
+        "final_potential": 481.1999413805335
+      }
+    },
+    {
+      "board_id": "0630_gsm-iot-core-hw_gsm-iot-core",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 300.324,
+      "pf_ms": 107.0,
+      "s2_routed": 210,
+      "s2_rem": 36,
+      "n_s3": 13,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.8987854251012146,
+        "drv_errors_only": 25,
+        "drv_ep": 29,
+        "vias": 109,
+        "wirelength_mm": 1601.3659276652375,
+        "final_potential": 72.3329571039263
+      }
+    },
+    {
+      "board_id": "0633_NRC2016_z80",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 306.43,
+      "pf_ms": 491.2,
+      "s2_routed": 264,
+      "s2_rem": 26,
+      "n_s3": 6,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9310344827586207,
+        "drv_errors_only": 20,
+        "drv_ep": 29,
+        "vias": 261,
+        "wirelength_mm": 8222.261057396408,
+        "final_potential": -55.75234566471018
+      }
+    },
+    {
+      "board_id": "0634_arduino-led-driver_arduino-led-driver",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 106.134,
+      "pf_ms": 56.8,
+      "s2_routed": 265,
+      "s2_rem": 8,
+      "n_s3": 10,
+      "eval": {
+        "clean_pass_ep": true,
+        "clean_pass_err": true,
+        "routability": 1.0,
+        "drv_errors_only": 0,
+        "drv_ep": 0,
+        "vias": 140,
+        "wirelength_mm": 2166.3832983827274,
+        "final_potential": 467.5495566351641
+      }
+    },
+    {
+      "board_id": "0638_DoroidOscillo-Board_Android_Oscilloscope",
+      "status": "ok",
+      "copper_layers": 4,
+      "elapsed_s": 287.628,
+      "pf_ms": 171.3,
+      "s2_routed": 275,
+      "s2_rem": 16,
+      "n_s3": 15,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9896907216494846,
+        "drv_errors_only": 3,
+        "drv_ep": 5,
+        "vias": 107,
+        "wirelength_mm": 1781.2020416727635,
+        "final_potential": 105.6989539030046
+      }
+    },
+    {
+      "board_id": "0639_pwm-2420-lus_pwm-2420-lus",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 306.836,
+      "pf_ms": 86.3,
+      "s2_routed": 254,
+      "s2_rem": 8,
+      "n_s3": 13,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9961977186311787,
+        "drv_errors_only": 1,
+        "drv_ep": 1,
+        "vias": 120,
+        "wirelength_mm": 3097.7313636482186,
+        "final_potential": 128.19715585348962
+      }
+    },
+    {
+      "board_id": "0640_kitspace_d20_r0.1",
+      "status": "ok",
+      "copper_layers": 4,
+      "elapsed_s": 302.664,
+      "pf_ms": 273.2,
+      "s2_routed": 248,
+      "s2_rem": 32,
+      "n_s3": 7,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9113475177304965,
+        "drv_errors_only": 25,
+        "drv_ep": 25,
+        "vias": 106,
+        "wirelength_mm": 1117.0824258263906,
+        "final_potential": 92.13247421710984
+      }
+    },
+    {
+      "board_id": "0641_tiny-8088_Computer",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 300.848,
+      "pf_ms": 233.8,
+      "s2_routed": 277,
+      "s2_rem": 7,
+      "n_s3": 59,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9929577464788732,
+        "drv_errors_only": 2,
+        "drv_ep": 7,
+        "vias": 293,
+        "wirelength_mm": 8347.697153669442,
+        "final_potential": 222.72638691690616
+      }
+    },
+    {
+      "board_id": "0643_xmasOrn_xmasOrn",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 321.202,
+      "pf_ms": 64.4,
+      "s2_routed": 330,
+      "s2_rem": 11,
+      "n_s3": 8,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9912023460410557,
+        "drv_errors_only": 3,
+        "drv_ep": 3,
+        "vias": 65,
+        "wirelength_mm": 2070.4590572932666,
+        "final_potential": 77.24887551245448
+      }
+    },
+    {
+      "board_id": "0644_AmpOne_dev-AmpOne",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 143.013,
+      "pf_ms": 277.5,
+      "s2_routed": 311,
+      "s2_rem": 10,
+      "n_s3": 12,
+      "eval": {
+        "clean_pass_ep": true,
+        "clean_pass_err": true,
+        "routability": 1.0,
+        "drv_errors_only": 0,
+        "drv_ep": 0,
+        "vias": 71,
+        "wirelength_mm": 2764.8310634812538,
+        "final_potential": 529.9896550275662
+      }
+    },
+    {
+      "board_id": "0645_Own-Mailbox-Hardware_eth",
+      "status": "ok",
+      "copper_layers": 4,
+      "elapsed_s": 300.268,
+      "pf_ms": 260.0,
+      "s2_routed": 279,
+      "s2_rem": 15,
+      "n_s3": 12,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9897959183673469,
+        "drv_errors_only": 3,
+        "drv_ep": 3,
+        "vias": 161,
+        "wirelength_mm": 2048.1625718255095,
+        "final_potential": 246.51516748437746
+      }
+    },
+    {
+      "board_id": "0646_juno-chorus-clone_juno-chorus-clone",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 300.382,
+      "pf_ms": 19.3,
+      "s2_routed": 294,
+      "s2_rem": 7,
+      "n_s3": 7,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9900332225913622,
+        "drv_errors_only": 3,
+        "drv_ep": 4,
+        "vias": 26,
+        "wirelength_mm": 4266.676715316954,
+        "final_potential": 179.65625337068494
+      }
+    },
+    {
+      "board_id": "0647_Simple_84_Keyboard_84",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 306.33,
+      "pf_ms": 137.1,
+      "s2_routed": 285,
+      "s2_rem": 7,
+      "n_s3": 11,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9897610921501706,
+        "drv_errors_only": 3,
+        "drv_ep": 3,
+        "vias": 94,
+        "wirelength_mm": 7038.076390932809,
+        "final_potential": 204.79033365255816
+      }
+    },
+    {
+      "board_id": "0648_zx-sizif-128_sizif128",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 301.453,
+      "pf_ms": 280.6,
+      "s2_routed": 303,
+      "s2_rem": 20,
+      "n_s3": 0,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9386503067484663,
+        "drv_errors_only": 21,
+        "drv_ep": 25,
+        "vias": 164,
+        "wirelength_mm": 7298.9058733127185,
+        "final_potential": 102.44969427583035
+      }
+    },
+    {
+      "board_id": "0649_kitspace_mppt-1210-hus",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 300.983,
+      "pf_ms": 84.6,
+      "s2_routed": 277,
+      "s2_rem": 12,
+      "n_s3": 9,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9896551724137931,
+        "drv_errors_only": 3,
+        "drv_ep": 3,
+        "vias": 144,
+        "wirelength_mm": 3227.622934064399,
+        "final_potential": 114.33332962889165
+      }
+    },
+    {
+      "board_id": "0651_youtubeplaybutton_playbutton",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 300.345,
+      "pf_ms": 609.3,
+      "s2_routed": 392,
+      "s2_rem": 8,
+      "n_s3": 11,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9975,
+        "drv_errors_only": 1,
+        "drv_ep": 1,
+        "vias": 139,
+        "wirelength_mm": 3790.3463171800086,
+        "final_potential": 112.78924245126154
+      }
+    },
+    {
+      "board_id": "0652_kitspace_lpa96",
+      "status": "ok",
+      "copper_layers": 4,
+      "elapsed_s": 301.851,
+      "pf_ms": 552.2,
+      "s2_routed": 297,
+      "s2_rem": 44,
+      "n_s3": 9,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.8973607038123167,
+        "drv_errors_only": 35,
+        "drv_ep": 35,
+        "vias": 172,
+        "wirelength_mm": 4084.4719535054114,
+        "final_potential": 137.31099085525358
+      }
+    },
+    {
+      "board_id": "0657_mppt-2420-hpx_mppt-2420-hpx",
+      "status": "ok",
+      "copper_layers": 4,
+      "elapsed_s": 164.29,
+      "pf_ms": 387.7,
+      "s2_routed": 380,
+      "s2_rem": 17,
+      "n_s3": 19,
+      "eval": {
+        "clean_pass_ep": true,
+        "clean_pass_err": true,
+        "routability": 1.0,
+        "drv_errors_only": 0,
+        "drv_ep": 0,
+        "vias": 158,
+        "wirelength_mm": 4726.9947165891035,
+        "final_potential": 773.7287777087428
+      }
+    },
+    {
+      "board_id": "0661_mechkeys_MF68+10",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 300.612,
+      "pf_ms": 340.9,
+      "s2_routed": 398,
+      "s2_rem": 17,
+      "n_s3": 6,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9734939759036144,
+        "drv_errors_only": 11,
+        "drv_ep": 13,
+        "vias": 230,
+        "wirelength_mm": 11779.670323495116,
+        "final_potential": 131.11669066525403
+      }
+    },
+    {
+      "board_id": "0662_stm32_mech_keyboard_TCKB",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 304.656,
+      "pf_ms": 297.0,
+      "s2_routed": 391,
+      "s2_rem": 33,
+      "n_s3": 6,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9363207547169812,
+        "drv_errors_only": 27,
+        "drv_ep": 29,
+        "vias": 131,
+        "wirelength_mm": 7926.6746391664,
+        "final_potential": 108.35301911159063
+      }
+    },
+    {
+      "board_id": "0663_bms-8s50-ic_bms-8s50-ic",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 300.442,
+      "pf_ms": 255.1,
+      "s2_routed": 365,
+      "s2_rem": 23,
+      "n_s3": 11,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9690721649484536,
+        "drv_errors_only": 12,
+        "drv_ep": 12,
+        "vias": 128,
+        "wirelength_mm": 3438.5343008447203,
+        "final_potential": 198.08118280210866
+      }
+    },
+    {
+      "board_id": "0668_Keyboard_PCB_Keyboard",
+      "status": "ok",
+      "copper_layers": 2,
+      "elapsed_s": 288.973,
+      "pf_ms": 472.9,
+      "s2_routed": 518,
+      "s2_rem": 16,
+      "n_s3": 12,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9887640449438202,
+        "drv_errors_only": 6,
+        "drv_ep": 6,
+        "vias": 114,
+        "wirelength_mm": 10524.735517659985,
+        "final_potential": 226.47161160719526
+      }
+    },
+    {
+      "board_id": "0673_kitspace_40-channel-hv-switching-board",
+      "status": "ok",
+      "copper_layers": 4,
+      "elapsed_s": 299.599,
+      "pf_ms": 504.7,
+      "s2_routed": 599,
+      "s2_rem": 4,
+      "n_s3": 29,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9983443708609272,
+        "drv_errors_only": 1,
+        "drv_ep": 1,
+        "vias": 304,
+        "wirelength_mm": 6827.277329326621,
+        "final_potential": 311.5136589523305
+      }
+    },
+    {
+      "board_id": "0675_DSP-ADAU1452_DSP-ADAU1452",
+      "status": "ok",
+      "copper_layers": 4,
+      "elapsed_s": 300.559,
+      "pf_ms": 837.8,
+      "s2_routed": 730,
+      "s2_rem": 12,
+      "n_s3": 9,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9959568733153639,
+        "drv_errors_only": 3,
+        "drv_ep": 3,
+        "vias": 148,
+        "wirelength_mm": 4645.150242210247,
+        "final_potential": 314.2321838176642
+      }
+    }
+  ]
+}

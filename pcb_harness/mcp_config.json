@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "pf-cdrr-pcb-harness": {
+      "command": "python3",
+      "args": ["/path/to/pf-cdrr/pcb_harness/mcp_server.py"],
+      "description": "Reversible Macro-Action PCB Routing & Co-Design Harness (Apache-2.0 C++17 OctiEngine)"
+    }
+  }
+}
