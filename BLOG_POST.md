@@ -1,6 +1,6 @@
 # Why AI PCB Routers Hit a 40% Wall — And How We Built a 240 KB WebAssembly C++17 Router That Beats FreeRouting@5 and Breaks 90% on 677 Real Boards
 
-> **Try it live in your browser (240 KB WebAssembly, zero install, zero server, zero KiCad):** `https://manusignal.github.io/pf-cdrr/`  
+> **Try it live in your browser (240 KB WebAssembly, zero install, zero server, zero KiCad):** `https://manusignal.com/research/pcb-routing`  
 > **Code (Apache-2.0) + 1-Click KiCad 9 Plugin:** `https://github.com/manusignal/pf-cdrr` | **Paper (PDF):** `[ARXIV_URL]`
 
 ![Side-by-Side Live Race: Greedy One-Pass vs Zero-KiCad C++17 Push-and-Shove on a 150 mm 2-Layer Board](visuals/race_0388_greedy_vs_zero_kicad.gif)
@@ -99,7 +99,7 @@ We didn't ignore ML — we tested where it genuinely helps and where it misleads
 
 ## 5. Try It Today (30 Seconds)
 
-- **Browser (Zero Install):** Open `https://manusignal.github.io/pf-cdrr/` and click **▶ Route Live in WASM**.
+- **Browser (Zero Install):** Open `https://manusignal.com/research/pcb-routing` and click **▶ Route Live in WASM**.
 - **KiCad 8/9 Users:** Grab `kicad_pfcdrr_plugin_v1.0.zip` from Releases, drop it into your KiCad scripting plugins folder, lock `GND, +3V3, CLK`, and click route.
 - **Enterprise ECO (Altium / Allegro / OrCAD / PADS / KiCad):** Run `./demo.sh` or the air-gapped Docker container for **`0 nm`-verified critical-net locking** on Specctra `.dsn → .ses` round-trips.
 
