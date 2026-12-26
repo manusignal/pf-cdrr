@@ -38,7 +38,7 @@ Run `./route.sh --eco-demo` in the research checkout and open [the engineering c
 
 The router reads net classes and never reads the rule file. Rules with the single condition `A.NetName == '…'` or `A.NetClass == '…'` and a minimum clearance are passed to it as net class clearances in a private project copy. All other rules are checked after routing only. **Details** lists both groups. A candidate that violates any rule is withheld.
 
-**Zones.** Pours are refilled with the project rules before every check. The router works on a copy with cleared fills. The selected copper is then placed on the original board, the pours are refilled and KiCad checks the result. Zone and keepout outlines, nets, layers and settings must be identical before and after. **Details** lists the filled area and island count of each pour before and after. The canvas shows the refilled pour in Diff and After, and outlines only in Before.
+**Zones.** Pours are refilled with the project rules before every check. The router works on a copy with cleared fills. Pads joined only by a pour look open there, so the router ignores open connections and dangling copper on pour nets it may not edit. KiCad decides after the refill whether those nets are still connected. With every B.Cu ground track removed from the sample, a /TMS repair passed with ground left untouched. Selecting a pour net for editing makes the router connect all of its pads with tracks. The selected copper is then placed on the original board, the pours are refilled and KiCad checks the result. Zone and keepout outlines, nets, layers and settings must be identical before and after. **Details** lists the filled area and island count of each pour before and after. The canvas shows the refilled pour in Diff and After, and outlines only in Before.
 
 **Writing to the project.** After approval choose **Write to KiCad project**. Route compares the board, project and rule files on disk with what it read or last wrote and refuses when any of them differs or the rule file appeared or disappeared. It also refuses while KiCad holds the board lock file. The board is replaced in one step. Reopen it in KiCad to review. **Restore original** writes back the exact bytes first opened.
 
@@ -73,7 +73,6 @@ Use two- or four-layer boards with a closed outline, assigned straight tracks an
 
 Known limits of the KiCad integration, all measured on D3 0520 variants.
 
-- **Pads connected only through a pour cannot be repaired yet.** The router sees cleared pours and treats those pads as open. With every B.Cu ground track removed, the board passed import and all three attempts to reroute /TMS were withheld. Most production boards rely on pours this way.
 - **The router does not see pour integrity.** Moving Q1 instead of D1 produced routes that left one thermal spoke on a ground pad. KiCad flagged each candidate and none reached review.
 - **Each selected net is rerouted whole.** The D1 change removed 167 mm of track across five nets to follow a 2 mm move.
 - **Keepouts are enforced by KiCad DRC.** In one run with a keepout beside the moved part, one of three attempts passed with no new copper inside it. Router behavior around keepouts is otherwise unmeasured.

@@ -271,6 +271,7 @@ def run_specctra_eco(
     enable_highspeed: bool = True,
     allow_hdi_blind_vias: bool = False,
     routing_goal: str = "balanced",
+    pour_nets: list[str] | None = None,
 ) -> dict:
     """Execute end-to-end Specctra DSN/SES ECO routing/repair + optional DRC & lock verification.
 
@@ -451,6 +452,7 @@ res = pf_cdrr.solve_standalone(
     lock_net_names={sorted(locked_set)!r},
     enable_highspeed={bool(enable_highspeed)!r},
     routing_goal={routing_goal!r},
+    pour_net_names={sorted(pour_nets or [])!r},
 )
 print(json.dumps({{"clean_pass": res["clean_pass"], "elapsed_seconds": res["elapsed_seconds"], "final": res["final"]}}))
 """, timeout=int(time_budget_s + 120))
@@ -486,6 +488,9 @@ held = list(board.GetTracks())
 for it in held:
     board.Remove(it)
 ok = pcbnew.ImportSpecctraSES(board, {str(session)!r})
+if {bool(pour_nets)!r}:
+    # Pours were cleared for routing. Score the session with them refilled.
+    ok = ok and pcbnew.ZONE_FILLER(board).Fill(board.Zones())
 pcbnew.SaveBoard({str(rt_pcb)!r}, board)
 print(json.dumps({{"import_ses_ok": bool(ok)}}))
 """)

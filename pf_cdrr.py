@@ -1105,8 +1105,14 @@ def solve_standalone(
     enable_highspeed: bool = True,
     tune_skew: bool = True,
     routing_goal: str = "balanced",
+    pour_net_names: list[str] | None = None,
 ) -> dict:
-    """Run full standalone PF-CDRR v3 (Stages 1-3 with Closed-Loop Multi-Restart -> Stage 4 Polish)."""
+    """Run full standalone PF-CDRR v3 (Stages 1-3 with Closed-Loop Multi-Restart -> Stage 4 Polish).
+
+    ``pour_net_names`` lists nets joined by copper pours whose fills were cleared
+    for routing. Their open connections and dangling copper are left to the
+    caller, who must refill the pours and verify the result.
+    """
     started = time.monotonic()
     deadline = started + time_budget_s
     engine = KiCadEngine.for_board_file(
@@ -1122,6 +1128,23 @@ def solve_standalone(
         locked_nets = frozenset(
             name_to_code[nm] for nm in (lock_net_names or []) if nm in name_to_code
         )
+        poured = frozenset(pour_net_names or [])
+        if poured:
+            held = frozenset(name_to_code[nm] for nm in poured if nm in name_to_code)
+            ratsnest, full, quick = engine.get_ratsnest, engine.run_drc, engine.run_drc_incremental
+
+            def pending():
+                return [e for e in ratsnest() if e.net_code not in held]
+
+            def on_pour(v):
+                nets = set(v.net_names)
+                return bool(nets) and nets <= poured and (
+                    cs._is_unconnected_violation(v) or int(v.error_code) in (12, 13))
+
+            engine.get_ratsnest = pending
+            engine.get_unrouted_count = lambda: len(pending())
+            engine.run_drc = lambda *a, **k: [v for v in full(*a, **k) if not on_pour(v)]
+            engine.run_drc_incremental = lambda *a, **k: [v for v in quick(*a, **k) if not on_pour(v)]
         if strip_existing:
             all_nets = sorted(
                 (

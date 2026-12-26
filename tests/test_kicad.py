@@ -326,3 +326,35 @@ class NativeProject(unittest.TestCase):
             self.assertEqual(path.read_bytes(), pcb)
             self.assertEqual(path.with_suffix(".kicad_pro").read_bytes(), project)
             self.assertEqual(path.with_suffix(".kicad_dru").read_bytes(), rules)
+
+    def test_pads_joined_only_by_the_pour(self):
+        """Ground tracks on the pour layer are removed, so the pour is the only connection."""
+        sample = Path(os.environ["ROUTE_TEST_BOARD"])
+        project = sample.with_suffix(".kicad_pro").read_bytes()
+        poured, _ = board.demo_eco(sample, shift=(0, 0))
+        with tempfile.TemporaryDirectory() as d:
+            path = board.stage(d, "pour", poured, project)
+            removed = board.eco._run_py_isolated(f"""
+import json, pcbnew as k
+b = k.LoadBoard({str(path)!r})
+held = [t for t in b.GetTracks() if t.GetNetname() == "GND" and t.GetClass() == "PCB_TRACK" and t.GetLayer() == k.B_Cu]
+for t in held:
+    b.Remove(t)
+if not k.ZONE_FILLER(b).Fill(b.Zones()) or not k.SaveBoard({str(path)!r}, b):
+    raise ValueError("Could not build the pour sample.")
+print(json.dumps(len(held)))
+""")
+            self.assertGreater(removed, 0)
+            pcb = path.read_bytes()
+            before = board.prepare(pcb, project)
+            self.assertTrue(board.clean(before))
+            # Without the fill those pads are open, which is what the router is given.
+            bare = board.stage(d, "bare", pcb, project)
+            board.refill(path, bare, strip=True)
+            self.assertGreater(native.check(bare)["unconnected"], 0)
+            data, after, report = board.repair(pcb, project, before, ["/TMS"])
+            self.assertTrue(board.verified(after, report["audit"]))
+            self.assertEqual(list(report["changes"]), ["/TMS"])
+            self.assertIn("GND", report["protected"])
+            again = board.prepare(data, project)
+            self.assertEqual((again["native"]["errors"], again["native"]["unconnected"]), (0, 0))

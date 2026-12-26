@@ -12,7 +12,7 @@ The current local build compares up to three verified repairs on KiCad projects 
 
 Carried forward, in order of impact on real projects. See the [measured limits](README.md#pilot-scope).
 
-- [ ] Repair boards where a pour is the only connection for some pads. Today every such repair is withheld.
+- [x] Repair boards where a pour is the only connection for some pads. Tested on one board with one signal net.
 - [ ] Give the router pour integrity, starting with thermal spokes.
 - [ ] Reroute only the connections affected by a move instead of the whole net.
 - [ ] Detect rule conditions that KiCad accepts and never matches.

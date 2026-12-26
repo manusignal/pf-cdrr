@@ -249,6 +249,9 @@ def repair(pcb, pro, before, names, goal="balanced", dru=None):
         zoned = bool(before.get("zones"))
         # The router gets cleared pours and a project carrying the clearances it can honor.
         work, passed = src, None
+        # Pads joined only by a pour look open once the fill is cleared. The router leaves those
+        # nets alone and KiCad judges them after the refill.
+        pours = sorted({z[2] for z in before.get("zones", []) if not z[4] and z[2]} - set(names))
         if zoned or dru is not None:
             hinted, passed = hints.project(pro, dru.decode()) if dru is not None else (pro, None)
             work = stage(root, "solve", pcb, hinted)
@@ -258,6 +261,7 @@ def repair(pcb, pro, before, names, goal="balanced", dru=None):
             work, root/"proposal.ses", project_path=work.with_suffix(".kicad_pro"), out_pcb_path=dst,
             engine="pns", lock_existing=True, eco_rip_nets=names,
             enable_highspeed=False, verify_roundtrip=True, time_budget_s=45, routing_goal=goal,
+            **({"pour_nets": pours} if pours else {}),
         )
         # PNS sets temporary item locks. Transplant only the permitted copper
         # onto the original, then verify the actual board the user will export.
