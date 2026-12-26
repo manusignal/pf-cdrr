@@ -37,9 +37,9 @@ def plan(scene, names):
     selected = set(names)
     if not selected or not selected <= set(scene["nets"]) - set(scene["locked"]):
         raise ValueError("Choose unlocked nets present on this board.")
-    required = set(scene.get("open_nets", []))
+    required = set(scene.get("open_nets", [])) | set((scene.get("native") or {}).get("nets", []))
     if required - selected:
-        raise ValueError("Include all disconnected nets in the repair. Missing " +
+        raise ValueError("Include every net with an open connection or DRC error. Missing " +
                          ", ".join(sorted(required - selected)))
     lengths = Counter()
     vias = Counter(t[0] for t in scene["vias"])
@@ -55,7 +55,7 @@ def plan(scene, names):
     return list(dict.fromkeys((tuple(sorted(scope)), goal) for scope, goal in attempts))
 
 
-def generate(pcb, project, before, names):
+def generate(pcb, project, before, names, dru=None):
     pool, attempts = [], []
     for scope, goal in plan(before, names):
         if len(pool) == 3:
@@ -63,7 +63,8 @@ def generate(pcb, project, before, names):
         record = dict(scope=list(scope), guide=goal)
         attempts.append(record)
         try:
-            data, scene, report = board.repair(pcb, project, before, list(scope), goal)
+            extra = {} if dru is None else {"dru": dru}
+            data, scene, report = board.repair(pcb, project, before, list(scope), goal, **extra)
             if not board.verified(scene, report["audit"]):
                 raise ValueError("Unverified repair")
             diff = board.compare(before, scene, scope)
@@ -71,7 +72,8 @@ def generate(pcb, project, before, names):
                 raise ValueError("Invalid change set")
         except (ValueError, RuntimeError, TimeoutExpired) as exc:
             record["result"] = ("unchanged" if "reproduced the existing" in str(exc)
-                                else "timeout" if isinstance(exc, TimeoutExpired) else "failed")
+                                else "timeout" if isinstance(exc, TimeoutExpired)
+                                else "native" if "KiCad checks failed" in str(exc) else "failed")
             continue
         # Compare spans directly so a split, reordered or reversed trace is a duplicate.
         if any(not board.compare(existing, scene, names)["changes"] for _, existing, _ in pool):
@@ -88,7 +90,7 @@ def generate(pcb, project, before, names):
         winner = min(pool, key=lambda c: order(c[2]["metrics"], goal))
         winner[2]["goals"].append(goal)
     best = min(pool, key=lambda c: order(c[2]["metrics"], "balanced"))
-    clean = before["drc"] == {"errors": 0, "connectivity": 1}
+    clean = board.clean(before)
     keep = clean and best[2]["metrics"]["score"] >= 0
     for item in pool:
         item[2].update(requested=names, attempts=attempts, baseline=totals(before),

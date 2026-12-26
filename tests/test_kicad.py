@@ -1,0 +1,328 @@
+"""KiCad project integration. Custom rules, zones, native DRC and writing back to the project."""
+import json
+import os
+from pathlib import Path
+import sqlite3
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from test_route import app, board, scene, track
+from test_comparison import result
+import hints
+import native
+import search
+
+RULES = b"""(version 1)
+# comment with (parentheses)
+(rule "sense" (condition "A.NetName == 'A'") (constraint clearance (min 0.3mm)))
+(rule "hv" (condition "A.NetClass == 'HV'") (constraint clearance (min 20mil)))
+(rule "pair" (condition "A.NetName == 'A' && B.NetName == 'B'") (constraint clearance (min 1mm)))
+(rule "width" (condition "A.NetName == 'A'") (constraint track_width (min 0.4mm)))
+"""
+PROJECT = json.dumps({"net_settings": {
+    "classes": [{"name": "Default", "clearance": 0.2, "track_width": 0.25}, {"name": "HV", "clearance": 0.4}],
+    "netclass_patterns": [{"netclass": "HV", "pattern": "B"}, {"netclass": "Default", "pattern": "A"}],
+}}).encode()
+
+
+def zoned(area=10, outline=4):
+    """A scene with one pour and one keepout in the shape produced by board.snapshot."""
+    square = [[[[0, 0], [outline, 0], [outline, outline], [0, outline]]]]
+    return dict(scene(track(0, 2)),
+                zones=[["k", "No routing", "", [0], True, [True, True, False, True, False], 0, [], square],
+                       ["z", "Ground pour", "B", [31], False, [], 0, [200000, 1, 500000, 500000, 0, 0, 0, False], square]],
+                fills=[["z", 31, area * board.NM**2, 1, square]])
+
+
+class RuleHintTest(unittest.TestCase):
+    def test_only_simple_clearances_reach_the_router(self):
+        data, passed = hints.project(PROJECT, RULES.decode())
+        self.assertEqual(passed, dict(solver=["sense", "hv"], verifier_only=["pair", "width"]))
+        settings = json.loads(data)["net_settings"]
+        classes = {c["name"]: c for c in settings["classes"]}
+        self.assertEqual(settings["netclass_patterns"][0], dict(netclass="route_rule_0", pattern="A"))
+        self.assertEqual([p["pattern"] for p in settings["netclass_patterns"]].count("A"), 1)
+        self.assertEqual(classes["route_rule_0"], dict(name="route_rule_0", clearance=0.3, track_width=0.25))
+        self.assertAlmostEqual(classes["HV"]["clearance"], 0.508)
+        self.assertEqual(json.loads(PROJECT)["net_settings"]["classes"][1]["clearance"], 0.4)
+
+    def test_a_smaller_rule_never_loosens_the_class(self):
+        loose = b'(version 1)\n(rule "r" (condition "A.NetClass == \'HV\'") (constraint clearance (min 0.1mm)))'
+        data, _ = hints.project(PROJECT, loose.decode())
+        self.assertEqual(json.loads(data)["net_settings"]["classes"][1]["clearance"], 0.4)
+
+    def test_unbalanced_file(self):
+        with self.assertRaises(ValueError):
+            hints.project(PROJECT, "(version 1)\n(rule broken (condition")
+
+
+class RuleLoadTest(unittest.TestCase):
+    """KiCad exits zero with no violations when it rejects a rule file. Route must not."""
+
+    def check(self, probe, real=()):
+        runs = []
+
+        def fake(path):
+            runs.append(path.with_suffix(".kicad_dru").read_text() if path.with_suffix(".kicad_dru").is_file() else None)
+            found = probe if len(runs) == 1 else real
+            return dict(violations=[dict(type="t", description=text, items=[]) for text in found],
+                        unconnected_items=[], kicad_version="9.0.8")
+
+        with tempfile.TemporaryDirectory() as d, patch.object(native, "run", side_effect=fake):
+            path = board.stage(d, "b", b"(kicad_pcb)", b"{}", RULES)
+            return native.check(path), runs
+
+    def test_rejected_rule_file_fails_closed(self):
+        with self.assertRaisesRegex(native.RuleError, "could not load"):
+            self.check(probe=[])
+
+    def test_loaded_rules_are_recorded(self):
+        probe = [f"Track width (board setup constraints min width {native.CANARY} mm; actual 0.2 mm)"]
+        outcome, runs = self.check(probe, real=["Clearance violation (rule 'sense')"])
+        self.assertEqual(outcome["errors"], 1)
+        self.assertEqual(outcome["rules"]["rules"], ["sense", "hv", "pair", "width"])
+        self.assertEqual(outcome["rules"]["sha256"], native.digest(RULES))
+        self.assertIn("__route_probe__", runs[0])
+        self.assertEqual(runs[1], RULES.decode())
+
+    def test_missing_project(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "b.kicad_pcb"
+            path.write_bytes(b"(kicad_pcb)")
+            with self.assertRaisesRegex(native.RuleError, "project file is missing"):
+                native.check(path)
+
+
+class ZoneTest(unittest.TestCase):
+    def test_refill_is_reported_and_definitions_are_protected(self):
+        before, after = zoned(10), dict(zoned(8), tracks=[track(0, 3)])
+        report = board.compare(before, after, ["A"])
+        self.assertEqual(report["zones"], [dict(name="Ground pour", net="B", layer=31, before=10, after=8, islands=[1, 1])])
+        self.assertEqual(report["keepouts"], 1)
+        with self.assertRaisesRegex(ValueError, "zone or keepout definition"):
+            board.compare(before, zoned(10, outline=5), ["A"])
+        with self.assertRaisesRegex(ValueError, "zone or keepout definition"):
+            board.compare(before, scene(track(0, 2)), ["A"])
+
+    def test_boards_without_zones_keep_the_earlier_report_shape(self):
+        self.assertNotIn("zones", board.compare(scene(track(0, 2)), scene(track(0, 3)), ["A"]))
+
+
+class ProjectTest(unittest.TestCase):
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.root = Path(d.name)
+        self.pcb = b"(kicad_pcb original)\n"
+        self.path = board.stage(self.root / "project", "demo", self.pcb, b"{}", RULES)
+        self.store = app.Workspace(self.root / "route.sqlite3")
+        with patch.object(board, "prepare", return_value=scene(track(0, 2))) as prepare:
+            self.pid = self.store.open(str(self.path))
+            self.assertEqual(prepare.call_args.args, (self.pcb, b"{}", RULES))
+
+    def state(self):
+        return self.store.state(self.pid)
+
+    def approve(self, errors=0):
+        def candidate(pcb, pro, before, names, goal, dru=None):
+            self.assertEqual(dru, RULES)
+            after = scene(track(0, 3))
+            after["native"]["errors"] = errors
+            return pcb + b"+", after, result(before, after, names)
+
+        with patch.object(board, "repair", side_effect=candidate):
+            self.store.propose(self.pid, self.state()["version"], ["A"])
+        state = self.state()
+        self.store.decide(self.pid, state["version"], state["rid"], "approve")
+        return self.state()
+
+    def write(self, rid):
+        self.store.apply(self.pid, self.state()["version"], rid)
+
+    def test_write_reopen_and_restore_byte_for_byte(self):
+        self.assertEqual(self.state()["source"], dict(path=str(self.path.resolve()), written=None, changed=None))
+        approved = self.approve()
+        self.assertEqual(self.path.read_bytes(), self.pcb)
+        self.write(approved["head"])
+        self.assertEqual(self.path.read_bytes(), self.pcb + b"+")
+        self.assertEqual(self.state()["source"]["written"], approved["head"])
+        self.store = app.Workspace(self.store.path)
+        self.write(approved["original"])
+        self.assertEqual(self.path.read_bytes(), self.pcb)
+        self.assertEqual(self.path.with_suffix(".kicad_dru").read_bytes(), RULES)
+        self.assertEqual([e["action"] for e in self.state()["history"]][:2], ["apply", "apply"])
+        self.assertEqual(sorted(p.name for p in self.path.parent.iterdir()),
+                         ["demo.kicad_dru", "demo.kicad_pcb", "demo.kicad_pro"])
+
+    def test_refuses_when_the_project_changed_during_review(self):
+        approved = self.approve()
+        for name, data in (("demo.kicad_pcb", b"(kicad_pcb edited in KiCad)"), ("demo.kicad_pro", b'{"x": 1}'),
+                           ("demo.kicad_dru", b"(version 1)")):
+            target = self.path.with_name(name)
+            saved = target.read_bytes()
+            target.write_bytes(data)
+            self.assertEqual(self.state()["source"]["changed"], name)
+            with self.assertRaisesRegex(app.Conflict, name + " changed on disk"):
+                self.write(approved["head"])
+            self.assertEqual(target.read_bytes(), data)
+            target.write_bytes(saved)
+        self.path.with_suffix(".kicad_dru").unlink()
+        with self.assertRaisesRegex(app.Conflict, "demo.kicad_dru changed"):
+            self.write(approved["head"])
+        self.assertEqual(self.path.read_bytes(), self.pcb)
+
+    def test_refuses_while_open_in_kicad_or_pending_or_stale(self):
+        approved = self.approve()
+        lock = self.path.with_name("~demo.kicad_pcb.lck")
+        lock.write_text("{}")
+        with self.assertRaisesRegex(app.Conflict, "open in KiCad"):
+            self.write(approved["head"])
+        lock.unlink()
+        with self.assertRaises(app.Conflict):
+            self.store.apply(self.pid, approved["version"] - 1, approved["head"])
+        self.store.decide(self.pid, approved["version"], approved["head"], "rollback")
+        with self.assertRaisesRegex(app.Conflict, "Only the working board or the original"):
+            self.write(approved["head"])
+        self.assertEqual(self.path.read_bytes(), self.pcb)
+
+    def test_candidate_failing_native_drc_never_reaches_review(self):
+        before = self.state()
+        with self.assertRaisesRegex(ValueError, "No distinct verified"):
+            self.approve(errors=1)
+        self.assertEqual(self.state(), before)
+        self.assertEqual(self.path.read_bytes(), self.pcb)
+
+    def test_stored_native_failure_blocks_approval(self):
+        def candidate(pcb, pro, before, names, goal, dru=None):
+            after = scene(track(0, 3))
+            return pcb + b"+", after, result(before, after, names)
+
+        with patch.object(board, "repair", side_effect=candidate):
+            self.store.propose(self.pid, 1, ["A"])
+        state = self.state()
+        for native_result, check in ((dict(errors=0, unconnected=1), None), (None, dict(errors=2, unconnected=0))):
+            with self.store.db() as db:
+                data = json.loads(db.execute("SELECT scene FROM revision WHERE id=?", (state["rid"],)).fetchone()[0])
+                data.pop("native", None)
+                if native_result:
+                    data["native"] = native_result
+                db.execute("UPDATE revision SET scene=? WHERE id=?", (json.dumps(data), state["rid"]))
+            # A revision stored without a native result is checked from its bytes at approval.
+            with patch.object(board, "native_check", return_value=check) as late:
+                with self.assertRaisesRegex(ValueError, "failed verification"):
+                    self.store.decide(self.pid, state["version"], state["rid"], "approve")
+                self.assertEqual(late.call_count, 0 if native_result else 1)
+        self.assertEqual(self.state()["head"], state["original"])
+
+    def test_uploaded_board_cannot_be_written(self):
+        with patch.object(board, "prepare", return_value=scene(track(0, 2))):
+            pid = self.store.add("upload.kicad_pcb", self.pcb, b"{}", RULES)
+        self.assertIsNone(self.store.state(pid)["source"])
+        self.assertEqual(self.store.download(pid, self.store.state(pid)["head"], "rules")[1], RULES)
+        with self.assertRaisesRegex(ValueError, "Use Export"):
+            self.store.apply(pid, 1, self.store.state(pid)["head"])
+
+    def test_open_requires_a_full_project(self):
+        for location in ("demo.kicad_pcb", str(self.path.with_suffix(".kicad_pro")), str(self.root / "none.kicad_pcb"), "", None):
+            with self.assertRaisesRegex(ValueError, "full path"):
+                self.store.open(location)
+        lone = self.root / "lone.kicad_pcb"
+        lone.write_bytes(self.pcb)
+        with self.assertRaisesRegex(ValueError, "kicad_pro file is missing"):
+            self.store.open(str(lone))
+
+    def test_required_nets_include_native_errors(self):
+        flagged = scene(track(0, 2))
+        flagged["native"]["nets"] = ["B"]
+        with self.assertRaisesRegex(ValueError, "Missing B"):
+            search.plan(flagged, ["A"])
+        self.assertEqual(search.plan(flagged, ["A", "B"])[0], (("B",), "balanced"))
+
+
+class MigrationTest(unittest.TestCase):
+    def test_earlier_workspace_opens(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "route.sqlite3"
+            db = sqlite3.connect(path)
+            db.executescript("""
+                CREATE TABLE project(id INTEGER PRIMARY KEY, name TEXT, pro BLOB, head INTEGER, version INTEGER DEFAULT 0);
+                CREATE TABLE revision(id INTEGER PRIMARY KEY, pid INTEGER, parent INTEGER, status TEXT,
+                    pcb BLOB, scene TEXT, report TEXT, created TEXT);
+                CREATE TABLE event(id INTEGER PRIMARY KEY, pid INTEGER, rid INTEGER, action TEXT, at TEXT);
+            """)
+            old = scene(track(0, 2))
+            del old["native"]
+            db.execute("INSERT INTO project VALUES(1,'old.kicad_pcb',?,1,1)", (b"{}",))
+            db.execute("INSERT INTO revision VALUES(1,1,NULL,'original',?,?,NULL,'t')", (b"(kicad_pcb)", json.dumps(old)))
+            db.commit()
+            db.close()
+            for _ in range(2):
+                state = app.Workspace(path).state(1)
+            self.assertIsNone(state["source"])
+            self.assertFalse(state["rules"])
+            self.assertIsNone(state["prior"]["native"])
+
+
+@unittest.skipUnless(os.getenv("ROUTE_TEST_BOARD"), "Requires PCBWorld, KiCad 9 and D3 0520")
+class NativeProject(unittest.TestCase):
+    """A moved component, a ground pour and a larger clearance rule through real KiCad."""
+
+    def test_engineering_change(self):
+        sample = Path(os.environ["ROUTE_TEST_BOARD"])
+        project = sample.with_suffix(".kicad_pro").read_bytes()
+        with tempfile.TemporaryDirectory() as d:
+            pcb, rules = board.demo_eco(sample)
+            path = board.stage(Path(d) / "project", "change", pcb, project, rules)
+            store = app.Workspace(Path(d) / "route.sqlite3")
+            pid = store.open(str(path))
+            start = store.state(pid)
+            found = start["layout"]["native"]
+            self.assertEqual(found["rules"]["rules"], ["photo sense clearance"])
+            self.assertGreater(found["errors"], 0)
+            self.assertGreater(found["unconnected"], 0)
+            self.assertTrue({"+5V", "/PHOTO"} <= set(found["nets"]))
+            self.assertEqual([z[1] for z in start["layout"]["zones"]], ["Ground pour"])
+
+            # The pour and rule file alone make the unmoved sample invalid. It passes without the rules.
+            still, _ = board.demo_eco(sample, shift=(0, 0))
+            self.assertEqual(board.native_check(still, project)["errors"], 0)
+            invalid = board.prepare(still, project, rules)
+            self.assertGreater(invalid["native"]["errors"], 0)
+            self.assertIn("photo sense clearance", invalid["native"]["shown"][0]["text"])
+            audit = dict(clean_pass_ep=True, import_ses_ok=True, native_0nm_lock_preservation=True,
+                         ses_0p1um_lock_preservation=True)
+            self.assertFalse(board.verified(invalid, audit))
+            with patch.object(board, "repair", return_value=(still, invalid, dict(audit=audit))):
+                with self.assertRaisesRegex(ValueError, "No distinct verified"):
+                    store.propose(pid, 1, found["nets"])
+            with self.assertRaises(native.RuleError):
+                board.prepare(pcb, project, b"(version 1)\n(rule broken (condition")
+            self.assertEqual(store.state(pid), start)
+
+            store.propose(pid, 1, sorted(set(found["nets"]) | set(start["layout"]["open_nets"])))
+            review = store.state(pid)
+            for choice in review["choices"]:
+                checks, report = choice["checks"], choice["report"]
+                self.assertEqual((checks["native"]["errors"], checks["native"]["unconnected"]), (0, 0))
+                self.assertEqual(checks["native"]["rules"]["sha256"], native.digest(rules))
+                self.assertEqual(report["rules"], dict(solver=["photo sense clearance"], verifier_only=[]))
+                self.assertEqual([z["name"] for z in report["zones"]], ["Ground pour"])
+                self.assertGreater(report["zones"][0]["after"], 0)
+            store.decide(pid, review["version"], review["rid"], "approve")
+            approved = store.state(pid)
+            store.apply(pid, approved["version"], approved["head"])
+            written = path.read_bytes()
+            self.assertEqual(written, store.download(pid, approved["head"], "board")[1])
+
+            # Reopen what is on disk as a new project and check it again from scratch.
+            again = store.state(store.open(str(path)))["layout"]
+            self.assertEqual(again["drc"], {"errors": 0, "connectivity": 1})
+            self.assertEqual((again["native"]["errors"], again["native"]["unconnected"]), (0, 0))
+            self.assertEqual(again["zones"], start["layout"]["zones"])
+            self.assertEqual(again["parts"], start["layout"]["parts"])
+
+            store.apply(pid, store.state(pid)["version"], approved["original"])
+            self.assertEqual(path.read_bytes(), pcb)
+            self.assertEqual(path.with_suffix(".kicad_pro").read_bytes(), project)
+            self.assertEqual(path.with_suffix(".kicad_dru").read_bytes(), rules)

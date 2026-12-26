@@ -18,7 +18,8 @@ def track(start, end, net="A", width=100000, layer=0):
 
 def scene(*rows):
     return dict(tracks=list(rows), vias=[], nets=["A", "B"], locked=[], parts=[], outlines=[],
-                pads=[], cu_layers=[[0, "F.Cu"], [31, "B.Cu"]], drc=dict(errors=0, connectivity=1))
+                pads=[], cu_layers=[[0, "F.Cu"], [31, "B.Cu"]], drc=dict(errors=0, connectivity=1),
+                native=dict(errors=0, unconnected=0, rules=None, nets=[], shown=[]))
 
 
 class CopperTest(unittest.TestCase):

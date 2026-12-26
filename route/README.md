@@ -1,6 +1,6 @@
 # ManuSignal Route
 
-Compare up to three verified KiCad repairs, inspect the copper diff and choose which revision to keep. See the [product queue](QUEUE.md) for planned work. The working board lives in a local SQLite database. Importing, generating, approving and rolling back never write to the source project.
+Compare up to three verified KiCad repairs, inspect the copper diff and choose which revision to keep. See the [product queue](QUEUE.md) for planned work. The working board lives in a local SQLite database. Importing, generating, approving and rolling back never write to the source project. Writing a revision into the project is a separate, confirmed step.
 
 ## Start a workspace
 
@@ -28,10 +28,24 @@ In the saved comparison the input had 2 counted errors and 97.65% connectivity. 
 
 The minimal repair preserves all existing track. Shortening the route saves 10.5 mm against that option but reroutes /IRDA and adds one more via. Saving one via instead adds 26.4 mm and changes /TMS.
 
+## Work on a KiCad project
+
+Choose **Open board** and enter the full path of a `.kicad_pcb` file. Route copies the board, the matching `.kicad_pro` and the `.kicad_dru` custom rule file, when present, into the workspace and records a SHA-256 of each. Uploading the files works as before and accepts an optional rule file. Uploaded boards can be exported but never written back.
+
+Run `./route.sh --eco-demo` in the research checkout and open [the engineering change workspace](http://127.0.0.1:8744/). Route builds a project under `.route-data/eco/project` from a copy of D3 0520. It adds a ground pour on B.Cu, moves D1 by 2 mm and adds a rule requiring 0.3 mm clearance around /PHOTO. KiCad reports 7 errors and 1 open connection on this input. The nets involved are preselected.
+
+**Custom rules.** Every board and candidate is checked by KiCad 9 command line DRC in a directory holding the unmodified project and rule file. KiCad exits normally with no custom violations when it rejects a rule file. Route therefore runs a probe first, with one extra rule that every track violates. A missing probe violation stops the import or repair. The probe detects syntax errors and unknown constraints. It cannot detect a condition that KiCad accepts and that never matches, such as a misspelled property.
+
+The router reads net classes and never reads the rule file. Rules with the single condition `A.NetName == '…'` or `A.NetClass == '…'` and a minimum clearance are passed to it as net class clearances in a private project copy. All other rules are checked after routing only. **Details** lists both groups. A candidate that violates any rule is withheld.
+
+**Zones.** Pours are refilled with the project rules before every check. The router works on a copy with cleared fills. The selected copper is then placed on the original board, the pours are refilled and KiCad checks the result. Zone and keepout outlines, nets, layers and settings must be identical before and after. **Details** lists the filled area and island count of each pour before and after. The canvas shows the refilled pour in Diff and After, and outlines only in Before.
+
+**Writing to the project.** After approval choose **Write to KiCad project**. Route compares the board, project and rule files on disk with what it read or last wrote and refuses when any of them differs or the rule file appeared or disappeared. It also refuses while KiCad holds the board lock file. The board is replaced in one step. Reopen it in KiCad to review. **Restore original** writes back the exact bytes first opened.
+
 ## Review a repair
 
 1. Choose **Open board** and select a trusted `.kicad_pcb` and matching `.kicad_pro` with the same base name. Route accepts up to 35 MiB combined.
-2. Choose **New repair** and select exact net names. Each selected net can be completely rerouted. Nets containing locked tracks or vias are disabled. Include the disconnected nets. Choose **Compare repairs**. Each search starts from a fresh copy and may leave some editable nets untouched.
+2. Choose **New repair** and select exact net names. Each selected net can be completely rerouted. Nets containing locked tracks or vias are disabled. Include every net with an open connection or a KiCad DRC error. Choose **Compare repairs**. Each search starts from a fresh copy and may leave some editable nets untouched.
 3. Scroll or drag on one preview to zoom or pan all of them. The layer selector and Before, Diff and After controls apply to all candidates. **How we ranked** lists the scores and search outcomes. Open **Review** on any revision for a full board view. Compare **Before**, **Diff** and **After** there with keys 1, 2 and 3. Green shows additions and dashed coral shows removals. Select a net or click highlighted copper to isolate it. Filter by layer, scroll to zoom, drag to pan, press F to fit and Esc to clear the selection.
 4. Check added and removed track length separately, plus the change in via count. A zero via delta can include moved or resized vias. Use the layer views and **Details** to examine overlaps. Even a clean candidate can introduce unwanted detours.
 5. **Approve** promotes the selected revision and records its siblings as unselected. **Reject all** keeps the current board and records explicit rejections. Each action requires confirmation. Pending boards cannot be exported. The latest working board and original are available under **Export** with their matching project files. Download both into a clean directory and review the pair in KiCad.
@@ -47,18 +61,26 @@ The default cost is **length change in mm + 10 × via count change + 0.25 × rem
 
 ## What gets checked
 
-Route runs PF-CDRR with KiCad PNS, existing copper locked outside the selection, high-speed routing disabled and a 45-second solver budget per attempt. Setup and verification take additional time. The session must reimport successfully with full connectivity, zero counted errors including promoted violations, and preserved protected copper on the native and 100 nm session grids.
+Route runs PF-CDRR with KiCad PNS, existing copper locked outside the selection, high-speed routing disabled and a 45-second solver budget per attempt. Setup and verification take additional time. The session must reimport successfully with full connectivity, zero counted errors including promoted violations, and preserved protected copper on the native and 100 nm session grids. The final file must also pass KiCad command line DRC with zero errors and zero open connections under the project severities.
 
 Only selected copper is copied from the solver result onto a fresh copy of the input. This avoids persisting the solver's temporary locks. Route checks the final native file again, matches selected copper to the solver output, and compares protected tracks and through vias at integer nanometer precision. It checks placement, the recorded pad geometry, net names, locked net names, layers and outline polygons. The displayed diff compares the actual board pair. Reversed segments and equivalent splits on selected nets contribute no spurious length.
 
-Approval checks the current revision, verification flags and displayed geometry against the stored scenes inside a transaction. A stale tab cannot approve an obsolete repair. Failed verification creates no proposal. The database retains board contents, project files, rejected candidates and decision history on disk in plaintext. Run only on a trusted single-user machine. Use a private workspace directory outside source control, keep backups private and follow the project's retention agreement.
+Approval checks the current revision, verification flags and displayed geometry against the stored scenes inside a transaction. A proposal stored before native DRC existed is checked from its saved bytes at approval. A stale tab cannot approve an obsolete repair. Failed verification creates no proposal. The database retains board contents, project files, rejected candidates and decision history on disk in plaintext. Run only on a trusted single-user machine. Use a private workspace directory outside source control, keep backups private and follow the project's retention agreement.
 
 ## Pilot scope
 
-Use two- or four-layer boards with a closed outline, assigned straight tracks and through vias. Boards containing zones, keepouts, track arcs or blind vias are outside this preview. The canvas simplifies pad shapes and omits non-routing artwork. External `.kicad_dru` rules are not loaded. Check the full native project, custom rules, length constraints, signal integrity and fabrication requirements before using any export.
+Use two- or four-layer boards with a closed outline, assigned straight tracks and through vias. Boards containing track arcs or blind vias are outside this preview. The canvas simplifies pad shapes and omits non-routing artwork. Check length constraints, signal integrity and fabrication requirements in the native project before using any export.
+
+Known limits of the KiCad integration, all measured on D3 0520 variants.
+
+- **Pads connected only through a pour cannot be repaired yet.** The router sees cleared pours and treats those pads as open. With every B.Cu ground track removed, the board passed import and all three attempts to reroute /TMS were withheld. Most production boards rely on pours this way.
+- **The router does not see pour integrity.** Moving Q1 instead of D1 produced routes that left one thermal spoke on a ground pad. KiCad flagged each candidate and none reached review.
+- **Each selected net is rerouted whole.** The D1 change removed 167 mm of track across five nets to follow a 2 mm move.
+- **Keepouts are enforced by KiCad DRC.** In one run with a keepout beside the moved part, one of three attempts passed with no new copper inside it. Router behavior around keepouts is otherwise unmeasured.
+- The change has been verified by KiCad command line DRC and by reopening the written file through Route. Nobody has reviewed it in the KiCad editor yet.
 
 ## Test notes
 
-Run `python3 -m unittest discover -s tests -v` from the repository root. Set `ROUTE_TEST_BOARD` to the full path of the routed D3 0520 PCB to exercise /TMS repair, approval, native re-evaluation and rollback. Set `ECO_TEST_BOARD` to the routed 0400 PCB to include the existing ECO integration test. Both require the native environment.
+Run `python3 -m unittest discover -s tests -v` from the repository root. Set `ROUTE_TEST_BOARD` to the full path of the routed D3 0520 PCB to exercise /TMS repair, approval, native re-evaluation and rollback. The same variable enables the engineering change test. It opens a project with a pour, a moved part and a clearance rule, confirms that a board valid without the rule file is rejected with it and that a broken rule file stops the import, then approves a repair, writes it, reopens it from disk and restores the original bytes. Set `ECO_TEST_BOARD` to the routed 0400 PCB to include the existing ECO integration test. Both require the native environment.
 
 In the saved five-net review the input and candidate both passed the evaluator. The proposal added 21.1 mm and one via while preserving 29 other routed nets. A separate run on the same selection reached 98.8% connectivity and failed the session check. Route withheld that result. This demo exercises review decisions on an already routed board. It does not measure repair success on customer projects.

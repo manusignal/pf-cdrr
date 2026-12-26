@@ -228,3 +228,10 @@ dialog li{font-size:13px;color:#b8c3d1}
 @media(min-width:1061px) and (min-height:846px){
   .preview{height:clamp(245px,calc(100dvh - 617px),25vw)}
 }
+
+.caution{display:flex;gap:8px;align-items:flex-start;color:#f6c376;margin-top:11px}
+.caution .icon{flex:none;margin-top:2px}
+#actions .wide+p,#actions .inline+p,#actions .wide+.wide{margin-top:9px;margin-bottom:0}
+.violations{margin:8px 0 4px 18px;font-size:13px;color:#d5dae1;max-height:190px;overflow:auto}
+.violations li{margin-bottom:7px;line-height:1.4}
+input[type=text]{width:100%;background:#101419;border:1px solid #3a424d;padding:10px 12px;border-radius:7px;font:13px var(--mono);color:inherit;margin:5px 0 8px}

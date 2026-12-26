@@ -416,9 +416,11 @@ if {bool(lock_existing)!r}:
     locked_set |= (routed_nets - rip_set)
 original_tracks = len(list(board.GetTracks()))
 
-if rip_set:
-    for it in [x for x in board.GetTracks() if x.GetNetname() in rip_set]:
-        board.Remove(it)
+# Keep the removed items referenced until exit. Freeing them early corrupts
+# memory on boards with zones.
+ripped = [x for x in board.GetTracks() if x.GetNetname() in rip_set]
+for it in ripped:
+    board.Remove(it)
 pcbnew.SaveBoard({str(work_in)!r}, board)
 if {dsn_path is None!r}:
     pcbnew.ExportSpecctraDSN(board, {str(auto_dsn)!r})
@@ -480,7 +482,8 @@ print(json.dumps({{"clean_pass": res["clean_pass"], "elapsed_seconds": res["elap
             imp_res = _run_py_isolated(f"""
 import json, pcbnew
 board = pcbnew.LoadBoard({str(eff_board_path)!r})
-for it in list(board.GetTracks()):
+held = list(board.GetTracks())
+for it in held:
     board.Remove(it)
 ok = pcbnew.ImportSpecctraSES(board, {str(session)!r})
 pcbnew.SaveBoard({str(rt_pcb)!r}, board)

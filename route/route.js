@@ -19,7 +19,7 @@ const icon=n=>'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" stroke="
 document.querySelectorAll('[data-icon]').forEach(i=>i.outerHTML=icon(i.dataset.icon));
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button=(text,act,cls='')=>'<button data-act="'+act+'" class="'+cls+'">'+text+'</button>';
-const actionLabel={import:'Original imported',propose:'Repair proposed',approve:'Repair approved',reject:'Proposal rejected',not_selected:'Not selected',rollback:'Repair rolled back'};
+const actionLabel={apply:'Written to KiCad project',import:'Original imported',propose:'Repair proposed',approve:'Repair approved',reject:'Proposal rejected',not_selected:'Not selected',rollback:'Repair rolled back'};
 const palette={added:'#46f5cc',removed:'#ff8468',same:'#72849c'};
 const canvas=$('pcb'),ctx=canvas.getContext('2d'),dialog=$('dialog'),pop=$('popover');
 let board=null,projects=[],mode='diff',layer=null,selected='',nets=[],busy=false,timer;
@@ -74,9 +74,9 @@ function draw(){
   if(!board||!W||!H)return;
   $('pct').textContent=Math.round(scale/base*100)+'%';
   hits=[];
-  paint(ctx,W,H,ox,oy,scale,board.report,layer,mode,selected,hits);
+  paint(ctx,W,H,ox,oy,scale,board.report,layer,mode,selected,hits,board.layout.fills);
 }
-function paint(ctx,W,H,ox,oy,scale,report,layer,mode,selected,hits){
+function paint(ctx,W,H,ox,oy,scale,report,layer,mode,selected,hits,fills){
 function line(x,y,u,v,color,w,dash=[]){
   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.strokeStyle=color;ctx.lineWidth=w;
   ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([]);
@@ -96,6 +96,19 @@ function circle(x,y,r,color){
   }
   ctx.shadowColor='#0008';ctx.shadowBlur=22;ctx.fillStyle='#171f27';ctx.fill('evenodd');
   ctx.shadowBlur=0;ctx.lineWidth=1.3;ctx.strokeStyle='#70818b';ctx.stroke();
+  // Pours come from the checked file. Before shows outlines only, since the fill is recomputed.
+  const trace=rings=>{ctx.beginPath();for(const ring of rings){ring.forEach(([x,y],i)=>i?ctx.lineTo(X(x),Y(y)):ctx.moveTo(X(x),Y(y)));ctx.closePath()}};
+  if(mode!=='before'||board.status==='original')for(const [,l,,,islands] of fills||[]){
+    if(layer!==null&&l!==layer)continue;
+    ctx.globalAlpha=layer===null?.13:.24;ctx.fillStyle='#5fa992';
+    for(const rings of islands){trace(rings);ctx.fill('evenodd')}
+  }
+  ctx.globalAlpha=1;
+  for(const [,name,,ids,keepout,,,,rings] of board.layout.zones||[]){
+    if(layer!==null&&!ids.includes(layer))continue;
+    trace(rings.flat());ctx.setLineDash(keepout?[3,4]:[9,5]);ctx.lineWidth=1;
+    ctx.strokeStyle=keepout?'#f6c376aa':'#5fa99299';ctx.stroke();ctx.setLineDash([]);
+  }
   const groups=report.geometry;
   const show=mode==='diff'?['same','removed','added']:['same',mode==='before'?'removed':'added'];
   for(const kind of show){
@@ -260,9 +273,19 @@ function render(next,overview=true){
   html+='</div><div class="block"><div class="heading"><h2>Verification</h2>'+button('Details','details','quiet mini')+'</div><div class="checklist">';
   const percent=v=>v<1 && v>.9999?'<100%':(v*100).toFixed(v===1?0:2)+'%';
   const change=(a,b)=>original?String(b):a+' → '+b;
-  html+=check('KiCad DRC errors',change(board.prior.errors,drc.errors),!drc.errors);
+  const kicad=layout.native,was=board.prior.native;
+  if(kicad){
+    html+=check('KiCad DRC errors',change(was?was.errors:'·',kicad.errors),!kicad.errors);
+    html+=check('Open connections',change(was?was.unconnected:'·',kicad.unconnected),!kicad.unconnected);
+    html+=check('Custom rules',kicad.rules?kicad.rules.rules.length+' loaded by KiCad':'No rule file');
+  }
+  html+=check(kicad?'Router DRC errors':'KiCad DRC errors',change(board.prior.errors,drc.errors),!drc.errors);
   html+=check('Connectivity',change(percent(board.prior.connectivity),percent(drc.connectivity)),drc.connectivity===1);
   if(!original)html+=check('Protected nets',report.protected.length+' unchanged')+check('Component placement','Unchanged');
+  if(layout.zones){
+    const pours=layout.zones.filter(z=>!z[4]).length,keep=layout.zones.length-pours;
+    html+=check('Zones',(original?pours+' filled':pours+' refilled')+(keep?' · '+keep+' keepout':'')+(original?'':' · outlines unchanged'));
+  }
   html+='</div></div>';
   if(pending&&board.choices?.length){
     html='<div class="reviewSwitch">'+button(icon('back')+' Compare repairs','compare','quiet')+
@@ -270,9 +293,18 @@ function render(next,overview=true){
   }
   $('panel').innerHTML=html;
   $('panel').scrollTop=0;
+  const src=board.source;
+  let project='';
+  if(src&&!pending){
+    // The project file holds whatever Route last wrote, or the original it read.
+    const onDisk=src.written||board.original;
+    project=src.changed?'<p class="caution">'+icon('warn')+' '+esc(src.changed)+' changed on disk. Open the project again before writing.</p>':
+      (onDisk!==head?button(icon('file')+' Write '+ref(head)+' to KiCad project','write','wide'):'<p>KiCad project holds '+ref(head)+'.</p>')+
+      (onDisk!==board.original&&head!==board.original?button('Restore original '+ref(board.original)+' in project','restore','wide quiet'):'');
+  }
   $('actions').innerHTML=pending?
     '<p>Approval updates only the local working copy.</p><div class="inline">'+button(board.choices?.length>1?'Reject all':'Reject','reject')+button(icon('check')+' Approve '+ref(rid),'approve','primary')+'</div>':
-    '<div class="inline">'+button(icon('plus')+' New repair','new','primary')+'</div>'+(original?'':button(icon('back')+' Roll back to '+ref(parent),'rollback','wide'));
+    '<div class="inline">'+button(icon('plus')+' New repair','new','primary')+'</div>'+(original?'':button(icon('back')+' Roll back to '+ref(parent),'rollback','wide'))+project;
   setMode(original?'before':pending?'diff':'after');fit();
   if(overview&&pending&&board.choices?.length)compareRepairs();
 }
@@ -294,6 +326,7 @@ function exportLink(rid,type,label){
 $('export').onclick=()=>{
   const {head,original,rid,status}=board;
   let html='<h3>Working copy · '+ref(head)+'</h3>'+exportLink(head,'board','KiCad board')+exportLink(head,'project','Matching project');
+  if(board.rules)html+=exportLink(head,'rules','Custom rules');
   if(original!==head)html+='<h3>Original · '+ref(original)+'</h3>'+exportLink(original,'board','Original board')+exportLink(original,'project','Original project');
   if(status!=='original')html+='<h3>Review · '+ref(rid)+'</h3>'+exportLink(rid,'audit','Repair report (JSON)');
   menu($('export'),html);
@@ -307,7 +340,7 @@ $('files').onclick=async()=>{
 $('layers').onclick=()=>menu($('layers'),[[null,'All layers'],...board.layout.cu_layers].map(([id,label])=>'<button data-layer="'+id+'" class="'+(layer===id?'selected':'')+'">'+icon(layer===id?'check':'layers')+esc(label)+'</button>').join(''));
 function history(){
   modal('Revision history','<p>'+esc(board.name)+' · Working copy '+ref(board.head)+'</p>'+board.history.map(e=>
-    '<div class="file">'+icon({approve:'check',reject:'close',not_selected:'minus',rollback:'back',import:'folder',propose:'diff'}[e.action])+
+    '<div class="file">'+icon({apply:'file',approve:'check',reject:'close',not_selected:'minus',rollback:'back',import:'folder',propose:'diff'}[e.action])+
     '<div>'+actionLabel[e.action]+' · '+ref(e.rid)+'<br><small>'+new Date(e.at).toLocaleString()+'</small></div><span class="spacer"></span>'+
     (e.action==='propose'?exportLink(e.rid,'audit','Report'):'')+'</div>').join('')+
     (board.status==='approved'?'<div class="modalFoot">'+button('Roll back to '+ref(board.parent),'rollback')+'</div>':''));
@@ -317,16 +350,30 @@ function details(){
   const {report:r,prior,layout:l}=board;
   let html='<p>KiCad 9 checks on the proposed or current native file. The count includes promoted violations.</p>'+
     check('Before',prior.errors+' errors',!prior.errors)+check(board.status==='pending'?'Proposed':'Working board',l.drc.errors+' errors',!l.drc.errors);
+  const k=l.native;
+  if(k){
+    html+='<h3>KiCad '+esc(k.kicad)+' command line DRC</h3>'+check('Errors',String(k.errors),!k.errors)+check('Open connections',String(k.unconnected),!k.unconnected)+
+      (k.rules?'<p>Custom rules loaded: '+k.rules.rules.map(esc).join(' · ')+'. A probe rule confirmed that KiCad accepted the file. A condition that never matches is not detected.</p>':'<p>The project has no custom rule file.</p>');
+    if(r.rules)html+='<p>The router honored '+(r.rules.solver.map(esc).join(' · ')||'no custom rule')+'.'+(r.rules.verifier_only.length?' Checked after routing only: '+r.rules.verifier_only.map(esc).join(' · ')+'.':'')+'</p>';
+    if(k.shown.length)html+='<ul class="violations">'+k.shown.map(v=>'<li>'+esc(v.text)+'<br><small>'+v.items.map(esc).join(' · ')+'</small></li>').join('')+'</ul>'+
+      (k.errors+k.unconnected>k.shown.length?'<p>Showing the first '+k.shown.length+'.</p>':'');
+  }
+  if(r.zones?.length)html+='<h3>Refilled zones</h3>'+r.zones.map(z=>{
+    const name=l.cu_layers.find(c=>c[0]===z.layer)?.[1]||z.layer;
+    return '<div class="file">'+esc(z.name)+' · '+esc(z.net)+' · '+esc(name)+'<span class="spacer"></span><code>'+z.before.toFixed(1)+' → '+z.after.toFixed(1)+' mm² · '+z.islands[0]+' → '+z.islands[1]+' islands</code></div>';
+  }).join('')+'<p>Zone outlines, nets and settings are unchanged. '+(r.keepouts?r.keepouts+' keepout areas are unchanged and enforced by KiCad DRC.':'')+'</p>';
   if(r.audit){
     html+=check('Session reimport','Passed')+check('Native geometry','1 nm comparison')+check('Session geometry','100 nm grid')+
       '<p>Protected copper includes '+r.audit.locked_tracks_preserved+' tracks and '+r.audit.locked_vias_preserved+' through vias. Selected nets may be unchanged.</p><h3>Editable scope</h3><p>'+r.selected.map(esc).join(' · ')+'</p><h3>Protected routed nets</h3><p>'+r.protected.map(esc).join(' · ')+'</p>';
   }
-  modal('Verification details',html+'<p>Check custom rules, return paths and fabrication constraints in your native project before use.</p>'+exportLink(board.rid,'audit','Download report'));
+  modal('Verification details',html+'<p>Check return paths, length constraints and fabrication requirements in your native project before use.</p>'+exportLink(board.rid,'audit','Download report'));
 }
 function openBoard(){
-  modal('Open a KiCad board','<p>Choose a two- or four-layer board with straight tracks and through vias, without zones. Files stay in this local workspace.</p>'+
-    '<label>Board<input type="file" id="pcbInput" accept=".kicad_pcb"></label><label>Matching project<input type="file" id="proInput" accept=".kicad_pro"></label>'+
-    '<small>External rules (.kicad_dru) are outside the preview. Use an approved project copy.</small>',button('Open local copy','import','primary'));
+  modal('Open a KiCad project','<p>Route copies the board, its project settings and the custom rule file into this workspace. Use a two- or four-layer board with straight tracks and through vias.</p>'+
+    '<label>Board path on this computer<input type="text" id="pathInput" spellcheck="false" placeholder="/full/path/to/board.kicad_pcb"></label>'+
+    '<small>Opening by path lets you write an approved revision back to the project. Route refuses if any project file changed in the meantime.</small>'+
+    '<h3>Or upload a copy</h3><label>Board<input type="file" id="pcbInput" accept=".kicad_pcb"></label><label>Matching project<input type="file" id="proInput" accept=".kicad_pro"></label>'+
+    '<label>Custom rules, if the project has them<input type="file" id="druInput" accept=".kicad_dru"></label>',button('Open local copy','import','primary'));
 }
 $('open').onclick=openBoard;
 const file64=f=>new Promise((resolve,reject)=>{
@@ -337,8 +384,9 @@ const file64=f=>new Promise((resolve,reject)=>{
 function chooseNets(){
   const locked=board.layout.locked;
   const names=board.layout.nets;
-  modal('New repair','<p>Choose the nets Route may edit. Each search can leave some untouched. Disconnected nets are preselected.</p><input aria-label="Find nets" id="search" type="search" placeholder="Filter by exact name or pattern text"><div id="picklist">'+names.map((n,i)=>
-    '<label class="picker"><input type="checkbox" value="'+i+'" '+(locked.includes(n)?'disabled':board.layout.open_nets?.includes(n)?'checked':'')+'>'+esc(n)+(locked.includes(n)?icon('lock'):'')+'</label>').join('')+'</div>',button('Compare repairs','run','primary'));
+  const needed=[...(board.layout.open_nets||[]),...(board.layout.native?.nets||[])];
+  modal('New repair','<p>Choose the nets Route may edit. Each search can leave some untouched. Nets with an open connection or a KiCad DRC error are preselected.</p><input aria-label="Find nets" id="search" type="search" placeholder="Filter by exact name or pattern text"><div id="picklist">'+names.map((n,i)=>
+    '<label class="picker"><input type="checkbox" value="'+i+'" '+(locked.includes(n)?'disabled':needed.includes(n)?'checked':'')+'>'+esc(n)+(locked.includes(n)?icon('lock'):'')+'</label>').join('')+'</div>',button('Compare repairs','run','primary'));
   const submit=dialog.querySelector('[data-act=run]');
   submit.disabled=true;
   $('picklist').onchange=()=>{
@@ -355,7 +403,9 @@ function confirmAction(action){
   const [title,desc,label]={
     approve:['Approve repair?', 'Replace working copy '+ref(head)+' with '+ref(rid)+' across '+nets.length+' changed '+(nets.length===1?'net':'nets')+'. Track length changes by '+signed(total('added')-total('removed'))+' mm and via count by '+signed(total('vias'),0)+'. You can roll back in Route. Files outside Route stay untouched.', 'Confirm approval'],
     reject:['Reject this repair?', 'Keep '+ref(head)+' as your working board and close this proposal. A report will remain in the history.', 'Reject proposal'],
-    rollback:['Roll back repair?', 'Restore the exact saved bytes of '+ref(parent||head)+' as the working board. Previously downloaded files will stay unchanged.', 'Confirm rollback']
+    rollback:['Roll back repair?', 'Restore the exact saved bytes of '+ref(parent||head)+' as the working board. Previously downloaded files and the KiCad project stay unchanged.', 'Confirm rollback'],
+    write:['Write to KiCad project?', 'Replace '+esc(board.source?.path)+' with '+ref(head)+'. Route first confirms that the board, project and rule files are unchanged since it read them. Close the board in KiCad first and reopen it afterwards. The original stays in Route and can be restored.', 'Write '+ref(head)],
+    restore:['Restore the original?', 'Replace '+esc(board.source?.path)+' with the exact bytes of '+ref(board.original)+' as first opened. The working copy in Route stays at '+ref(head)+'.', 'Restore original']
   }[action];
   const rejectAll=multi&&action==='reject';
   const note=multi&&action==='approve'?' All other candidates will close.':'';
@@ -379,16 +429,23 @@ async function perform(action){
   if(action==='compare')return compareRepairs();
   if(action==='focus')return fit(true);
   if(action==='clear')return isolate('');
-  if(['approve','reject','rollback'].includes(action))return confirmAction(action);
+  if(['approve','reject','rollback','write','restore'].includes(action))return confirmAction(action);
   try{
     busy=true;
     let call,message;
     if(action==='import'){
-      const pcb=$('pcbInput').files[0],pro=$('proInput').files[0];
-      if(!pcb||!pro||!pcb.name.endsWith('.kicad_pcb')||pro.name!==pcb.name.replace(/\.kicad_pcb$/,'.kicad_pro'))throw new Error('Choose a board and project with matching filenames.');
-      if(pcb.size+pro.size>35*1024*1024)throw new Error('Choose files under 35 MB combined.');
-      const [a,b]=await Promise.all([file64(pcb),file64(pro)]);
-      call=api('import',{name:pcb.name,board:a,project:b});message='Local copy opened';
+      const pcb=$('pcbInput').files[0],pro=$('proInput').files[0],dru=$('druInput').files[0],where=$('pathInput').value.trim();
+      if(where){call=api('open',{path:where});message='Project copy opened'}
+      else if(!pcb||!pro||!pcb.name.endsWith('.kicad_pcb')||pro.name!==pcb.name.replace(/\.kicad_pcb$/,'.kicad_pro'))throw new Error('Choose a board and project with matching filenames.');
+      else if(pcb.size+pro.size+(dru?.size||0)>35*1024*1024)throw new Error('Choose files under 35 MB combined.');
+      else if(dru&&dru.name!==pcb.name.replace(/\.kicad_pcb$/,'.kicad_dru'))throw new Error('The rule file name must match the board.');
+      else{
+        const [a,b,c]=await Promise.all([file64(pcb),file64(pro),dru?file64(dru):null]);
+        call=api('import',{name:pcb.name,board:a,project:b,rules:c});message='Local copy opened';
+      }
+    }else if(action==='confirm-write'||action==='confirm-restore'){
+      const target=action==='confirm-write'?board.head:board.original;
+      call=api('apply',{id,version,rid:target});message=ref(target)+' written to the KiCad project';
     }else if(action==='run'){
       const names=Array.from(dialog.querySelectorAll(':checked'),el=>board.layout.nets[el.value]);
       call=api('repair',{id,version,nets:names});message='Comparison ready';
@@ -397,7 +454,7 @@ async function perform(action){
       call=api('decision',{id,version,rid,action:decision});message={approve:'Repair approved · Working copy updated',reject:'Proposal rejected · Working copy unchanged',rollback:'Previous revision restored'}[decision];
     }else return;
     modal(action==='run'?'Searching for repairs…':action==='import'?'Reading board…':'Saving decision…',
-      '<p>'+(action==='run'?'Testing up to six routes from the same working board. Only distinct candidates that pass KiCad checks enter the comparison. This may take several minutes.':'Updating your local workspace.')+'</p><div class="loading"></div>');
+      '<p>'+(action==='run'?'Testing up to six routes from the same working board. Only distinct candidates that pass KiCad DRC with the project rules enter the comparison. This may take several minutes.':action==='import'?'Refilling zones and running KiCad DRC with the project rules.':'Updating your local workspace.')+'</p><div class="loading"></div>');
     dialog.querySelector('button').disabled=true;
     render(await call);dialog.close();toast(message);
   }catch(e){

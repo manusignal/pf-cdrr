@@ -1,0 +1,80 @@
+"""KiCad's own DRC on a project directory, with the custom rule file and a load check."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tempfile
+import specctra_eco as eco
+
+APP = eco.PCBWORLD_ROOT / "build_rl/kicad/KiCad.app/Contents"
+CANARY = "1987.6543"
+SHOWN = 40
+
+
+class RuleError(ValueError):
+    """The native verifier could not prove that the custom rules were in force."""
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def run(board):
+    """Counted errors for one board. KiCad reads the sibling project and rule file."""
+    cli = Path(os.environ.get("KICAD_CLI", APP / "MacOS/kicad-cli"))
+    if not cli.is_file():
+        raise RuleError("KiCad command line DRC is unavailable. No result can be trusted.")
+    env = {**os.environ, "DYLD_LIBRARY_PATH": str(APP / "Frameworks")}
+    out = board.with_suffix(".drc.json")
+    proc = subprocess.run(
+        [str(cli), "pcb", "drc", "--format", "json", "--severity-error", "--all-track-errors",
+         "-o", str(out), str(board)], env=env, capture_output=True, text=True, timeout=240)
+    if proc.returncode or not out.is_file():
+        raise RuleError("KiCad DRC did not complete. " + (proc.stderr or proc.stdout)[-200:])
+    try:
+        return json.loads(out.read_text())
+    finally:
+        out.unlink()
+
+
+def rule_names(text):
+    return [name.strip('"') for name in re.findall(r'\(\s*rule\s+("(?:[^"\\]|\\.)*"|[^\s()]+)', text)]
+
+
+def check(board):
+    """Run native DRC. With a rule file, first prove that KiCad accepts the file.
+
+    KiCad 9 reports zero custom violations and exit code zero when the rule file
+    fails to parse. A probe run appends one rule that every track or drilled hole
+    violates. A missing probe violation means the file was rejected.
+    """
+    board = Path(board)
+    project, rules = board.with_suffix(".kicad_pro"), board.with_suffix(".kicad_dru")
+    if not project.is_file():
+        raise RuleError("The matching project file is missing.")
+    loaded = None
+    if rules.is_file():
+        text = rules.read_text(errors="strict")
+        with tempfile.TemporaryDirectory() as d:
+            probe = Path(d) / board.name
+            shutil.copyfile(board, probe)
+            shutil.copyfile(project, probe.with_suffix(".kicad_pro"))
+            probe.with_suffix(".kicad_dru").write_text(
+                text + f'\n(rule "__route_probe__" (constraint track_width (min {CANARY}mm))'
+                       f' (constraint hole_size (min {CANARY}mm)))\n')
+            seen = run(probe)["violations"]
+        if not any(CANARY in v["description"] for v in seen):
+            raise RuleError("KiCad could not load the custom rule file. Fix the rules and reopen the project.")
+        loaded = dict(sha256=digest(rules.read_bytes()), rules=rule_names(text))
+    result = run(board)
+    items = result["violations"] + result["unconnected_items"]
+    shown = [dict(type=v["type"], text=v["description"],
+                  items=[i["description"] for i in v["items"]],
+                  at=[v["items"][0]["pos"]["x"], v["items"][0]["pos"]["y"]] if v["items"] else None)
+             for v in items[:SHOWN]]
+    return dict(errors=len(result["violations"]), unconnected=len(result["unconnected_items"]),
+                rules=loaded, kicad=result["kicad_version"], shown=shown,
+                uuids=sorted({i["uuid"] for v in items for i in v["items"]}))

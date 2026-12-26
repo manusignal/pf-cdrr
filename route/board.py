@@ -5,8 +5,11 @@ import json
 from pathlib import Path
 import tempfile
 import specctra_eco as eco
+import hints
+import native
 
 NM = 1_000_000
+CLEAN = {"errors": 0, "connectivity": 1.0}
 
 
 def snapshot(path):
@@ -15,8 +18,6 @@ def snapshot(path):
     layout = eco._run_py_isolated(f"""
 import pcbnew as k, json
 board = k.LoadBoard({str(path)!r})
-if board.GetAreaCount():
-    raise ValueError("Zones and keepouts require separate review. Use a board without zones for this preview.")
 layers = list(board.GetEnabledLayers().CuStack())
 if len(layers) not in (2, 4):
     raise ValueError("This preview supports two or four copper layers.")
@@ -50,9 +51,85 @@ for f in board.GetFootprints():
                      *xy(p.GetPosition()), ids, int(shape)])
 names = sorted(set(n.GetNetname() for n in board.GetNetsByName().values() if n.GetNetname()))
 locked = sorted(set(t.GetNetname() for t in board.GetTracks() if t.IsLocked()))
-print(json.dumps(dict(outlines=outlines, parts=sorted(parts), pads=sorted(pads), nets=names, locked=locked)))
+owners = {{t.m_Uuid.AsString(): t.GetNetname() for t in board.GetTracks()}}
+for f in board.GetFootprints():
+    for p in f.Pads():
+        owners[p.m_Uuid.AsString()] = p.GetNetname()
+def rings(shape):
+    return [[points(shape.Outline(i))] + [points(shape.Hole(i, j)) for j in range(shape.HoleCount(i))]
+            for i in range(shape.OutlineCount())]
+zones, fills = [], []
+for z in board.Zones():
+    uid = z.m_Uuid.AsString()
+    ids = [int(l) for l in z.GetLayerSet().Seq()]
+    area = z.GetIsRuleArea()
+    bans = [bool(f()) for f in (z.GetDoNotAllowTracks, z.GetDoNotAllowVias, z.GetDoNotAllowPads,
+                                z.GetDoNotAllowCopperPour, z.GetDoNotAllowFootprints)] if area else []
+    setup = [int(z.GetMinThickness()), int(z.GetPadConnection()), int(z.GetThermalReliefGap()),
+             int(z.GetThermalReliefSpokeWidth()), int(z.GetFillMode()), int(z.GetIslandRemovalMode()),
+             int(z.GetMinIslandArea()), bool(z.IsLocked())]
+    zones.append([uid, z.GetZoneName(), z.GetNetname(), ids, bool(area), bans,
+                  int(z.GetAssignedPriority()), setup, rings(z.Outline())])
+    if not area:
+        for l in ids:
+            if l in layers:
+                done = z.GetFilledPolysList(l)
+                fills.append([uid, l, int(round(done.Area())), done.OutlineCount(), rings(done)])
+print(json.dumps(dict(outlines=outlines, parts=sorted(parts), pads=sorted(pads), nets=names, locked=locked,
+                      zones=sorted(zones), fills=sorted(fills), owners=owners)))
 """)
+    if not layout["zones"]:
+        # Boards without zones keep the scene shape used by earlier revisions.
+        del layout["zones"], layout["fills"]
     return {**layout, **copper}
+
+
+def refill(source, target, strip=False):
+    """Recompute every copper pour, or clear the fills for the router."""
+    eco._run_py_isolated(f"""
+import json, pcbnew as k
+board = k.LoadBoard({str(source)!r})
+if {strip!r}:
+    for z in board.Zones():
+        z.UnFill()
+elif not k.ZONE_FILLER(board).Fill(board.Zones()):
+    raise ValueError("KiCad could not refill the zones.")
+if not k.SaveBoard({str(target)!r}, board):
+    raise ValueError("Could not save the refilled board.")
+print(json.dumps(dict(saved=True)))
+""")
+
+
+def inspect(path):
+    """Snapshot one board file with its sibling project and optional rule file."""
+    scene = snapshot(path)
+    owners = scene.pop("owners")
+    scene["drc"] = evaluate(path, path.with_suffix(".kicad_pro"))
+    scene["native"] = native.check(path)
+    flagged = scene["native"].pop("uuids")
+    scene["native"]["nets"] = sorted({owners[u] for u in flagged if owners.get(u)})
+    return scene
+
+
+def stage(folder, stem, pcb, pro, dru=None):
+    path = Path(folder) / (stem + ".kicad_pcb")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(pcb)
+    path.with_suffix(".kicad_pro").write_bytes(pro)
+    if dru is not None:
+        path.with_suffix(".kicad_dru").write_bytes(dru)
+    return path
+
+
+def native_check(pcb, pro, dru=None):
+    """Native result for stored bytes. Used for revisions saved before native checks existed."""
+    with tempfile.TemporaryDirectory() as d:
+        path = stage(d, "board", pcb, pro, dru)
+        if b"(zone" in pcb:
+            refill(path, path)
+        result = native.check(path)
+        del result["uuids"]
+        return result
 
 
 def evaluate(path, project):
@@ -79,6 +156,8 @@ def compare(a, b, allowed):
     for field in ("cu_layers", "parts", "pads", "nets", "locked", "outlines"):
         if a[field] != b[field]:
             raise ValueError(f"Candidate changed {field}. Original preserved.")
+    if a.get("zones", []) != b.get("zones", []):
+        raise ValueError("Candidate changed a zone or keepout definition. Original preserved.")
     # Preserve multiplicity and exact segmentation on every non-editable net.
     protected = {t[0] for x in (a, b) for k in ("tracks", "vias") for t in x[k]} - set(allowed)
     if eco._copper_signature(a, protected) != eco._copper_signature(b, protected):
@@ -113,17 +192,29 @@ def compare(a, b, allowed):
                     item["vias"] += 1 if side == "added" else -1
     if set(changes) - set(allowed):
         raise ValueError("Unexpected change outside selected nets.")
-    return dict(geometry=groups, changes=changes, protected=sorted(protected))
+    result = dict(geometry=groups, changes=changes, protected=sorted(protected))
+    if "zones" in a:
+        # Pours are refilled around the new copper. Report the effect on every fill.
+        labels = {z[0]: (z[1] or "Unnamed zone", z[2]) for z in a["zones"]}
+        old, new = [{(f[0], f[1]): f[2:4] for f in x["fills"]} for x in (a, b)]
+        if set(old) != set(new):
+            raise ValueError("Candidate changed the filled zone layers. Original preserved.")
+        result["zones"] = [dict(name=labels[uid][0], net=labels[uid][1], layer=layer,
+                                before=old[uid, layer][0] / NM**2, after=new[uid, layer][0] / NM**2,
+                                islands=[old[uid, layer][1], new[uid, layer][1]])
+                           for uid, layer in sorted(old)]
+        result["keepouts"] = sum(1 for z in a["zones"] if z[4])
+    return result
 
 
-def prepare(pcb, pro):
+def prepare(pcb, pro, dru=None):
     with tempfile.TemporaryDirectory() as d:
-        path = Path(d) / "board.kicad_pcb"
-        path.write_bytes(pcb)
+        path = stage(d, "board", pcb, pro, dru)
         project = path.with_suffix(".kicad_pro")
-        project.write_bytes(pro)
-        scene = snapshot(path)
-        scene["drc"] = evaluate(path, project)
+        if b"(zone" in pcb:
+            # Stored fills can be stale. Check the board the way KiCad would after a refill.
+            refill(path, path)
+        scene = inspect(path)
         scene["open_nets"] = []
         if scene["drc"]["connectivity"] < 1:
             scene["open_nets"] = eco._run_py_isolated(f"""
@@ -140,28 +231,38 @@ print(json.dumps(sorted(names[k] for k, n in e.get_pad_groups().items() if n > 1
 def verified(scene, audit):
     flags = ("clean_pass_ep", "import_ses_ok", "native_0nm_lock_preservation",
              "ses_0p1um_lock_preservation")
-    return (all(audit.get(key) is True for key in flags)
-            and scene["drc"] == {"errors": 0, "connectivity": 1.0})
+    return all(audit.get(key) is True for key in flags) and clean(scene)
 
 
-def repair(pcb, pro, before, names, goal="balanced"):
+def clean(scene):
+    """Both evaluators must agree. A scene without a native result is never clean."""
+    result = scene.get("native") or {}
+    return scene["drc"] == CLEAN and result.get("errors") == 0 and result.get("unconnected") == 0
+
+
+def repair(pcb, pro, before, names, goal="balanced", dru=None):
     if not names or not set(names) <= set(before["nets"]) - set(before["locked"]):
         raise ValueError("Choose editable nets present on this board.")
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
-        src, dst = root/"source.kicad_pcb", root/"proposal.kicad_pcb"
-        project = src.with_suffix(".kicad_pro")
-        project.write_bytes(pro)
-        src.write_bytes(pcb)
+        src, dst = stage(root, "source", pcb, pro, dru), root/"proposal.kicad_pcb"
+        zoned = bool(before.get("zones"))
+        # The router gets cleared pours and a project carrying the clearances it can honor.
+        work, passed = src, None
+        if zoned or dru is not None:
+            hinted, passed = hints.project(pro, dru.decode()) if dru is not None else (pro, None)
+            work = stage(root, "solve", pcb, hinted)
+            if zoned:
+                refill(src, work, strip=True)
         result = eco.run_specctra_eco(
-            src, root/"proposal.ses", project_path=project, out_pcb_path=dst,
+            work, root/"proposal.ses", project_path=work.with_suffix(".kicad_pro"), out_pcb_path=dst,
             engine="pns", lock_existing=True, eco_rip_nets=names,
             enable_highspeed=False, verify_roundtrip=True, time_budget_s=45, routing_goal=goal,
         )
         # PNS sets temporary item locks. Transplant only the permitted copper
         # onto the original, then verify the actual board the user will export.
         proposal = eco._extract_board_copper_isolated(dst)
-        final = root / "review.kicad_pcb"
+        final = stage(root, "review", b"", pro, dru)
         transfer = root / "copper.json"
         editable = set(names)
         transfer.write_text(json.dumps({
@@ -176,11 +277,13 @@ original = k.LoadBoard({str(src)!r})
 
 allowed = set({names!r})
 nets = {{n.GetNetname(): n for n in original.GetNetsByName().values()}}
-for t in list(original.GetTracks()):
-    if t.GetNetname() in allowed:
-        if t.IsLocked():
-            raise ValueError("Cannot change locked copper.")
-        original.Remove(t)
+# Keep the removed items referenced until exit. Freeing them early corrupts
+# memory on boards with zones.
+held = [t for t in original.GetTracks() if t.GetNetname() in allowed]
+for t in held:
+    if t.IsLocked():
+        raise ValueError("Cannot change locked copper.")
+    original.Remove(t)
 for net, layer, _, width, x, y, u, v in selected["tracks"]:
     if net in allowed:
         t = k.PCB_TRACK(original)
@@ -199,15 +302,16 @@ for net, x, y, width, drill, top, bottom in selected["vias"]:
         t.SetLayerPair(top, bottom)
         t.SetNet(nets[net])
         original.Add(t)
+if {zoned!r} and not k.ZONE_FILLER(original).Fill(original.Zones()):
+    raise ValueError("KiCad could not refill the zones.")
 if not k.SaveBoard({str(final)!r}, original):
     raise ValueError("Could not save the review board.")
 print(json.dumps(dict(saved=True)))
 """)
         dst = final
-        after = snapshot(dst)
+        after = inspect(dst)
         if eco._copper_signature(proposal, set(names)) != eco._copper_signature(after, set(names)):
             raise ValueError("Exported geometry differs from the checked session.")
-        after["drc"] = evaluate(dst, project)
         audit = result["roundtrip_audit"]
         if not verified(after, audit):
             raise ValueError("KiCad checks failed. The working board has not changed.")
@@ -215,6 +319,8 @@ print(json.dumps(dict(saved=True)))
         if not comparison["changes"]:
             raise ValueError("The solver reproduced the existing copper. Try a different selection.")
         report = {**comparison, "selected": names, "audit": audit, "seconds": result["total_elapsed_s"]}
+        if passed:
+            report["rules"] = passed
         return dst.read_bytes(), after, report
 
 
@@ -225,15 +331,53 @@ def demo_gap(source):
         eco._run_py_isolated(f"""
 import json, pcbnew as k
 b = k.LoadBoard({str(source)!r})
-removed = 0
-for t in list(b.GetTracks()):
-    if t.GetNetname() == "/TCK":
-        if t.IsLocked():
-            raise ValueError("Demo needs an editable /TCK net.")
-        b.Remove(t)
-        removed += 1
+held = [t for t in b.GetTracks() if t.GetNetname() == "/TCK"]
+for t in held:
+    if t.IsLocked():
+        raise ValueError("Demo needs an editable /TCK net.")
+    b.Remove(t)
+removed = len(held)
 if not removed or not k.SaveBoard({str(path)!r}, b):
     raise ValueError("Could not generate a test gap on the sample.")
 print(json.dumps(dict(removed=removed)))
 """)
         return path.read_bytes()
+
+
+ECO_RULES = b"""(version 1)
+# The photodiode sense line is high impedance. Keep other copper further away.
+(rule "photo sense clearance"
+  (condition "A.NetName == '/PHOTO'")
+  (constraint clearance (min 0.3mm)))
+"""
+
+
+def demo_eco(source, part="D1", shift=(2.0, 0.0)):
+    """Build an engineering change on a copy. Add a ground pour and move one component."""
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d) / "demo.kicad_pcb"
+        eco._run_py_isolated(f"""
+import json, pcbnew as k
+b = k.LoadBoard({str(source)!r})
+box = b.GetBoardEdgesBoundingBox()
+zone = k.ZONE(b)
+zone.SetLayer(k.B_Cu)
+zone.SetNet(b.GetNetsByName()["GND"])
+zone.SetZoneName("Ground pour")
+outline = zone.Outline()
+outline.NewOutline()
+for x, y in ((box.GetLeft(), box.GetTop()), (box.GetRight(), box.GetTop()),
+             (box.GetRight(), box.GetBottom()), (box.GetLeft(), box.GetBottom())):
+    outline.Append(x, y)
+zone.SetLocalClearance(254000)
+zone.SetMinThickness(200000)
+b.Add(zone)
+moved = [f for f in b.GetFootprints() if f.GetReference() == {part!r}]
+if len(moved) != 1:
+    raise ValueError("Demo component not found.")
+moved[0].Move(k.VECTOR2I(int({shift[0]!r} * 1e6), int({shift[1]!r} * 1e6)))
+if not k.ZONE_FILLER(b).Fill(b.Zones()) or not k.SaveBoard({str(path)!r}, b):
+    raise ValueError("Could not build the engineering change sample.")
+print(json.dumps(dict(saved=True)))
+""")
+        return path.read_bytes(), ECO_RULES

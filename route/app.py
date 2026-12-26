@@ -10,8 +10,10 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import sqlite3
 import sys
+import tempfile
 from threading import BoundedSemaphore
 from urllib.parse import urlsplit, quote
 
@@ -19,7 +21,10 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
 import board
+import native
 import search
+
+LIMIT = 35 * 1024 * 1024
 
 
 class Conflict(ValueError):
@@ -44,6 +49,11 @@ class Workspace:
                 CREATE TABLE IF NOT EXISTS event(
                     id INTEGER PRIMARY KEY, pid INTEGER, rid INTEGER, action TEXT, at TEXT);
             """)
+            # Workspaces created before KiCad project support gain two nullable columns.
+            known = {row[1] for row in db.execute("PRAGMA table_info(project)")}
+            for column, kind in (("dru", "BLOB"), ("source", "TEXT")):
+                if column not in known:
+                    db.execute(f"ALTER TABLE project ADD COLUMN {column} {kind}")
 
     @contextmanager
     def db(self):
@@ -60,20 +70,94 @@ class Workspace:
         with self.db() as db:
             return [dict(r) for r in db.execute("SELECT id, name FROM project ORDER BY id DESC")]
 
-    def add(self, name, pcb, pro):
+    def add(self, name, pcb, pro, dru=None, source=None):
         name = Path(name).name
         if not name.endswith(".kicad_pcb") or len(name) > 180:
             raise ValueError("Choose a KiCad board file.")
         if not pcb.lstrip().startswith(b"(kicad_pcb") or not isinstance(json.loads(pro), dict):
             raise ValueError("Invalid KiCad board or project.")
-        scene = board.prepare(pcb, pro)
+        if dru is not None:
+            try:
+                dru.decode()
+            except UnicodeDecodeError:
+                raise ValueError("The custom rule file is not text.") from None
+        scene = board.prepare(pcb, pro) if dru is None else board.prepare(pcb, pro, dru)
         with self.db() as db:
-            pid = db.execute("INSERT INTO project(name,pro) VALUES (?,?)", (name, pro)).lastrowid
+            pid = db.execute("INSERT INTO project(name,pro,dru,source) VALUES (?,?,?,?)",
+                             (name, pro, dru, json.dumps(source) if source else None)).lastrowid
             rid = db.execute("INSERT INTO revision VALUES(NULL,?,NULL,'original',?,?,NULL,?)",
                              (pid, pcb, json.dumps(scene), now())).lastrowid
             db.execute("UPDATE project SET head=? WHERE id=?", (rid, pid))
             self._event(db, pid, rid, "import")
             return pid
+
+    def open(self, location):
+        """Copy a KiCad project into the workspace and remember exactly what was read."""
+        if not isinstance(location, str) or not location.strip():
+            raise ValueError("Enter the full path of a .kicad_pcb file.")
+        path = Path(location.strip()).expanduser()
+        if not path.is_absolute() or path.suffix != ".kicad_pcb" or not path.is_file():
+            raise ValueError("Enter the full path of a .kicad_pcb file.")
+        path = path.resolve()
+        files = {}
+        for kind in ("kicad_pcb", "kicad_pro", "kicad_dru"):
+            part = path.with_suffix("." + kind)
+            files[kind] = part.read_bytes() if part.is_file() else None
+        if files["kicad_pro"] is None:
+            raise ValueError("The matching .kicad_pro file is missing next to the board.")
+        if sum(len(data or b"") for data in files.values()) > LIMIT:
+            raise ValueError("Select a board and project under 35 MB combined.")
+        source = dict(path=str(path), written=None,
+                      sha256={kind: data and native.digest(data) for kind, data in files.items()})
+        return self.add(path.name, files["kicad_pcb"], files["kicad_pro"], files["kicad_dru"], source)
+
+    @staticmethod
+    def _drift(source):
+        """Name the first project file that differs from what Route last read or wrote."""
+        path = Path(source["path"])
+        for kind, expected in source["sha256"].items():
+            part = path.with_suffix("." + kind)
+            found = native.digest(part.read_bytes()) if part.is_file() else None
+            if found != expected:
+                return part.name
+        return None
+
+    def apply(self, pid, version, rid):
+        """Write the working board or the original into the KiCad project it came from."""
+        if type(version) is not int or type(rid) is not int:
+            raise ValueError("A current review is required.")
+        with self.db() as db:
+            p, head, pending = self._current(db, pid, version)
+            if not p["source"]:
+                raise ValueError("This board was uploaded. Use Export to save it.")
+            if pending:
+                raise Conflict("Resolve the pending proposal first.")
+            row = db.execute("SELECT * FROM revision WHERE pid=? AND id=?", (pid, rid)).fetchone()
+            if not row or (row["parent"] is not None and rid != head["id"]):
+                raise Conflict("Only the working board or the original can be written to the project.")
+            source = json.loads(p["source"])
+            path = Path(source["path"])
+            changed = self._drift(source)
+            if changed:
+                raise Conflict(f"{changed} changed on disk during review. Nothing was written. "
+                               "Open the project again to start from the current files.")
+            if path.with_name("~" + path.name + ".lck").exists():
+                raise Conflict("The board is open in KiCad. Close it there, then write the revision.")
+            # Replace in one step so KiCad never reads a partial file.
+            with tempfile.NamedTemporaryFile(dir=path.parent, prefix=".route-", delete=False) as staged:
+                staged.write(row["pcb"])
+                staged.flush()
+                os.fsync(staged.fileno())
+            try:
+                shutil.copymode(path, staged.name)
+                os.replace(staged.name, path)
+            except OSError:
+                Path(staged.name).unlink(missing_ok=True)
+                raise
+            source["sha256"]["kicad_pcb"] = native.digest(row["pcb"])
+            source["written"] = rid
+            db.execute("UPDATE project SET source=? WHERE id=?", (json.dumps(source), pid))
+            self._event(db, pid, rid, "apply")
 
     @staticmethod
     def _event(db, pid, rid, action):
@@ -98,12 +182,15 @@ class Workspace:
             choices = []
             if pending:
                 for row in db.execute(
-                    "SELECT id,report FROM revision WHERE pid=? AND parent=? "
+                    "SELECT id,report,scene FROM revision WHERE pid=? AND parent=? "
                     "AND status IN ('pending','alternative') ORDER BY id", (pid, head["id"])
                 ):
                     details = json.loads(row["report"])
                     if "metrics" in details:
-                        choices.append(dict(rid=row["id"], report=details))
+                        own = json.loads(row["scene"])
+                        # Each candidate carries its own check results and refilled pours.
+                        choices.append(dict(rid=row["id"], report=details, checks={
+                            key: own[key] for key in ("drc", "native", "fills") if key in own}))
             original = db.execute("SELECT id FROM revision WHERE pid=? AND parent IS NULL", (pid,)).fetchone()[0]
             history = [dict(row) for row in db.execute(
                 "SELECT rid,action,at FROM event WHERE pid=? ORDER BY id DESC", (pid,))]
@@ -111,11 +198,16 @@ class Workspace:
             report = json.loads(current["report"]) if current["report"] else board.compare(scene, scene, [])
             if current["parent"]:
                 parent = db.execute("SELECT scene FROM revision WHERE id=?", (current["parent"],)).fetchone()
-                prior = json.loads(parent["scene"])["drc"]
+                before = json.loads(parent["scene"])
             else:
-                prior = scene["drc"]
+                before = scene
+            prior = dict(before["drc"], native=before.get("native"))
+            source = json.loads(p["source"]) if p["source"] else None
+            if source:
+                source = dict(path=source["path"], written=source["written"], changed=self._drift(source))
         del scene["tracks"], scene["vias"]
         return dict(id=pid, name=p["name"], version=p["version"], head=head["id"], rid=current["id"],
+                    source=source, rules=p["dru"] is not None,
                     original=original, status=current["status"], parent=current["parent"],
                     history=history, layout=scene, report=report, prior=prior, choices=choices)
 
@@ -127,7 +219,7 @@ class Workspace:
             if pending:
                 raise Conflict("Resolve the pending proposal first.")
         # No lock while PNS runs. Check the base version again before recording a result.
-        pool = search.generate(base["pcb"], p["pro"], json.loads(base["scene"]), sorted(set(nets)))
+        pool = search.generate(base["pcb"], p["pro"], json.loads(base["scene"]), sorted(set(nets)), p["dru"])
         with self.db() as db:
             self._current(db, pid, version)
             for index, (candidate, scene, report) in enumerate(pool):
@@ -145,7 +237,7 @@ class Workspace:
         if type(version) is not int or type(rid) is not int:
             raise ValueError("A current review is required.")
         with self.db() as db:
-            _, head, pending = self._current(db, pid, version)
+            p, head, pending = self._current(db, pid, version)
             if action == "rollback":
                 if pending or head["id"] != rid or head["parent"] is None:
                     raise Conflict("Only the latest approved repair can be rolled back.")
@@ -159,6 +251,10 @@ class Workspace:
                 if action == "approve":
                     data = json.loads(pending["scene"])
                     report = json.loads(pending["report"])
+                    if "native" not in data:
+                        # Proposed before native checks existed. Verify the stored bytes now.
+                        data["native"] = board.native_check(pending["pcb"], p["pro"], p["dru"])
+                        db.execute("UPDATE revision SET scene=? WHERE id=?", (json.dumps(data), rid))
                     if not board.verified(data, report["audit"]):
                         raise ValueError("The candidate failed verification.")
                     base = json.loads(head["scene"])
@@ -209,6 +305,8 @@ class Workspace:
                 return f"{stem}-r{rid}.kicad_pcb", r["pcb"]
             if kind == "project":
                 return f"{stem}-r{rid}.kicad_pro", p["pro"]
+            if kind == "rules" and p["dru"] is not None:
+                return f"{stem}-r{rid}.kicad_dru", p["dru"]
             raise ValueError("Unknown export type.")
 
 
@@ -240,8 +338,15 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("Select a board and project under 35 MB combined.")
             data = json.loads(self.rfile.read(size))
             if path == "/api/import":
+                rules = data.get("rules")
                 pid = store.add(data["name"], base64.b64decode(data["board"], validate=True),
-                                base64.b64decode(data["project"], validate=True))
+                                base64.b64decode(data["project"], validate=True),
+                                base64.b64decode(rules, validate=True) if rules else None)
+            elif path == "/api/open":
+                pid = store.open(data.get("path"))
+            elif path == "/api/apply":
+                pid = data["id"]
+                store.apply(pid, data["version"], data["rid"])
             elif path == "/api/repair":
                 pid = data["id"]
                 if not self.server.job.acquire(blocking=False):
@@ -264,7 +369,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_data((HERE/file).read_bytes(), mime)
         if path == "/api/projects":
             return self.send_data(store.projects())
-        m = re.fullmatch(r"/api/board/(\d+)(?:/(\d+)/(board|project|audit))?", path)
+        m = re.fullmatch(r"/api/board/(\d+)(?:/(\d+)/(board|project|rules|audit))?", path)
         if not m:
             return self.send_error(404)
         pid, rev, kind = m.groups()
@@ -300,6 +405,8 @@ def main():
     ap.add_argument("--workspace", type=Path, default=HERE.parent/".route-data")
     ap.add_argument("--sample", type=Path, help="Optional routed board to import into an empty workspace")
     ap.add_argument("--demo-gap", action="store_true", help="Remove /TCK in a temporary demo copy")
+    ap.add_argument("--demo-eco", action="store_true",
+                    help="Build a project copy with a ground pour, a moved component and a clearance rule")
     ap.add_argument("--name", help="Display name for the sample")
     ap.add_argument("--net", action="append", default=[])
     args = ap.parse_args()
@@ -307,9 +414,17 @@ def main():
     args.workspace.mkdir(parents=True, exist_ok=True)
     store = Workspace(args.workspace/"route.sqlite3")
     if args.sample and not store.projects():
-        pcb = board.demo_gap(args.sample) if args.demo_gap else args.sample.read_bytes()
-        pid = store.add(args.name or args.sample.name, pcb,
-                        args.sample.with_suffix(".kicad_pro").read_bytes())
+        project = args.sample.with_suffix(".kicad_pro").read_bytes()
+        if args.demo_eco:
+            # A real project directory, so writing a revision and restoring it can be reviewed in KiCad.
+            pcb, rules = board.demo_eco(args.sample)
+            target = board.stage(args.workspace / "project", Path(args.name or args.sample.name).stem, pcb, project, rules)
+            pid = store.open(str(target))
+            layout = store.state(pid)["layout"]
+            args.net = sorted(set(layout["open_nets"]) | set(layout["native"]["nets"]))
+        else:
+            pcb = board.demo_gap(args.sample) if args.demo_gap else args.sample.read_bytes()
+            pid = store.add(args.name or args.sample.name, pcb, project)
         if args.net:
             try:
                 store.propose(pid, 1, args.net)

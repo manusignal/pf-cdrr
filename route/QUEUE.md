@@ -1,14 +1,22 @@
 # ManuSignal Route product queue
 
-The current local build compares up to three verified repairs. The following items are queued in order. This file tracks planned work. It sends no invitations and starts no training or background jobs.
+The current local build compares up to three verified repairs on KiCad projects with custom rules and zones. The following items are queued in order. This file tracks planned work. It sends no invitations and starts no training or background jobs.
 
-## 2 · KiCad integration — next
+## 2 · KiCad integration — built, awaiting review in KiCad
 
-- [ ] Open a project copy with the matching board, project settings and custom rule file. Capture the source revision and refuse to apply if the project changes during review.
-- [ ] Handle copper zones, keepouts and refill. Show the resulting zone changes, preserve protected copper and fail closed when the native verifier cannot load rules.
-- [ ] Exercise a real engineering change with a moved component, affected nets, an untouched ground pour and a rule requiring a larger clearance. Verify the candidate in KiCad, approve a new revision, reopen it and roll back.
+- [x] Open a project copy with the matching board, project settings and custom rule file. Capture the source revision and refuse to apply if the project changes during review.
+- [x] Handle copper zones, keepouts and refill. Show the resulting zone changes, preserve protected copper and fail closed when the native verifier cannot load rules.
+- [x] Exercise a real engineering change with a moved component, affected nets, an untouched ground pour and a rule requiring a larger clearance. Verify the candidate in KiCad, approve a new revision, reopen it and roll back.
 
-**Exit check** — An engineer can review the full change in KiCad. A deliberately invalid candidate fails native DRC and the original project can be restored byte for byte.
+**Exit check** — The automated half passes. A board that is valid without the rule file fails native DRC with it, and the project is restored byte for byte. The remaining half needs a person. Open `.route-data/eco/project` in the KiCad editor after writing a revision, run DRC there and confirm the result matches Route.
+
+Carried forward, in order of impact on real projects. See the [measured limits](README.md#pilot-scope).
+
+- [ ] Repair boards where a pour is the only connection for some pads. Today every such repair is withheld.
+- [ ] Give the router pour integrity, starting with thermal spokes.
+- [ ] Reroute only the connections affected by a move instead of the whole net.
+- [ ] Detect rule conditions that KiCad accepts and never matches.
+- [ ] Measure router behavior around keepouts on more than one case.
 
 ## 3 · Three design partners
 

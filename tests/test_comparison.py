@@ -88,7 +88,7 @@ class ComparisonTest(unittest.TestCase):
         self.assertEqual([a["result"] for a in report["attempts"]], ["verified", "failed", "duplicate"])
 
     def test_required_nets_and_scopes(self):
-        with self.assertRaisesRegex(ValueError, "disconnected"):
+        with self.assertRaisesRegex(ValueError, "open connection"):
             search.plan(self.before, ["B"])
         plan = search.plan(self.before, ["A", "B"])
         self.assertEqual(plan[0][0], ("A",))

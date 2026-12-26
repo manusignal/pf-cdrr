@@ -5,7 +5,7 @@ function choiceName(r){
 }
 function reviewChoice(rid){
   const item=board.choices.find(c=>c.rid===rid);
-  if(item)render({...board,...item},false);
+  if(item)render({...board,...item,layout:{...board.layout,...item.checks}},false);
 }
 
 let comparisonObserver;
@@ -77,7 +77,7 @@ function compareRepairs(){
       }
       const context=el.getContext('2d'), s=mapScale(el);
       context.setTransform(d,0,0,d,0,0);
-      paint(context,w,h,w/2-cx*s,h/2-cy*s,s,choices[i].report,copper,view,'',null);
+      paint(context,w,h,w/2-cx*s,h/2-cy*s,s,choices[i].report,copper,view,'',null,choices[i].checks?.fills);
     });
   }
   section.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{
