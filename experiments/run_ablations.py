@@ -18,7 +18,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PCBWORLD_ROOT = ROOT / "vendor" / "PCBWorld"
+PCBWORLD_ROOT = Path(os.environ.get("PCBWORLD_ROOT", ROOT / "vendor" / "PCBWorld")).resolve()
 
 
 def run_variant_board(board_id: str, variant: str, flags: dict, out_dir: Path, budget_s: float = 120.0) -> dict:
@@ -39,7 +39,7 @@ import pf_cdrr
 from eval import metrics as eval_metrics
 
 bid = {board_id!r}
-data_root = Path({str(PCBWORLD_ROOT / 'var/datasets/pcbench')!r})
+data_root = Path({str(PCBWORLD_ROOT / 'var/datasets/PCBench')!r})
 dsn_dir = data_root / 'exacad_sorted_dsn' / bid
 sorted_dir = data_root / 'exacad_sorted' / bid
 if (dsn_dir / 'processed_v9_guide_v3_unrouted.kicad_pcb').is_file():

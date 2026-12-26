@@ -3,15 +3,12 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Breaking the 40% Irreversibility Wall in PCB Routing — ManuSignal Research</title>
-<meta name="description" content="How Reversible Macro-Action Tree Search (MACRO-MCTS) breaks 90.84% across all 677 real KiCad boards — plus a 240 KB zero-KiCad WebAssembly C++17 router beating FreeRouting@5." />
-<meta property="og:title" content="Breaking the 40% Irreversibility Wall in PCB Routing (+ Live 240 KB WASM Router)" />
-<meta property="og:description" content="90.84% across all 677 PCBWorld-Bench boards (0 crashes) + 240 KB client-side WebAssembly C++17 push-and-shove PCB autorouter beating FreeRouting@5." />
+<title>How disconnecting a second trace helped finish a PCB · ManuSignal Research</title>
+<meta name="description" content="A stalled STM32 board, three reversible routing moves and an interactive OctiEngine demo. The staged KiCad pipeline passed 615 of 677 PCBWorld boards." />
+<meta property="og:title" content="How disconnecting a second trace helped finish a PCB" />
+<meta property="og:description" content="A stalled STM32 board, three reversible routing moves and an interactive OctiEngine demo. The staged KiCad pipeline passed 615 of 677 PCBWorld boards." />
 <meta property="og:image" content="https://manusignal.com/research/pcb-routing/visuals/fig_macro_mcts_copper_rescue.png" />
 <meta property="og:type" content="article" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
   /* Design System from ui-ux-pro-max-skill MASTER.md (Dark Mode OLED + Developer Mono) */
   :root {
@@ -119,7 +116,7 @@
     letter-spacing: -0.03em;
     color: var(--color-foreground);
     margin: 0 0 18px;
-    max-width: 24ch;
+    max-width: 33ch;
     text-wrap: balance;
   }
   .lead {
@@ -315,6 +312,15 @@
     html { scroll-behavior: auto; }
     *, *::before, *::after { transition-duration: 0.01ms !important; }
   }
+  @media (max-width: 680px) {
+    .demo-meta, .nav-links a.hide-mobile { display: none; }
+    .demo-topbar { flex-wrap: wrap; gap: 6px; }
+    .nav-links a { padding: 6px; font-size: 12px; }
+    .demo-title { font-size: 12px; }
+  }
+  .demo-section, section { scroll-margin-top: 80px; }
+  figure.hero { margin: 24px 0; }
+  .hero img { max-height: 490px; object-fit: contain; }
 </style>
 </head>
 <body>
@@ -326,64 +332,47 @@
       ManuSignal <span class="brand-pill">Research</span>
     </a>
     <div class="nav-links">
-      <a href="#live-demo">Live Demo</a>
-      <a href="#wall" class="hide-sm">40% Wall</a>
-      <a href="#macro-mcts" class="hide-sm">MACRO-MCTS</a>
-      <a href="#benchmarks">Benchmarks</a>
-      <a href="#gnn" class="hide-sm">GNN &amp; Harness</a>
-      <a href="https://github.com/manusignal/pf-cdrr" target="_blank" rel="noopener">
-        GitHub
-        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-      </a>
+      <a href="#live-demo">Demo</a>
+      <a href="#benchmarks" class="hide-mobile">Results</a>
+      <a href="paper.pdf">Paper</a>
+      <a href="#pilot">Pilot</a>
     </div>
   </div>
 </nav>
-
 <main id="main-content" class="wrap">
-  <div class="eyebrow">ManuSignal Engineering &amp; Research · Apache-2.0 Open Source</div>
-  <h1>Breaking the 40% Irreversibility Wall in Engine-Grounded PCB Routing</h1>
-  <p class="lead">
-    Why RL, frontier LLMs, and one-pass routers collapse on real multi-layer KiCad boards — and how
-    <strong>Reversible Macro-Action Tree Search (<code>MACRO-MCTS</code>)</strong> breaks <strong>90.84% across all 677 PCBWorld-Bench boards</strong>,
-    while our zero-KiCad C++17 kernel (<code>octi_engine v3</code>) beats <code>FreeRouting@5</code> and runs at 60 FPS inside a 240 KB WebAssembly binary.
-  </p>
-
+  <div class="eyebrow">ManuSignal Research Team · PCB routing</div>
+  <h1>How disconnecting a second trace helped finish a PCB</h1>
+  <p class="lead">An STM32 board had one connection left. Every promising path out of pin <code>PB8</code> ran into copper we had already placed. The move that got us unstuck left <strong>two</strong> connections open.</p>
   <div class="cta-row">
-    <a class="btn primary" href="#live-demo">
-      <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-      Try Live 240 KB WASM Router
-    </a>
-    <a class="btn" href="https://github.com/manusignal/pf-cdrr" target="_blank" rel="noopener">
-      <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
-      GitHub Repo
-    </a>
-    <a class="btn" href="paper.pdf" target="_blank" rel="noopener">
-      <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-      Read 8-Page Paper (PDF)
-    </a>
-    <a class="btn" href="https://github.com/manusignal/pf-cdrr/releases" target="_blank" rel="noopener">
-      <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
-      1-Click KiCad 9 Plugin
-    </a>
+    <a class="btn primary" href="#live-demo">Try the browser router ↓</a>
+    <a class="btn" href="paper.pdf">Read the paper (PDF)</a>
+    <a class="btn" href="#pilot">Join a KiCad pilot</a>
   </div>
-
-  <div class="kpi-grid">
-    <div class="kpi"><div class="num accent">90.84%</div><div class="lbl">615/677 Official D3 Clean Pass · 0 crashes</div></div>
-    <div class="kpi"><div class="num info">76.96%</div><div class="lbl">521/677 Zero-KiCad C++17 · beats FR@5</div></div>
-    <div class="kpi"><div class="num">240 KB</div><div class="lbl">Client-side WASM binary · ~340 ms live</div></div>
-    <div class="kpi"><div class="num">+46.7 pp</div><div class="lbl">Causal jump from irreversible to reversible</div></div>
+  <figure class="hero">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="visuals/fig_macro_mcts_copper_rescue.png">
+      <img src="visuals/macro_mcts_nonmonotonic_rescue_0455.gif" alt="STM32 board 0455. The number of open connections rises from one to two, then falls to one and zero.">
+    </picture>
+    <figcaption><strong>One recorded solution on board 0455.</strong> The final KiCad check found all connections complete and zero counted violations.</figcaption>
+  </figure>
+  <div class="prose">
+    <p>Our router saved the board, cut a small patch around PB8 and tried another path. It narrowed a trace near the reset net, then rerouted a group of nets around PC14. The open connection count went from <strong>1 → 2 → 1 → 0</strong>. Eight dangling copper features appeared after the first move. By the last move, none remained.</p>
+    <p>A rule that insists on immediate progress would have thrown out that first move. We gave the solver a way to keep several alternatives, explore them and go back to a saved board when a branch failed.</p>
   </div>
-
-  <!-- Live Embedded 240 KB WebAssembly PCB Router -->
+  <h2>Try routing a sample board</h2>
+  <div class="prose">
+    <p>Start with the Piezo amplifier, then click <strong>Route Live in WASM</strong>. Change the routing options and run it again. The demo runs a small C++ engine called OctiEngine in your browser. The STM32 rescue above used a separate KiCad-backed search pipeline.</p>
+    <p>The counter tracks routing attempts that succeeded. Run a native design-rule check before relying on a layout.</p>
+  </div>
   <section id="live-demo" class="demo-section" aria-label="Interactive WebAssembly PCB Router">
     <div class="demo-shell">
       <div class="demo-topbar">
         <div class="demo-title">
           <span class="live-badge" aria-hidden="true"></span>
-          Live 240 KB WebAssembly PCB Autorouter · Client-Side C++17
+          OctiEngine · WebAssembly demo
         </div>
         <div style="display:flex;align-items:center;gap:14px;">
-          <span class="demo-meta">Zero server · Zero KiCad</span>
+          <span class="demo-meta">Sample boards only</span>
           <a href="demo/index.html" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;">
             Fullscreen
             <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
@@ -394,22 +383,13 @@
     </div>
   </section>
 
-  <h2 id="wall">1. The Real Villain: The 40% Irreversibility Wall</h2>
+  <h2>What changed when we allowed rerouting?</h2>
   <div class="prose">
-    <p>
-      Recent benchmarks from LG AI Research — <strong>PCBWorld</strong>, <strong>CADET</strong>, and <strong>PW-MCTS</strong> (2026) —
-      grounded PCB autorouting inside KiCad 9's production Push-and-Shove (PNS) DRC engine across <strong>677 real open-source boards</strong>
-      (<code>D3-A/B/C</code>, 2–8 layers, 6 to 2,103 pads). Yet on hard boards (<code>D3-C</code>), every paradigm hit a cliff:
-      <code>PPO@5</code> scored <code>2.0%</code>, <code>FreeRouting@1</code> (1,800 s cap) scored <code>28.5%</code>, and <code>FreeRouting@5</code> (9,000 s) scored <code>48.4%</code>.
-    </p>
-    <p>
-      To isolate <em>why</em>, we ran a controlled 30-board stratified <code>D3-C</code> ablation inside KiCad 9's exact PNS router:
-    </p>
+    <p>On the same 30 hard boards we compared three ways of using KiCad’s push-and-shove router. A global plan guides the order and location of routes. When a route fails, conflict-directed repair identifies traces that may be blocking it, removes selected copper and tries to reconnect the affected nets.</p>
   </div>
-
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Variant (120 s cap · KiCad 9.0.8 DRC · 45° check)</th><th class="num">Strict Clean Pass</th><th class="num">Mean Rout.</th><th class="num">Mean Time</th></tr></thead>
+      <thead><tr><th>Variant (120 s target · KiCad 9.0.8 DRC · 45° check)</th><th class="num">Strict Clean Pass</th><th class="num">Mean Rout.</th><th class="num">Mean Time</th></tr></thead>
       <tbody>
         <tr><td>Greedy One-Pass (KiCad PNS, no PathFinder, no rip-up)</td><td class="num">13/30 (43.3%)</td><td class="num">98.3%</td><td class="num">9.8 s</td></tr>
         <tr><td><strong>Global PathFinder + One-Pass KiCad PNS</strong></td><td class="num"><strong>12/30 (40.0%)</strong></td><td class="num">97.7%</td><td class="num">14.3 s</td></tr>
@@ -417,145 +397,46 @@
       </tbody>
     </table>
   </div>
-
-  <div class="callout">
-    <p>
-      <strong>Core Finding:</strong> Even with a global negotiated-congestion PathFinder solution <em>and</em> KiCad's exact gridless Push-and-Shove engine,
-      irreversible one-pass routing saturates at <strong>40%</strong>. Early traces across dense TQFP/QFN pin rows form topological cut-sets that permanently seal later pins.
-    </p>
-  </div>
-
-  <figure>
-    <img src="visuals/race_0388_greedy_vs_zero_kicad.gif" loading="lazy" alt="Live copper race on 150mm 2L PCB: greedy one-pass fails on 4 nets while zero-KiCad C++17 push-and-shove finishes Clean Pass in 0.94s" />
-    <figcaption><strong>Real PCB Copper Race (150 mm 2-layer <code>0388_piezo</code>):</strong> Greedy one-pass traps 4 nets (magenta X) while our zero-KiCad C++17 push-and-shove engine finishes 100% Clean Pass in 0.94 s (15.5× faster than KiCad PNS).</figcaption>
-  </figure>
-
-  <h2 id="macro-mcts">2. Breaking the 1-Step Ceiling: Non-Monotonic <code>MACRO-MCTS</code></h2>
   <div class="prose">
-    <p>
-      Adding 1-step reversible Conflict-Directed Rip-Up (<code>PF-CDRR v3.2</code>) lifted <code>D3-C</code> from <code>40%</code> to <code>78.77%</code> (<code>230/292</code>).
-      Yet 38 boards stalled at 95%–99.8% routability — often just <strong>1 trapped pin</strong> away from Clean Pass — because greedy 1-step rip-up requires monotonic progress
-      (<code>unrouted_after &lt; unrouted_before</code>).
-    </p>
-    <p>
-      We formalized deadlock escape as a <strong>Reversible Macro-Action Semi-MDP (<code>MACRO-MCTS</code>)</strong> running progressive-widening UCB1 tree search over the exact
-      <strong>Topological Conflict Graph</strong> (soft-obstacle ghost A* in C++17) and 6 transactional operators:
-      <code>SWAP_CHAIN_STEP</code>, <code>LAYER_FLIP_BLOCKER</code>, <code>CONFLICT_2HOP_SOLVE</code>, <code>LOCAL_PATCH_CARVE</code>, <code>NECKDOWN_SWAP</code>, and <code>DANGLING_SURGERY</code>.
-    </p>
+    <p>Enabling repair took the planned router from 12 to 26 passes. It also increased average runtime from 14.3 to 34.0 seconds. The 40% figure describes one configuration on this sample. We have no evidence of a general ceiling at 40%.</p>
   </div>
-
-  <figure>
-    <img src="visuals/fig_macro_mcts_copper_rescue.png" loading="lazy" alt="2x4 real multi-layer PCB copper step-by-step deadlock rescue by MACRO-MCTS on 0455 STM32 and 4L 0620 memsarray" />
-    <figcaption>
-      <strong>Multi-Step Non-Monotonic Rescue on Real PCB Copper:</strong>
-      <em>Top row (<code>0455_STM32F373_LQFP48</code>, 2L):</em> Depth 1 executes an <strong>uphill</strong> move (<code>1u → 2u</code>) that every greedy 1-step solver rejects; Depth 2 Kempe-transfers to <code>PC14</code>; Depth 3 resolves all 4 nets to <strong>0 DRV Clean Pass</strong>.
-      <em>Bottom row (<code>0620_memsarray</code>, 4L, 311p):</em> Heterogeneous <code>LAYER_FLIP → SWAP_CHAIN → DANGLING_SURGERY</code> rescues a 4-layer deadlock in 20.1 s.
-    </figcaption>
-  </figure>
-
-  <div class="fig-grid">
-    <figure>
-      <img src="visuals/macro_mcts_nonmonotonic_rescue_0455.gif" loading="lazy" alt="Animated uphill 1u to 2u to 1u to 0u copper rescue on STM32 LQFP-48" />
-      <figcaption>Step-by-step uphill copper rescue (<code>0455 STM32 LQFP-48</code>).</figcaption>
-    </figure>
-    <figure>
-      <img src="visuals/timelapse_0621_4L_pfcdrr.gif" loading="lazy" alt="4-layer 450-pad live copper routing on 0621_eeg" />
-      <figcaption>4-layer 450-pad live routing (<code>0621_eeg</code>, 100% Clean Pass).</figcaption>
-    </figure>
-  </div>
-
+  <h2 id="benchmarks">How many boards passed?</h2>
   <div class="prose">
-    <p>
-      Across all 38 deadlocked <code>D3-C</code> near-miss boards, <code>MACRO-MCTS</code> rescued <strong>11/38 (28.95%)</strong> to verified KiCad 9.0.8 Clean Pass —
-      and <strong>7 of the 11 rescues (63.6%) required multi-step depth 2–3 non-monotonic paths</strong>. That pushed <code>D3-C</code> to <strong>241/292 (82.53%)</strong>
-      and broke 90% across all 677 official boards at <strong>615/677 (90.84%, 0 crashes)</strong>.
-    </p>
+    <p>We started with 677 unrouted designs from PCBWorld-Bench D3. A pass requires full connectivity and zero errors including promoted violations in the KiCad 9.0.8 evaluator. Both native routing paths used the same evaluator.</p>
   </div>
-
-  <h2 id="benchmarks">3. Full 677-Board SOTA &amp; Zero-KiCad C++17 (<code>octi_engine v3</code>)</h2>
-  <div class="prose">
-    <p>
-      KiCad 9's PNS router is GPLv3 and takes <code>50–500 ms</code> per step. To unlock permissive embedding, fast RL rollouts, and browser execution, we built
-      <strong><code>octi_engine.cpp</code></strong> (~2,280 LOC clean-room Apache-2.0 C++17): exact spatial-hash continuous DRC, 6-deep spring-relaxation corridor push-and-shove,
-      native coupled differential pairs, geometric T-junction-safe stub pruning, 135° mitering, and in-memory 2-step Kempe swaps.
-      Every output below is independently scored by unmodified KiCad 9.0.8 DRC (<code>check_angle=45</code>, <strong>677/677 ok, 0 crashes</strong>):
-    </p>
-  </div>
-
   <div class="table-wrap">
     <table>
-      <thead>
-        <tr><th>Tier</th><th>Method</th><th class="num">Strict Clean Pass</th><th class="num">Mean Rout.</th><th class="num">Mean Time</th><th class="num">Speedup vs. PNS</th></tr>
-      </thead>
+      <thead><tr><th>Routing method</th><th>Easy</th><th>Medium</th><th>Hard</th><th>All boards</th></tr></thead>
       <tbody>
-        <tr><td><code>D3-A</code> (99)</td><td>CADET@3 / FreeRouting@5 (2026)</td><td class="num">96.3% / 98.8%</td><td class="num">—</td><td class="num">12.3 s / —</td><td class="num">—</td></tr>
-        <tr class="hl"><td><code>D3-A</code> (99)</td><td>Zero-KiCad <code>octi_engine v3</code> (Apache-2.0)</td><td class="num">97/99 (97.98%)</td><td class="num">100.0%</td><td class="num">0.020 s</td><td class="num">21.2×</td></tr>
-        <tr><td><code>D3-A</code> (99)</td><td><strong>PF-CDRR v3.2 (KiCad PNS)</strong></td><td class="num"><strong>98/99 (98.99%)</strong></td><td class="num">99.78%</td><td class="num">0.73 s</td><td class="num">1.0×</td></tr>
-        <tr><td><code>D3-B</code> (286)</td><td>GPT-6 Astra / CADET@3 / FreeRouting@5</td><td class="num">56.0% / 79.8% / 76.5%</td><td class="num">—</td><td class="num">491.7 / 47.6 s</td><td class="num">—</td></tr>
-        <tr class="hl"><td><code>D3-B</code> (286)</td><td>Zero-KiCad <code>octi_engine v3</code> (Apache-2.0)</td><td class="num">254/286 (88.81%)</td><td class="num">99.43%</td><td class="num">1.59 s</td><td class="num">7.2×</td></tr>
-        <tr><td><code>D3-B</code> (286)</td><td><strong>PF-CDRR v3.2 (KiCad PNS)</strong></td><td class="num"><strong>276/286 (96.50%)</strong></td><td class="num">99.66%</td><td class="num">4.16 s</td><td class="num">1.0×</td></tr>
-        <tr><td><code>D3-C</code> (292)</td><td>PPO@5 / FreeRouting@1 / FreeRouting@5</td><td class="num">2.0% / 28.5% / 48.4%</td><td class="num">—</td><td class="num">≤1,800 / 9,000 s</td><td class="num">—</td></tr>
-        <tr class="hl"><td><code>D3-C</code> (292)</td><td>Zero-KiCad <code>octi_engine v3</code> (Apache-2.0)</td><td class="num">170/292 (58.22%)</td><td class="num">96.21%</td><td class="num">18.73 s</td><td class="num">5.4× (+9.8 pp vs FR@5)</td></tr>
-        <tr><td><code>D3-C</code> (292)</td><td>PF-CDRR v3.2 Anytime (≤420 s)</td><td class="num">230/292 (78.77%)</td><td class="num">97.74%</td><td class="num">105.6 s</td><td class="num">1.0×</td></tr>
-        <tr class="hl"><td><code>D3-C</code> (292)</td><td>PF-CDRR v3.2 + MACRO-MCTS</td><td class="num">241/292 (82.53%)</td><td class="num">97.92%</td><td class="num">+8.5 s avg</td><td class="num">+54.0 pp vs FR@1</td></tr>
-        <tr class="hl"><td><strong>All D3 (677)</strong></td><td><strong>Zero-KiCad octi_engine v3 / Full MACRO-MCTS</strong></td><td class="num"><strong>521 (76.96%) / 615 (90.84%)</strong></td><td class="num"><strong>98.12% / 98.93%</strong></td><td class="num"><strong>8.75 s / —</strong></td><td class="num"><strong>0 crashes</strong></td></tr>
+        <tr><td>OctiEngine, native C++</td><td>97/99</td><td>254/286</td><td>170/292</td><td>521/677 · 76.96%</td></tr>
+        <tr><td>KiCad PF-CDRR, first pass</td><td>98/99</td><td>276/286</td><td>214/292</td><td>588/677 · 86.85%</td></tr>
+        <tr><td>After longer retries</td><td>98/99</td><td>276/286</td><td>230/292</td><td>604/677 · 89.22%</td></tr>
+        <tr class="hl"><td>After tree search</td><td>98/99</td><td>276/286</td><td>241/292</td><td>615/677 · 90.84%</td></tr>
       </tbody>
     </table>
   </div>
-
-  <h2 id="gnn">4. Conflict-Graph GNN, MCP Harness &amp; Floorplan Co-Design</h2>
   <div class="prose">
-    <ul>
-      <li><strong>Order-Confounding Trap in ML Net Ordering:</strong> A board-disjoint ML net-priority classifier (<code>1,893</code> nets, <code>45</code> boards) hit <code>0.844</code> CV AUC yet regressed end-to-end routing by putting <code>+0.985</code> weight on late PathFinder rank. De-confounding (<code>0.807</code> AUC) proved deterministic PathFinder + CD-RR already captures ~99% of net-ordering value.</li>
-      <li><strong>Conflict-Graph Attention Policy (<code>CG-GATv2</code>):</strong> Using <code>octi_engine</code> as a 20 ms/rollout simulator, we collected <strong>917 real continuous-DRC deadlock states (9,319 macro-action rollouts across 335 boards)</strong>. On <strong>67 strictly unseen held-out boards</strong> (3-seed average), 2-layer Edge-Conditioned <code>CG-GATv2</code> monotonically beat every baseline: <code>Random 49.9% &lt; Heuristic 62.5% &lt; Node-Only MLP 63.9% &lt; CG-GATv2 67.4%</code> Top-1 (best seed <strong>73.6%</strong>, <code>0.664</code> vs <code>0.577</code> AUC, <code>-10.5%</code> fewer expansions).</li>
-      <li><strong>Reversible MCP Harness &amp; Closed-Loop Floorplan + Routing Co-Design:</strong> Exposing our 20 ms engine as a 15-tool stdio MCP server (<code>pcb_harness/mcp_server.py</code>) plus courtyard-DRC-verified component moves/rotations let Conflict-Graph blame attribution rescue previously-failed fixed-placement <code>D3-C</code> boards directly to 100% KiCad 9.0.8 Clean Pass (e.g., rotating <code>U2</code> 180° on <code>0462_HellScribe</code> in <code>5.5 s</code>; nudging <code>R1, R3</code> 3 mm on <code>0391_ToslinkCNC</code> in <code>26.4 s</code>; slashing 674-pad <code>0668_Keyboard_PCB</code> unrouted edges from <code>45 → 1</code> by sliding <code>U3</code> 3 mm).</li>
-    </ul>
+    <p>On the hard tier the initial target was 120 seconds. We retried 64 unsuccessful boards with at least 85% connectivity for another 300 seconds. Then 38 remaining boards at or above 95% received a 90-second search budget. The search finished 11 of those boards. Seven successful sequences used multiple moves.</p>
+    <p>We tried a learned policy on the same 38 cases. It rescued eight boards, all of which the heuristic had already solved. We are keeping the heuristic as our reference for future experiments.</p>
   </div>
-
-  <h2>5. Quick Start (Apache-2.0)</h2>
-  <div class="code-block">
-    <div class="code-hdr">
-      <span>bash · macOS &amp; Linux</span>
-      <button id="copyBtn" class="copy-btn" type="button" aria-label="Copy quick start commands">
-        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-        <span id="copyLbl">Copy</span>
-      </button>
-    </div>
-    <pre><code id="quickCode">git clone https://github.com/manusignal/pf-cdrr.git &amp;&amp; cd pf-cdrr
-make build          # Compiles C++17 pf_core + zero-KiCad octi_engine
-./demo.sh           # Routes bundled 120-pad .dsn -&gt; .ses in ~0.33s (zero KiCad)
-
-# Run the 15-tool MCP Agent Harness in Claude Code / Cursor / Antigravity:
-python3 pcb_harness/mcp_server.py</code></pre>
-  </div>
-
+  <figure>
+    <img src="visuals/fig_macro_mcts_copper_rescue.png" loading="lazy" alt="Copper checkpoints for the two-layer STM32 and four-layer MEMS array repairs.">
+    <figcaption>Each column shows a saved state. Different search runs can reach different valid layouts on the same input.</figcaption>
+  </figure>
+  <h2>Where the router still struggles</h2>
   <div class="prose">
-    <p>
-      <strong>Scope &amp; v2 roadmap:</strong> All reported benchmarks are validated on 2–6L production boards (<code>PCBWorld-Bench</code>, unmodified KiCad 9.0.8 DRC).
-      Next in v2, we are extending the zero-KiCad C++17 <code>octi_engine</code> to 8–16L HDI stackups (blind, buried, and stacked microvias), native multi-layer BGA escape,
-      phase-matched differential-pair buses, reference-plane continuity and analytical crosstalk guardrails, and reversible sub-region ECO rerouting for enterprise flows.
-    </p>
+    <p>The final pipeline passed 219 of 256 two-layer boards in the hard tier, 22 of 35 four-layer boards and zero of one eight-layer board. Repeated development on this corpus limits what we can infer about unseen designs. The benchmark leaves signal integrity, manufacturing review and engineering intent to the designer.</p>
+    <p><a href="paper.pdf">Read the method and limitations</a> · <a href="results.csv" download>Download 677 board records (CSV)</a></p>
   </div>
-
-  <footer>
-    <div>© 2026 ManuSignal · Apache-2.0 Open Source · Zero-KiCad C++17 &amp; WebAssembly</div>
-    <div class="footer-links">
-      <a href="https://github.com/manusignal/pf-cdrr" target="_blank" rel="noopener">GitHub</a>
-      <a href="demo/index.html" target="_blank" rel="noopener">Fullscreen WASM Demo</a>
-      <a href="paper.pdf" target="_blank" rel="noopener">Paper PDF</a>
+  <section id="pilot">
+    <h2>Bring a stalled KiCad revision</h2>
+    <div class="prose">
+      <p>We’re looking for teams with a two- or four-layer design that needed manual rerouting after a change. In a supervised pilot, we’ll compare an editable repair with the time you spent fixing the original. You decide which nets may change.</p>
+      <p>Email a short description of the revision and the time it took. Please leave out board files and confidential details. We’ll agree on a local review process first.</p>
+      <a class="btn primary" href="mailto:hello@manusignal.com?subject=KiCad%20routing%20pilot">Contact the research team ↗</a>
     </div>
-  </footer>
+  </section>
+  <footer>ManuSignal Research Team <a href="mailto:hello@manusignal.com">hello@manusignal.com</a></footer>
 </main>
-
-<script>
-document.getElementById("copyBtn").addEventListener("click", async () => {
-  try {
-    await navigator.clipboard.writeText(document.getElementById("quickCode").textContent);
-    const lbl = document.getElementById("copyLbl");
-    lbl.textContent = "Copied";
-    setTimeout(() => { lbl.textContent = "Copy"; }, 1800);
-  } catch (_) {}
-});
-</script>
 </body>
 </html>

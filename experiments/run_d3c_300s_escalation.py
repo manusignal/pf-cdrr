@@ -1,9 +1,4 @@
-"""Two-stage anytime escalation experiment on D3-C:
-Boards that did not reach Clean Pass in the 120s initial pass are escalated to a 300s
-pass (total combined budget <= 420s, still 4.3x shorter than FreeRouting's 1,800s cap!).
-
-Evaluates every board with the exact PCBWorld post-hoc KiCad 9.0.8 evaluator.
-"""
+"""Retry hard failures with routability >= 0.85 at a 300-second target."""
 
 from __future__ import annotations
 
@@ -20,6 +15,7 @@ import benchmark_full_d3 as bfd  # noqa: E402
 
 def main() -> None:
     base_sum = json.loads((ROOT / "experiments/full_d3c_292_v32/summary.json").read_text())
+    base_passes = base_sum["cp_ep_count"]
     unresolved = sorted(
         r["board_id"]
         for r in base_sum["results"]
@@ -48,7 +44,7 @@ def main() -> None:
             if ev["clean_pass_ep"] or done % 10 == 0 or done == len(unresolved):
                 print(
                     f"  [{done:2d}/{len(unresolved)}] ESCALATION RESCUED=+{rescued} "
-                    f"(D3-C total={214+rescued}/292 = {100*(214+rescued)/292:.2f}%) | "
+                    f"(D3-C total={base_passes+rescued}/292 = {100*(base_passes+rescued)/292:.2f}%) | "
                     f"{r['board_id'][:34]:34s} CP={str(ev['clean_pass_ep']):5s} r={ev['routability']:.3f} "
                     f"drv={ev['drv_ep']} t={r['elapsed_s']:.1f}s",
                     flush=True,
@@ -66,7 +62,7 @@ def main() -> None:
     (out_dir / "summary.json").write_text(json.dumps(out, indent=2))
     print(
         f"\nDONE 300s Escalation in {out['wall_s']}s: +{rescued}/{len(unresolved)} rescued -> "
-        f"{out['combined_cp']}/292 ({out['combined_cp_pct']}%) Clean Pass (<=420s total, 4.3x under FreeRouting 1,800s)!",
+        f"{out['combined_cp']}/292 ({out['combined_cp_pct']}%) Clean Pass (420 s combined target, 4.3x under FreeRouting 1,800s)!",
         flush=True,
     )
 

@@ -1,29 +1,15 @@
-"""PF-CDRR Specctra DSN/SES & ECO Incremental Route Repair Engine (Option B Prototype).
+"""KiCad routing and experimental Specctra exchange.
 
-Enterprise workflow wrapper around standalone PF-CDRR v3.2:
-  - Accepts a PCB board (+ optional partial Specctra .ses and/or .dsn reference),
-  - Supports explicit net locking (`--lock-net`, `--lock-net-pattern`) and automatic
-    ECO mode (`--lock-existing` + `--eco-rip-net`), guaranteeing bit-exact preservation
-    of critical/verified nets (DDR, SerDes, RF, clock, power, diff-pairs),
-  - Routes/repairs remaining or ECO-modified nets via PF-CDRR v3.2,
-  - Exports a standard Specctra Session (`.ses`) file (compatible with Altium Designer,
-    Cadence Allegro/OrCAD, Siemens PADS/Xpedition, and KiCad `ImportSpecctraSES`) with
-    `(type protect)` tags on locked nets,
-  - Optional `--verify-roundtrip` imports the generated `.ses` back into a clean board
-    via `pcbnew.ImportSpecctraSES`, runs official KiCad 9.0.8 DRC, and emits a
-    machine-verifiable JSON audit certificate proving 0 DRC errors and 0.000mm drift
-    on every locked net.
-
-Note: `pcbnew` (SWIG) and `kicad_rl_router` (pybind11) are cleanly process-isolated so
-their KiCad C++ singletons never collide.
+Use clean for bare boards only. PNS repairs can lock specified nets. ECO jobs
+require reimport and compare tracks and through vias on the SES 100 nm grid.
 """
-
 from __future__ import annotations
 
 import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -32,7 +18,7 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-PCBWORLD_ROOT = ROOT / "vendor" / "PCBWorld"
+PCBWORLD_ROOT = Path(os.environ.get("PCBWORLD_ROOT", ROOT / "vendor" / "PCBWorld")).resolve()
 PF_CORE_DIR = ROOT / "pf_core"
 PCBNEW_DIR = PCBWORLD_ROOT / "build_rl" / "pcbnew"
 
@@ -117,10 +103,14 @@ vias = []
 for item in board.GetTracks():
     nm = item.GetNetname()
     if not nm:
-        continue
+        raise ValueError("Unassigned copper cannot be represented in this session.")
     if isinstance(item, pcbnew.PCB_VIA):
+        if int(item.TopLayer()) != cu_layers[0][0] or int(item.BottomLayer()) != cu_layers[-1][0]:
+            raise ValueError("Only through vias are supported for audited SES export.")
         pos = item.GetPosition()
-        vias.append([nm, int(pos.x), int(pos.y), int(item.GetWidth(pcbnew.F_Cu)), int(item.GetDrill())])
+        vias.append([nm, int(pos.x), int(pos.y), int(item.GetWidth(pcbnew.F_Cu)), int(item.GetDrill()), int(item.TopLayer()), int(item.BottomLayer())])
+    elif item.GetClass() != "PCB_TRACK":
+        raise ValueError("Only straight tracks and through vias are supported.")
     elif isinstance(item, pcbnew.PCB_TRACK):
         lid = int(item.GetLayer())
         if lid not in lmap:
@@ -146,10 +136,10 @@ def _copper_signature(copper_data: dict, target_nets: set[str], *, quant_nm: int
         if p2 < p1:
             p1, p2 = p2, p1
         tracks_sig[nm].append((lid, q(w), p1, p2))
-    for nm, x, y, dia, _drill in copper_data["vias"]:
+    for nm, x, y, dia, drill, top, bottom in copper_data["vias"]:
         if nm not in target_nets:
             continue
-        vias_sig[nm].append((q(x), q(y), q(dia)))
+        vias_sig[nm].append((q(x), q(y), q(dia), q(drill), top, bottom))
     return {
         nm: {"tracks": sorted(tracks_sig[nm]), "vias": sorted(vias_sig[nm])}
         for nm in sorted(target_nets)
@@ -185,7 +175,7 @@ def export_copper_to_specctra_ses(
         out_lname = lmap_out.get(lname, lname)
         tracks_by_net[nm].append((out_lname, u(w), u(x1), -u(y1), u(x2), -u(y2)))
 
-    for nm, x, y, dia, drill in copper_data["vias"]:
+    for nm, x, y, dia, drill, _top, _bottom in copper_data["vias"]:
         dia_um = max(1, int(round(dia / 1000.0)))
         drill_um = max(1, int(round(drill / 1000.0)))
         ps_name = f"Via[0-{max(n_cu - 1, 1)}]_{dia_um}:{drill_um}_um"
@@ -245,6 +235,24 @@ def export_copper_to_specctra_ses(
     }
 
 
+def _publish_candidate(session, destination, board, out_board, audit):
+    """Keep the candidate private until all requested checks have succeeded."""
+    if audit is not None and not (
+        audit["import_ses_ok"] and audit["clean_pass_ep"]
+        and audit.get("native_0nm_lock_preservation", True)
+        and audit.get("ses_0p1um_lock_preservation", True)
+    ):
+        raise RuntimeError("Candidate failed verification: " + json.dumps(audit))
+    for src, dst in ((board, out_board), (session, destination)):
+        if dst is None:
+            continue
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=dst.parent) as folder:
+            staged = Path(folder) / "candidate"
+            shutil.copyfile(src, staged)
+            staged.replace(dst)
+
+
 def run_specctra_eco(
     board_path: Path | None,
     out_ses_path: Path,
@@ -272,6 +280,19 @@ def run_specctra_eco(
     """
     if board_path is None and dsn_path is None:
         raise ValueError("Provide either --board <file.kicad_pcb> or --dsn <file.dsn>.")
+    if engine not in {"clean", "pns"}:
+        raise ValueError("Unknown routing engine.")
+    eco = bool(in_ses_path or lock_existing or lock_nets or lock_patterns or eco_rip_nets)
+    if engine == "clean" and eco:
+        raise ValueError("OctiEngine cannot honor ECO constraints or partial sessions. Use --engine pns.")
+    if engine == "pns" and allow_hdi_blind_vias:
+        raise ValueError("PNS SES export supports through vias only.")
+    verify_roundtrip = verify_roundtrip or eco
+    destinations = [path.resolve() for path in (out_pcb_path, out_ses_path) if path is not None]
+    if len(set(destinations)) != len(destinations) or any(
+        path.resolve() in destinations for path in (board_path, project_path, dsn_path, in_ses_path) if path
+    ):
+        raise ValueError("Use distinct input and output paths.")
     t0 = time.monotonic()
 
     # 100% Clean-Room Zero-KiCad fast path (`--engine clean`)
@@ -287,13 +308,16 @@ def run_specctra_eco(
                 import dsn_to_kicad  # noqa: E402
                 eff_board_path = tmp_dir / f"{dsn_path.stem}_from_dsn.kicad_pcb"
                 eff_project_path = tmp_dir / f"{dsn_path.stem}_from_dsn.kicad_pro"
-                dsn_meta = dsn_to_kicad.convert_dsn_to_kicad(dsn_path, eff_board_path, eff_project_path)
+                dsn_meta = dsn_to_kicad.convert_dsn_to_kicad(
+                    dsn_path, eff_board_path, eff_project_path, require_unrouted=True
+                )
                 layer_name_map = dsn_meta["kicad_to_dsn_layer"]
-            work_out = out_pcb_path if out_pcb_path else (tmp_dir / "clean_out.kicad_pcb")
+            work_out = tmp_dir / "clean_out.kicad_pcb"
+            session = tmp_dir / "candidate.ses"
             cres = clean_router.solve_clean_room(
                 eff_board_path, work_out,
                 pro_path=eff_project_path,
-                out_ses_path=out_ses_path,
+                out_ses_path=session,
                 layer_name_map=layer_name_map,
                 time_budget_s=time_budget_s,
                 allow_hdi_blind_vias=allow_hdi_blind_vias,
@@ -306,7 +330,7 @@ import json, pcbnew
 board = pcbnew.LoadBoard({str(eff_board_path)!r})
 for it in list(board.GetTracks()):
     board.Remove(it)
-ok = pcbnew.ImportSpecctraSES(board, {str(out_ses_path)!r})
+ok = pcbnew.ImportSpecctraSES(board, {str(session)!r})
 pcbnew.SaveBoard({str(rt_pcb)!r}, board)
 print(json.dumps({{"import_ses_ok": bool(ok)}}))
 """)
@@ -332,6 +356,8 @@ print(json.dumps({{
                     "clean_pass_ep": bool(ev["routability"] >= 1.0 and ev["drv_errors_and_promoted"] == 0),
                     **ev,
                 }
+            _publish_candidate(session, out_ses_path, work_out, out_pcb_path, roundtrip_audit)
+            cres["output"] = str(out_pcb_path) if out_pcb_path else None
             return {
                 "engine": "clean_room_cpp17_zero_kicad",
                 "mode": "dsn_only" if board_path is None else "kicad_pcb",
@@ -358,7 +384,8 @@ print(json.dumps({{
             layer_name_map = dsn_meta["kicad_to_dsn_layer"]
 
         work_in = tmp_dir / "work_in.kicad_pcb"
-        work_out = out_pcb_path if out_pcb_path else (tmp_dir / "work_out.kicad_pcb")
+        work_out = tmp_dir / "work_out.kicad_pcb"
+        session = tmp_dir / "candidate.ses"
         auto_dsn = tmp_dir / f"{eff_board_path.stem}.dsn"
 
         # Step 1 (isolated pcbnew): load board, import optional partial .ses, apply ECO rip/lock selection
@@ -373,28 +400,37 @@ all_nets = {{n.GetNetname() for n in board.GetNetsByName().values() if n.GetNetn
 routed_nets = {{it.GetNetname() for it in board.GetTracks() if it.GetNetname()}}
 rip_set = set({list(eco_rip_nets or [])!r})
 locked_set = set({list(lock_nets or [])!r})
+unknown = (locked_set | rip_set) - all_nets
+if unknown:
+    raise ValueError("Unknown exact net names: " + repr(sorted(unknown)))
 for pat in {list(lock_patterns or [])!r}:
     rx = re.compile(pat)
-    for nm in all_nets:
-        if rx.search(nm):
-            locked_set.add(nm)
+    matches = {{nm for nm in all_nets if rx.search(nm)}}
+    if not matches:
+        raise ValueError("Lock pattern matched no nets: " + pat)
+    locked_set.update(matches)
+if locked_set & rip_set:
+    raise ValueError("Cannot rip explicitly locked nets: " + repr(sorted(locked_set & rip_set)))
 if {bool(lock_existing)!r}:
     locked_set |= (routed_nets - rip_set)
-locked_set -= rip_set
+original_tracks = len(list(board.GetTracks()))
+
 if rip_set:
     for it in [x for x in board.GetTracks() if x.GetNetname() in rip_set]:
         board.Remove(it)
 pcbnew.SaveBoard({str(work_in)!r}, board)
 if {dsn_path is None!r}:
     pcbnew.ExportSpecctraDSN(board, {str(auto_dsn)!r})
-print(json.dumps({{"locked_nets": sorted(locked_set), "ripped_nets": sorted(rip_set)}}))
+print(json.dumps({{"locked_nets": sorted(locked_set), "ripped_nets": sorted(rip_set), "input_items": original_tracks}}))
 """)
+        if prep["input_items"]:
+            verify_roundtrip = True
         locked_set = set(prep["locked_nets"])
         rip_set = set(prep["ripped_nets"])
         eff_dsn = dsn_path if dsn_path is not None else auto_dsn
 
         # Snapshot locked-net copper BEFORE routing (exact 1nm + 0.1um SES grid)
-        copper_before = _extract_board_copper_isolated(work_in) if locked_set else {"tracks": [], "vias": []}
+        copper_before = _extract_board_copper_isolated(work_in) if prep["input_items"] else {"tracks": [], "vias": []}
         locked_before_nm = _copper_signature(copper_before, locked_set, quant_nm=1) if locked_set else {}
         locked_before_ses = _copper_signature(copper_before, locked_set, quant_nm=100) if locked_set else {}
 
@@ -418,10 +454,17 @@ print(json.dumps({{"clean_pass": res["clean_pass"], "elapsed_seconds": res["elap
         # Step 3: Extract routed copper, verify 0nm solver lock preservation, and export Specctra .ses
         copper_after = _extract_board_copper_isolated(work_out)
         locked_after_nm = _copper_signature(copper_after, locked_set, quant_nm=1) if locked_set else {}
+        compared_nets = {item[0] for copper in (copper_before, copper_after)
+                         for kind in ("tracks", "vias") for item in copper[kind]}
+        before = _copper_signature(copper_before, compared_nets)
+        after = _copper_signature(copper_after, compared_nets)
+        changed = sorted(n for n in compared_nets if before[n] != after[n])
         native_mismatch = [nm for nm in sorted(locked_set) if locked_before_nm.get(nm) != locked_after_nm.get(nm)]
+        if native_mismatch:
+            raise RuntimeError("Protected geometry changed: " + repr(native_mismatch))
         ses_stats = export_copper_to_specctra_ses(
             copper_after,
-            out_ses_path,
+            session,
             design_name=(dsn_path.stem if dsn_path else eff_board_path.stem),
             dsn_path=eff_dsn,
             protected_net_names=locked_set,
@@ -437,7 +480,7 @@ import json, pcbnew
 board = pcbnew.LoadBoard({str(eff_board_path)!r})
 for it in list(board.GetTracks()):
     board.Remove(it)
-ok = pcbnew.ImportSpecctraSES(board, {str(out_ses_path)!r})
+ok = pcbnew.ImportSpecctraSES(board, {str(session)!r})
 pcbnew.SaveBoard({str(rt_pcb)!r}, board)
 print(json.dumps({{"import_ses_ok": bool(ok)}}))
 """)
@@ -476,6 +519,10 @@ print(json.dumps({{
                 "mismatched_locked_nets": ses_mismatch[:10],
             }
 
+        if verify_roundtrip and not solve_res["clean_pass"]:
+            raise RuntimeError("PNS could not complete the native board. No candidate exported.")
+        _publish_candidate(session, out_ses_path, work_out, out_pcb_path, roundtrip_audit)
+        ses_stats["ses_path"] = str(out_ses_path)
         return {
             "mode": "dsn_only" if board_path is None else "kicad_pcb",
             "board": str(board_path) if board_path else None,
@@ -484,6 +531,8 @@ print(json.dumps({{
             "out_ses": str(out_ses_path),
             "locked_nets_count": len(locked_set),
             "eco_ripped_nets": sorted(rip_set),
+            "changed_since_rip": changed,
+            "protected_nets": sorted(locked_set),
             "solver_clean_pass": solve_res["clean_pass"],
             "solver_elapsed_s": solve_res["elapsed_seconds"],
             "ses_export": ses_stats,

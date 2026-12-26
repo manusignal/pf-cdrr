@@ -1,56 +1,25 @@
-# PF-CDRR Enterprise Pilot Onboarding Kit (Option B)
+# Supervised local KiCad pilot
 
-## What You Get in a 14-Day Air-Gapped Pilot
-- **Drop-in CAD Interoperability:** Works with **Altium Designer, Cadence Allegro/OrCAD, Siemens PADS/Xpedition, and KiCad** via standard Specctra `.dsn` / `.ses` exchange — zero CAD migration required.
-- **Bit-Exact Critical-Net Locking (`0 nm` drift):** Freeze DDR, SerDes, RF, clock, power, and diff-pair nets via `--lock-net` or `--lock-net-pattern` (`"GND|VCC|CLK|DDR|USB"`). Every locked net is emitted with `(type protect)` and audited to `0 nm` before delivery.
-- **100% Air-Gapped On-Prem Deployment:** Runs locally on CPU (no cloud upload of sensitive schematics/gerbers, no GPU required).
-- **Verified Benchmark Proof (677 Real Boards, `PCBWorld-Bench` `D3`):**
-  - `D3-A` (≤30 pads): **98.99% Clean Pass** (`0.73 s` mean, 12.4% shorter wirelength than human reference)
-  - `D3-B` (31–100 pads): **96.50% Clean Pass** (`4.16 s` mean, 13.1% shorter wirelength than human reference)
-  - `D3-C` (101–2,103 pads, 2–8L): **73.29%** at `120 s` cap / **78.77%** at `≤420 s` (vs. FreeRouting `28.5%` at `1,800 s` cap), including 4-layer 795-pin boards in `<60 s`.
-  - **Blind `.dsn`-only round-trip verified:** `0` DRC errors on both 2-layer (`3.8 s`) and 4-layer 450-pad (`37.2 s`) boards starting strictly from `.dsn` with zero `.kicad_pcb` input.
+Use only approved copies of two- or four-layer projects with straight tracks and through vias. Confirm the project rules, net names and expected changes with the designer. Designs with arcs, blind vias or board-specific rules outside the evaluator need separate review.
 
----
+Build both native modules and the PCBWorld KiCad bindings as described in [the experiment setup](../experiments/README.md). The base container alone supports the clean preview. PNS requires a compatible KiCad runtime.
 
-## 3-Step Pilot Workflow for Customer Layout Engineers
+## Rehearse the repair
 
-### 1. Export `.dsn` from Your EDA Tool
-- **Altium Designer:** `File → Export → Specctra Design File (*.dsn)`
-- **Cadence OrCAD / Allegro:** `File → Export → Router` (Specctra `.dsn`)
-- **Siemens PADS Layout:** `File → Export → Specctra (*.dsn)`
-- **KiCad 9:** `File → Export → Specctra DSN`
+In a new working directory copy the original board and project as input.kicad_pcb and input.kicad_pro. Preserve the complete original project separately. Use the following command from the repository root with the paths adjusted to your working directory. Replace /DATA with an exact net on the board.
 
-*(Optional for ECO / route finishing: export your current partial routing as `.ses` or include pre-routed copper in `.dsn`.)*
-
-### 2. Run Locally via Web Portal, REST API, or CLI
-```bash
-# Start air-gapped local appliance
-python appliance/server.py --host 127.0.0.1 --port 8090
-# Open http://127.0.0.1:8090  OR call CLI directly:
-python specctra_eco.py \
-  --dsn customer_board.dsn \
-  --out-ses customer_board_routed.ses \
-  --lock-net-pattern "GND|VCC|CLK|DDR|USB" \
-  --time-budget 180 --verify-roundtrip
+```sh
+python3 specctra_eco.py --engine pns --board input.kicad_pcb --project input.kicad_pro \
+  --lock-existing --eco-rip-net /DATA --no-highspeed --time-budget 60 \
+  --out-pcb candidate.kicad_pcb --out-ses candidate.ses --verify-roundtrip > audit.json
 ```
 
-### 3. Re-Import `.ses` & Verify Native DRC
-- **Altium Designer:** `File → Import → Specctra Session File (*.ses)` → run native DRC
-- **Cadence OrCAD / Allegro:** `File → Import → Router` (`.ses`) → run native DRC
-- **KiCad 9:** `File → Import → Specctra Session` → run native DRC
+Check the exit code. A failed run leaves previous outputs untouched, so only review files from a successful run. The JSON lists protected nets and the nets changed since the selected copper was removed. Lock-existing protects nets with existing routes. Previously unrouted nets may receive new copper. Review the changed list for unintended additions.
 
----
+The native comparison checks straight-track layer, endpoints and width plus through-via position, diameter, drill and layer span. The session comparison rounds to a 100 nm grid. Neither check covers zones, footprint placement or every padstack property. Review the exported board with its project and custom rules in KiCad, run native DRC, and compare protected areas visually. Retain the old project until the engineer approves a separate revision.
 
-## Ready-to-Send Pilot Outreach Template (PCB Layout Service Bureaus & Hardware Leads)
+## Local preview
 
-**Subject:** Cut late-stage ECO re-routes from 2 days to 60 seconds (zero cloud, Altium/Allegro `.dsn` → `.ses`)
+Run `python3 appliance/server.py --host 127.0.0.1 --port 8090` and open [the local UI](http://127.0.0.1:8090). Use the bundled sample for an unverified clean preview. The optional instruction preview proposes a selection. Review and enter explicit constraints separately for PNS. The service stores job files under the system temporary directory in `pfcdrr_appliance_jobs`. Use an isolated local machine and agree on retention before using private inputs.
 
-> Hi [Name],
->
-> We built an on-prem, air-gapped PCB routing & ECO repair engine (`PF-CDRR`) specifically to fix the two reasons layout engineers hate autorouters: (1) overwriting hand-tuned critical nets and (2) failing DRC on real 4-layer boards.
->
-> On the full 677-board `PCBWorld-Bench` benchmark, it hits **96.5% DRC-clean Pass** on medium boards in **4.2 seconds** and **78.8%** on large 100–2,100-pin boards under 7 minutes (vs. FreeRouting's 28.5% at 30 minutes) — and in ECO mode preserves locked power/clock/DDR nets to **0 nm** while returning a standard Specctra `.ses` file.
->
-> **Zero-risk proof:** Send us one anonymized/non-ITAR `.dsn` (or late-stage ECO `.dsn` + locked net list) from Altium, OrCAD, or KiCad. We'll return the DRC-audited `.ses` and audit JSON within 24 hours — if it doesn't save your team hours immediately, no follow-up.
->
-> Open to a quick 15-minute look this week?
+For each attempt record setup, solver, review and cleanup time, the previous manual time, acceptance, any unwanted changes and reasons for rejection. Stop the pilot if protected copper changes.

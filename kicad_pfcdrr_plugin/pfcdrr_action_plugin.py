@@ -61,7 +61,9 @@ def _run_clean_router_cli(
     hdi_blind_vias: bool,
     eco_intent: str,
 ) -> dict:
-    """Invoke clean_router.py (or local HTTP appliance if PFCDRR_SERVER_URL is set)."""
+    """Run the bare-board preview. Never ignore an ECO instruction."""
+    if eco_intent.strip():
+        raise ValueError("The preview cannot process ECO instructions. Use the PNS CLI.")
     py = _locate_python(solver_root)
     cmd = [
         py,
@@ -79,42 +81,10 @@ def _run_clean_router_cli(
     proc = subprocess.run(cmd, capture_output=True, text=True, timeout=int(budget_s + 90))
     if proc.returncode != 0:
         raise RuntimeError((proc.stderr or proc.stdout)[-800:])
-    lines = [ln.strip() for ln in proc.stdout.splitlines() if ln.strip().startswith("{")]
-    return json.loads(lines[-1]) if lines else {"output": str(out_pcb)}
-
-
-def _apply_routed_copper_into_board(board, routed_pcb: Path, locked_net_names: set[str] | None = None) -> tuple[int, int]:
-    """Import routed tracks & vias from `routed_pcb` cleanly into the open KiCad `BOARD`."""
-    locked = locked_net_names or set()
-    routed = pcbnew.LoadBoard(str(routed_pcb))
-    net_by_name = {n.GetNetname(): n for n in board.GetNetsByName().values()}
-
-    # Remove existing unlocked tracks/vias on live board before importing new copper
-    to_del = []
-    for trk in board.GetTracks():
-        nm = trk.GetNetname()
-        if nm in locked:
-            continue
-        to_del.append(trk)
-    for item in to_del:
-        board.Remove(item)
-
-    n_seg, n_via = 0, 0
-    for trk in routed.GetTracks():
-        nm = trk.GetNetname()
-        if nm in locked:
-            continue
-        ni = net_by_name.get(nm)
-        clone = trk.Duplicate()
-        if ni is not None:
-            clone.SetNet(ni)
-        board.Add(clone)
-        if clone.GetClass() == "PCB_VIA":
-            n_via += 1
-        else:
-            n_seg += 1
-    pcbnew.Refresh()
-    return n_seg, n_via
+    result = json.loads(proc.stdout)
+    if not isinstance(result, dict) or not out_pcb.is_file():
+        raise RuntimeError("The router did not return a preview board.")
+    return result
 
 
 if wx is not None and pcbnew is not None:
@@ -129,29 +99,19 @@ if wx is not None and pcbnew is not None:
             hdr = wx.StaticText(
                 self,
                 label="PF-CDRR + Zero-KiCad C++17 OctiEngine (Apache-2.0)\n"
-                      "Fast continuous octilinear push-and-shove + reversible CD-RR + ECO copilot",
+                      "Unrouted boards only. Saves a separate copy for DRC review.",
             )
             f = hdr.GetFont()
             f.MakeBold()
             hdr.SetFont(f)
             vbox.Add(hdr, 0, wx.ALL | wx.EXPAND, 12)
 
-            grid = wx.FlexGridSizer(4, 2, 8, 10)
+            grid = wx.FlexGridSizer(2, 2, 8, 10)
             grid.AddGrowableCol(1, 1)
 
             grid.Add(wx.StaticText(self, label="Time Budget (s):"), 0, wx.ALIGN_CENTER_VERTICAL)
             self.budget_ctrl = wx.SpinCtrl(self, min=5, max=300, initial=25)
             grid.Add(self.budget_ctrl, 1, wx.EXPAND)
-
-            grid.Add(wx.StaticText(self, label="Locked Nets (comma sep):"), 0, wx.ALIGN_CENTER_VERTICAL)
-            self.lock_ctrl = wx.TextCtrl(self, value="")
-            self.lock_ctrl.SetHint("e.g. GND, +3V3, CLK_MAIN")
-            grid.Add(self.lock_ctrl, 1, wx.EXPAND)
-
-            grid.Add(wx.StaticText(self, label="Natural-Language ECO:"), 0, wx.ALIGN_CENTER_VERTICAL)
-            self.eco_ctrl = wx.TextCtrl(self, value="")
-            self.eco_ctrl.SetHint("Optional: Lock power and clocks; re-route SPI bus")
-            grid.Add(self.eco_ctrl, 1, wx.EXPAND)
 
             grid.Add(wx.StaticText(self, label="HDI Blind Microvias (4L+):"), 0, wx.ALIGN_CENTER_VERTICAL)
             self.hdi_chk = wx.CheckBox(self, label="Enable adjacent-layer blind/buried vias")
@@ -163,7 +123,7 @@ if wx is not None and pcbnew is not None:
             vbox.Add(self.log_box, 1, wx.ALL | wx.EXPAND, 12)
 
             btns = wx.BoxSizer(wx.HORIZONTAL)
-            self.run_btn = wx.Button(self, label="Route Board Now")
+            self.run_btn = wx.Button(self, label="Create Preview")
             self.close_btn = wx.Button(self, wx.ID_CLOSE, label="Close")
             btns.AddStretchSpacer(1)
             btns.Add(self.run_btn, 0, wx.RIGHT, 8)
@@ -172,7 +132,14 @@ if wx is not None and pcbnew is not None:
 
             self.SetSizer(vbox)
             self.run_btn.Bind(wx.EVT_BUTTON, self._on_run)
+            self.Bind(wx.EVT_CLOSE, self._on_close)
             self.close_btn.Bind(wx.EVT_BUTTON, lambda _e: self.EndModal(wx.ID_CLOSE))
+
+        def _on_close(self, evt):
+            if not self.run_btn.IsEnabled():
+                evt.Veto()
+                return
+            evt.Skip()
 
         def _log(self, msg: str) -> None:
             wx.CallAfter(self.log_box.AppendText, msg + "\n")
@@ -185,23 +152,30 @@ if wx is not None and pcbnew is not None:
                     wx.OK | wx.ICON_WARNING,
                 )
                 return
+            if list(self.board.GetTracks()):
+                wx.MessageBox("Existing routing detected. Use the PNS ECO workflow.", "Preview unavailable")
+                return
             self.run_btn.Disable()
+            self.close_btn.Disable()
             budget = float(self.budget_ctrl.GetValue())
             hdi = bool(self.hdi_chk.GetValue())
-            eco_txt = self.eco_ctrl.GetValue().strip()
-            locked = {x.strip() for x in self.lock_ctrl.GetValue().split(",") if x.strip()}
 
             # Save snapshot of current live board into a temp directory
             tmp_dir = Path(tempfile.mkdtemp(prefix="kicad_pfcdrr_"))
             src_file = Path(self.board.GetFileName()) if self.board.GetFileName() else None
             in_pcb = tmp_dir / "live_board.kicad_pcb"
             out_pcb = tmp_dir / "routed_board.kicad_pcb"
-            pcbnew.SaveBoard(str(in_pcb), self.board)
+            if not pcbnew.SaveBoard(str(in_pcb), self.board):
+                self._log("Unable to save preview input.")
+                self.run_btn.Enable()
+                self.close_btn.Enable()
+                return
             pro_src = src_file.with_suffix(".kicad_pro") if src_file else None
             pro_tmp = None
             if pro_src and pro_src.is_file():
                 pro_tmp = in_pcb.with_suffix(".kicad_pro")
                 shutil.copy2(pro_src, pro_tmp)
+                shutil.copy2(pro_src, out_pcb.with_suffix(".kicad_pro"))
 
             self._log(f"Exported live board -> running C++17 OctiEngine ({budget:.0f}s budget)...")
 
@@ -211,25 +185,18 @@ if wx is not None and pcbnew is not None:
                     res = _run_clean_router_cli(
                         self.solver_root, in_pcb, out_pcb,
                         pro_path=pro_tmp, budget_s=budget,
-                        hdi_blind_vias=hdi, eco_intent=eco_txt,
+                        hdi_blind_vias=hdi, eco_intent="",
                     )
                     dt = time.monotonic() - t0
                     self._log(
                         f"Done in {dt:.2f}s | edges={res.get('edges_routed')}/{res.get('edges_total')} "
-                        f"| segs={res.get('segments')} vias={res.get('vias')} | importing copper..."
+                        f"\nPreview only. Open in KiCad and run DRC before use.\n{out_pcb}"
                     )
-
-                    def _finish():
-                        n_seg, n_via = _apply_routed_copper_into_board(self.board, out_pcb, locked_net_names=locked)
-                        self.log_box.AppendText(
-                            f"Imported {n_seg} track segments and {n_via} vias into KiCad PCB Editor!\n"
-                        )
-                        self.run_btn.Enable()
-
-                    wx.CallAfter(_finish)
                 except Exception as exc:
                     self._log(f"ERROR: {exc}")
+                finally:
                     wx.CallAfter(self.run_btn.Enable)
+                    wx.CallAfter(self.close_btn.Enable)
 
             threading.Thread(target=_worker, daemon=True).start()
 
@@ -238,7 +205,7 @@ if wx is not None and pcbnew is not None:
         def defaults(self):
             self.name = "PF-CDRR + OctiEngine Autorouter"
             self.category = "Routing"
-            self.description = "Fast Apache-2.0 C++17 octilinear push-and-shove PCB router & ECO copilot."
+            self.description = "Create a separate routing preview for a bare board."
             self.show_toolbar_button = True
             icon = Path(__file__).resolve().parent / "icon.png"
             if icon.is_file():

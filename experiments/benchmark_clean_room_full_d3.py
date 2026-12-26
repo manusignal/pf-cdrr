@@ -19,7 +19,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PCBWORLD_ROOT = ROOT / "vendor" / "PCBWorld"
+PCBWORLD_ROOT = Path(os.environ.get("PCBWORLD_ROOT", ROOT / "vendor" / "PCBWorld")).resolve()
 DS_ROOT = PCBWORLD_ROOT / "var" / "datasets" / "PCBench" / "exacad_sorted_dsn"
 
 V32_SUMMARIES = {
@@ -63,6 +63,9 @@ print(json.dumps({{
 """
     env = os.environ.copy()
     env["KICAD_ENGINE_IPC"] = "0"
+    env["PYTHONPATH"] = os.pathsep.join(map(str, [PCBWORLD_ROOT / "build_rl/pcbnew/python/rl", PCBWORLD_ROOT, ROOT]))
+    if sys.platform == "darwin":
+        env["DYLD_LIBRARY_PATH"] = str(PCBWORLD_ROOT / "build_rl/kicad/KiCad.app/Contents/Frameworks")
     try:
         proc = subprocess.run(
             [sys.executable, "-c", code],
@@ -119,8 +122,8 @@ def main() -> None:
             bname = ent["board_id"]
             if bname not in ds_map:
                 m = [k for k in ds_map if k.startswith(bname[:5])]
-                if not m:
-                    continue
+                if len(m) != 1:
+                    raise ValueError(f"Missing or ambiguous input board {bname}")
                 bname = m[0]
             pcb, pro = ds_map[bname]
             out_pcb = boards_out / f"{tier}_{bname}_clean.kicad_pcb"

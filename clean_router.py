@@ -319,6 +319,7 @@ def parse_kicad_board_clean(pcb_path: Path, pro_path: Path | None = None) -> dic
 
     return {
         "raw_text": raw_text,
+        "existing_routes": any(_find_child(root, kind) is not None for kind in ("segment", "arc", "via")),
         "n_layers": n_layers,
         "hl_to_name": hl_to_name,
         "net_names": net_names,
@@ -582,7 +583,14 @@ def solve_clean_room(
     """Route a PCB 100% in clean-room C++17 (`pf_core` + `octi_engine`), ZERO KiCad calls."""
     t0 = time.monotonic()
     deadline = t0 + time_budget_s
+    outputs = [path.resolve() for path in (out_pcb_path, out_ses_path) if path is not None]
+    if len(set(outputs)) != len(outputs) or any(
+        path.resolve() in outputs for path in (pcb_path, pro_path) if path is not None
+    ):
+        raise ValueError("Use distinct input and output paths.")
     data = parse_kicad_board_clean(pcb_path, pro_path)
+    if data["existing_routes"]:
+        raise ValueError("OctiEngine requires an unrouted board. Use the PNS engine for existing copper.")
     x0, y0, w, h = data["bbox"]
     pad_m = 2.0
     n_layers = data["n_layers"]

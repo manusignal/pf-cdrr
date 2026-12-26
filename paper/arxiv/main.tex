@@ -1,262 +1,129 @@
-\documentclass[10pt,twocolumn]{article}
-
-\usepackage[margin=0.70in]{geometry}
-\usepackage{amsmath,amssymb}
-\usepackage{booktabs}
-\usepackage{graphicx}
-\usepackage{subcaption}
-\usepackage{xcolor}
-\usepackage{hyperref}
-\usepackage{microtype}
-\usepackage{algorithm}
-\usepackage{algpseudocode}
-\usepackage{enumitem}
-
-\hypersetup{
-  colorlinks=true,
-  linkcolor=teal!70!black,
-  citecolor=teal!70!black,
-  urlcolor=teal!70!black
-}
-
-\newcommand{\RepoURL}{https://github.com/manusignal/pf-cdrr}
-
-\title{\textbf{Breaking the 40\% Irreversibility Wall in Engine-Grounded PCB Routing: Reversible Macro-Action Tree Search and a Fast Zero-KiCad C++17 Kernel}}
-
-\author{
-  PF-CDRR Authors\\
-  \small Apache-2.0 Code, Live Copper Animations \& Air-Gapped ECO Release: \url{\RepoURL}
-}
-
+\documentclass[10pt,letterpaper]{article}
+\usepackage[hmargin=1.03in,vmargin=0.83in]{geometry}
+\usepackage{amsmath,booktabs,graphicx,xcolor,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={Reversible Search for Printed Circuit Board Routing},pdfauthor={ManuSignal Research Team}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\title{\vspace{-2em}\textbf{Reversible Search for Printed Circuit Board Routing}\\[5pt]
+\large Conflict-directed repair and a second, standalone routing engine}
+\author{ManuSignal Research Team\\\small\href{mailto:hello@manusignal.com}{hello@manusignal.com}}
 \date{}
-
 \begin{document}
 \maketitle
-
+\vspace{-2em}
 \begin{abstract}
-Engine-grounded printed circuit board (PCB) routing benchmarks (\textsc{PCBWorld}, \textsc{CADET}, \textsc{PW-MCTS}) shifted layout automation from synthetic grids onto continuous Design-Rule-Checked (DRC) CAD engines, yet exposed a stark performance cliff: even with reinforcement learning (\textsc{PPO}), frontier LLMs (\textsc{GPT-6 Astra}), fine-tuned demonstration policies (\textsc{CADET}), or classical \textsc{FreeRouting} ($1{,}800\,\text{s}$ cap), completion collapses on large multi-layer boards (\texttt{D3-C}: $2.0\%$ \textsc{PPO}@5, $28.5\%$ \textsc{FreeRouting}@1).
-
-We diagnose the root cause and prove a \textbf{three-tier reversibility hierarchy}: (1)~on a 30-board stratified \texttt{D3-C} causal ablation, \emph{irreversible one-pass routing} plateaus at $40.0\%\text{--}43.3\%$ \emph{even with exact gridless KiCad Push-and-Shove (PNS) and a global PathFinder planner}; (2)~introducing \emph{1-step monotonic reversible} \textbf{Conflict-Directed Rip-Up \& Localized Re-Solve (\textsc{PF-CDRR v3.2})} yields a \textbf{+46.7\,pp} leap to $86.7\%$ on the ablation and \textbf{604/677 (89.22\%)} Clean Pass across all 677 official \texttt{D3} boards ($78.77\%$ on \texttt{D3-C}); and (3)~introducing \textbf{\textsc{MACRO-MCTS}}---a formal Reversible Macro-Action Semi-MDP with progressive-widening UCB1 tree search over a 6-operator transactional grammar (\texttt{SWAP\_CHAIN\_STEP}, \texttt{LAYER\_FLIP\_BLOCKER}, \texttt{CONFLICT\_2HOP\_SOLVE}, \texttt{LOCAL\_PATCH\_CARVE}, \texttt{NECKDOWN\_SWAP}, \texttt{DANGLING\_SURGERY}) guided by an exact Topological Conflict Graph $G_c(s)$---rescues \textbf{11/38 (28.95\%)} of the hardest deadlocked \texttt{D3-C} near-miss boards (with \textbf{7/11 requiring multi-step depth 2--3 non-monotonic Kempe-chain or uphill-then-downhill trajectories} unreachable by any greedy 1-step solver), pushing \texttt{D3-C} to \textbf{241/292 (82.53\%)} and breaking 90\% across all 677 official \texttt{D3} boards at \textbf{615/677 (90.84\%, 0 crashes)}.
-
-Finally, to break the GPLv3 CAD-engine speed wall ($50\text{--}500\,\text{ms}$ per KiCad PNS call), we release \textbf{\texttt{octi\_engine}}, a 100\% Apache-2.0 zero-KiCad C++17 continuous-geometry push-and-shove kernel (6-deep spring-relaxation corridor shove, geometric T-junction-safe pruning, native coupled differential pairs, and in-memory 2-step Kempe swaps) evaluated across \textbf{all 677/677 boards (0 crashes)}: \textbf{97.98\%} in $0.020\,\text{s}$ on \texttt{D3-A} ($21.2\times$ faster than PNS, beating \textsc{CADET}@3 at $615\times$ lower latency), \textbf{88.81\%} in $1.59\,\text{s}$ on \texttt{D3-B} ($+9.0\,\text{pp}$ over \textsc{CADET}@3 at $30\times$ lower latency), and \textbf{58.22\%} in $18.7\,\text{s}$ on \texttt{D3-C} (\textbf{+9.8\,pp over \textsc{FreeRouting}@5} at $480\times$ lower latency) for \textbf{521/677 (76.96\%)} overall---beating every published 2026 baseline on every tier with zero KiCad---and compiling cleanly to a \textbf{240\,KB WebAssembly} browser router ($139\,\text{ms}$ on 150\,mm \texttt{D3-C} \texttt{0388}).
+On a two-layer STM32 board, one connection remained open. Removing nearby copper left two connections open, but allowed two further edits to complete the board. We investigate how often reversible repairs help a router recover from such situations. On 30 large boards, a global planner followed by one-pass KiCad routing completed 12 designs. Adding conflict-directed repair completed 26. Across 677 PCBWorld-Bench D3 boards, our initial pipeline completed 588. Longer retries added 16, then bounded tree search added 11 of 38 selected near misses. The resulting 615 passes (90.84\%) include 241 of 292 hard designs. A separate native C++ router, OctiEngine, completed 521 designs (76.96\%) under shorter routing budgets. We report board-level outcomes and distinguish connectivity and design-rule checks from engineering acceptance.
 \end{abstract}
 
-\section{Introduction}
-Real-world PCB routing embeds heterogeneous multi-terminal nets into continuous $45^\circ$ octilinear copper across $2\text{--}8+$ layers while satisfying exact manufacturing Design Rule Checks (DRC: per-netclass widths, clearances, rotated SMD/THT pads, drill-offset shapes, hole-to-hole spacing, and $135^\circ$/$180^\circ$ routing angles)~\cite{ozdal2007escape,yan2009bga,kicad_pns}. Recent benchmarks from LG AI Research---\textsc{PCBWorld}~\cite{pcbworld2026}, \textsc{CADET}~\cite{cadet2026}, and \textsc{PW-MCTS}~\cite{pwmcts2026}---established rigorous evaluation inside KiCad~9's production Push-and-Shove (PNS) router across 677 real open-source boards (\texttt{D3-A/B/C}, $6\text{--}2{,}103$ pads).
+\section{A reason to retain a worse intermediate board}
+A layout engineer may have to remove a working connection before routing a blocked pin. A program that keeps only edits that reduce the number of open connections discards such a move, even if the next edit could resolve the new obstruction. The challenge is to explore promising detours without undoing useful work across the entire board.
 
-However, existing learning and search paradigms hit three structural walls on \textsc{PCBWorld-Bench}:
-\begin{enumerate}[leftmargin=*,itemsep=2pt]
-  \item \textbf{The 40\% Irreversibility Wall:} Sequential RL (\textsc{PPO}@5: $2.0\%$ on \texttt{D3-C}) and LLM policies (\textsc{CADET}, \textsc{GPT-6 Astra}) commit copper irreversibly one segment or net at a time. Early traces across dense QFP/BGA breakouts create topological cut-sets that permanently seal later pins.
-  \item \textbf{The 1-Step Monotonicity Ceiling:} Even deterministic rip-up-and-reroute (\textsc{PF-CDRR v3.2}) stalls on coupled multi-net deadlocks when every 1-step repair leaves the unrouted edge count $u(s') \ge u(s)$, because escaping requires either a \emph{lateral Kempe-chain swap transfer} ($u(s')=u(s)$ onto an easier blocker) or a temporary \emph{uphill} local patch excision ($u(s') > u(s)$) before converging to $u=0$.
-  \item \textbf{The GPLv3 CAD-Engine Speed Wall:} Fine-grained tree search (\textsc{PW-MCTS}~\cite{pwmcts2026}) incurs $17.9\times$ wall-clock overhead because invoking GUI-coupled GPLv3 KiCad PNS takes $50\text{--}500\,\text{ms}$ per step, bottlenecking both RL rollouts and permissive commercial embedding.
-\end{enumerate}
+Consider board 0455. The recorded checkpoint had one open connection and two dangling copper features. A local cut near pin PB8 increased both counts. A second action changed the available escape paths around the reset net. A joint reroute around PC14 finished the design. Table~\ref{tab:path} records the successful sequence. It demonstrates that a temporary regression can be useful. It does not establish that this particular sequence was necessary.
 
-\paragraph{Contributions.} We resolve all three bottlenecks with four verified contributions:
-\begin{itemize}[leftmargin=*,itemsep=2pt]
-  \item \textbf{Reversible Macro-Action Semi-MDP \& \textsc{MACRO-MCTS}:} Grounded in temporal abstraction (Options)~\cite{sutton1999options}, UCT~\cite{kocsis2006uct,browne2012mcts}, and Kempe-chain reconfiguration~\cite{kempe1879}, we formulate multi-step deadlock resolution as progressive-widening UCB1 tree search over six transactionally reversible macro-actions guided by an exact Topological Conflict Graph $G_c(s)$. Across all 38 deadlocked \texttt{D3-C} near-miss boards (after $420\,\text{s}$ \textsc{PF-CDRR v3.2}), \textsc{MACRO-MCTS} rescues \textbf{11/38 (28.95\%)} to 100\% official KiCad~9.0.8 Clean Pass, with \textbf{7/11 requiring depth 2--3 non-monotonic paths} (including uphill $1u\!\to\!2u\!\to\!1u\!\to\!0u$ rescues).
-  \item \textbf{Full 677-Board SOTA ($>90\%$ Overall):} Combining \textsc{PF-CDRR v3.2} + \textsc{MACRO-MCTS} achieves \textbf{98.99\%} (\texttt{D3-A}, $0.73\,\text{s}$), \textbf{96.50\%} (\texttt{D3-B}, $4.16\,\text{s}$), and \textbf{82.53\%} (\texttt{D3-C}, $241/292$, $+54.0\,\text{pp}$ over \textsc{FreeRouting}@1 and $+34.1\,\text{pp}$ over \textsc{FreeRouting}@5) for \textbf{615/677 (90.84\%)} overall with $0$ crashes and shorter wirelength than human reference designs.
-  \item \textbf{Fast Zero-KiCad Apache-2.0 Kernel (\texttt{octi\_engine}) \& 240\,KB WebAssembly Build:} Evaluated across \textbf{677/677 boards (0 crashes)}, our standalone C++17 continuous push-and-shove kernel runs $5.4\times\text{--}21.2\times$ faster than KiCad PNS and \emph{beats every published 2026 baseline on every tier} with zero KiCad: \textbf{97.98\%} \texttt{D3-A} in $20\,\text{ms}$, \textbf{88.81\%} \texttt{D3-B} in $1.59\,\text{s}$ ($+9.0\,\text{pp}$ over \textsc{CADET}@3), and \textbf{58.22\%} \texttt{D3-C} in $18.7\,\text{s}$ ($+9.8\,\text{pp}$ over \textsc{FreeRouting}@5, $521/677 = \mathbf{76.96\%}$ overall). The exact same C++17 source compiles via Emscripten to a \textbf{240\,KB client-side WebAssembly router} ($139\,\text{ms}$ on 150\,mm \texttt{0388}) and ships as a 1-click KiCad~9 Action Plugin.
-  \item \textbf{Neuro-Symbolic Reality Check \& Audited Specctra ECO:} We expose routing-order confounding bias ($+0.985$ rank weight; $0.844\!\to\!0.807$ de-confounded CV AUC across 45 disjoint boards, $1{,}893$ nets) and verify a natural-language ECO constraint copilot with $0\,\text{nm}$-locked Specctra \texttt{.ses} round-trips on 4-layer 311--795-pin boards and $0.213\,\text{s}$ blind \texttt{.dsn}$\to$\texttt{.ses} routing.
-\end{itemize}
-
-\section{Related Work}
-\paragraph{Classical PCB \& VLSI Routing.} Maze routing~\cite{lee1961}, A*~\cite{hart1968astar}, weighted A*~\cite{pohl1970weighted}, and detour-number search~\cite{hadlock1975} laid the foundation for single-net pathfinding, while rip-up-and-reroute~\cite{nair1987,shin1987mighty} and PathFinder negotiated congestion~\cite{pathfinder1995} enabled multi-net routability. In VLSI physical design, modern academic routers such as \textsc{FastRoute}~\cite{pan2006fastroute}, \textsc{Dr.~CU}~\cite{chen2019drcu}, \textsc{CUGR}~\cite{liu2020cugr}, \textsc{TritonRoute}~\cite{kahng2021tritonroute}, \textsc{GAMER}~\cite{lin2021gamer}, and \textsc{OpenROAD}~\cite{kahng2021openroad} achieve high speed on regular Manhattan track grids. By contrast, real-world PCBs require gridless $45^\circ$ octilinear continuous geometry with heterogeneous pad/via clearances, BGA escape flows~\cite{ozdal2007escape,yan2009bga}, and rubber-band / push-and-shove topological deformation~\cite{dai1991surf,kicad_pns,freerouting}.
-
-\paragraph{AI, RL, Search \& Agents for Chip/PCB Design.} Deep reinforcement learning transformed macro placement (\textsc{AlphaChip}~\cite{mirhoseini2021alphachip}) and spurred learned global routers~\cite{liao2020deeprouting} and ML-for-EDA benchmarks (\textsc{CircuitNet}~\cite{chai2022circuitnet}). Domain-adapted LLMs (\textsc{ChipNeMo}~\cite{liu2023chipnemo}) and autonomous EDA agents (\textsc{ChatEDA}~\cite{wu2024chateda}) excel at script generation and constraint orchestration, while \textsc{PCBWorld}~\cite{pcbworld2026}, \textsc{CADET}~\cite{cadet2026}, and \textsc{PW-MCTS}~\cite{pwmcts2026} brought RL, SFT, and MCTS directly onto KiCad's continuous DRC engine. Unlike \textsc{PW-MCTS}---which searches low-level routing waypoints inside KiCad PNS---our \textsc{MACRO-MCTS} elevates tree search~\cite{kocsis2006uct,browne2012mcts,silver2017alphago,yao2023tot} onto \emph{temporally extended, transactionally reversible topological macro-actions}~\cite{sutton1999options}, collapsing the branching factor from thousands of coordinates to $\le 18$ conflict-directed structural edits.
-
-\section{Problem Formulation \& Method}
-
-\subsection{Continuous Routing \& Topological Cut-Set Traps}
-Given a multi-layer board $B = (\mathcal{L}, \mathcal{P}, \mathcal{N}, \mathcal{E}_{\text{edge}}, \mathcal{R})$ with copper layers $\mathcal{L}=\{1,\dots,L\}$, static pads $\mathcal{P}$ (rotated OBBs/ovals/circles with drill offsets and per-pad netclass clearances), netlist $\mathcal{N}$, board outline $\mathcal{E}_{\text{edge}}$, and per-net design rules $\mathcal{R}(n)=(w_n, c_n, d^{\text{via}}_n, d^{\text{drill}}_n)$, routing seeks octilinear copper segments $S_n$ and vias $V_n$ connecting all pads of each $n\in\mathcal{N}$ such that the continuous DRC predicate $\mathcal{D}(B, \bigcup_n (S_n, V_n)) = 0$ (zero shorts, clearance, hole, edge, dangling, or non-$135^\circ/180^\circ$ corner violations).
-
-In sequential one-pass routing along order $\pi=(n_1,\dots,n_M)$, committing $(S_{n_i}, V_{n_i})$ shrinks the continuous free space $\mathcal{F}_{i} = \mathcal{F}_{i-1} \setminus \text{Inflate}(S_{n_i}, V_{n_i})$. A \emph{topological cut-set trap} occurs when an unrouted net $n_k$ ($k>i$) has terminals separated into disconnected components of $\mathcal{F}_i$, even though a valid joint embedding exists. Because no forward local action on $\mathcal{F}_i$ can bridge a cut-set without violating $\mathcal{D}$, \emph{any} irreversible one-pass policy is structurally bounded (visualized directly on real 4-layer copper in Figure~\ref{fig:copper_forensics}).
-
-\subsection{Tier 2: PF-CDRR Two-Level Reversible Architecture}
-\textbf{PF-CDRR} (Algorithm~\ref{alg:pfcdrr}) decouples \emph{global negotiated-congestion topology planning} in C++17 (\texttt{pf\_core}) from \emph{exact continuous realization} (KiCad~9 PNS or our zero-KiCad \texttt{octi\_engine}):
-\begin{itemize}[leftmargin=*,itemsep=1.5pt]
-  \item \textbf{Stage 1 (C++17 PathFinder, $4\text{--}650\,\text{ms}$):} Negotiates all ratsnest edges for up to 22 iterations~\cite{pathfinder1995} with same-net $0.4\times$ Steiner sharing discount, outputting de-congested 2.5D corridors and wide-net-promoted bottleneck order $\pi$.
-  \item \textbf{Stage 2 (Hotspot-Free Realization):} $O(\text{new})$ incremental copper sync, per-net netclass inflation $(r_{\text{tr}}, r_{\text{via}})$, and removal of KiCad's \texttt{engine.finish()} ($44\%$ hotspot) from inner loops cut PNS runtime by $>2\times$.
-  \item \textbf{Stage 3 (1-Step Monotonic Frontier CD-RR):} Focuses solely on unrouted cut-sets via axial fine-pitch pad escape, soft-obstacle ghost A* min-cut blocker attribution, surgical local cuts for large power nets ($>45$ segs), deferred-DRC screening ($5\times\text{--}10\times$ speedup), localized multi-net PathFinder re-negotiation, and history-preserving restarts.
-\end{itemize}
-
-\begin{algorithm}[t]
-\caption{PF-CDRR + MACRO-MCTS Reversible Routing}
-\label{alg:pfcdrr}
-\begin{algorithmic}[1]
-\Require Board $B$, budget $T$, backend $\in\{\text{PNS}, \texttt{octi}\}$
-\State \textbf{Tier 2 (\textsc{PF-CDRR v3.2}):} Run C++ PathFinder $\to$ continuous realization $\to$ 1-step monotonic CD-RR + restarts $\to B_{\text{v3.2}}$
-\If{$\mathcal{D}(B_{\text{v3.2}}) = 0$ and $u(B_{\text{v3.2}})=0$} \Return $B_{\text{v3.2}}$ \EndIf
-\State \textbf{Tier 3 (\textsc{MACRO-MCTS}):} Initialize search tree $\mathcal{T}$ with lossless checkpoint $s_0 \gets \text{Checkpoint}(B_{\text{v3.2}})$
-\While{budget remains and $\neg\text{CleanPass}(s^*)$}
-  \State Extract exact Conflict Graph $G_c(s)$ via soft-obstacle A* + proximity walls
-  \State \textbf{Select} node $s \in \mathcal{T}$ via Progressive-Widening UCB1 (descend when $|\text{ch}(s)| \ge \lfloor (N(s)+1)^{0.55}\rfloor$)
-  \State \textbf{Expand} highest-prior untried $a \in \mathcal{A}_{\text{macro}}(G_c(s))$ from restored checkpoint $\text{Restore}(s)$
-  \State Verify strict DRC legality once at macro-action end; reject \& rollback if non-unconnected DRC worsens
-  \State Accept $s'$ into $\mathcal{T}$ if strictly improved \textbf{OR} novel non-monotonic Kempe/uphill state ($u(s')\le u(s)+1$, target net $u$ cleared, novel unrouted signature $\sigma(s')$)
-  \State \textbf{Backpropagate} potential $V(s')$ up $\mathcal{T}$
-\EndWhile
-\State \Return $\text{Restore}(s^*)$ with guarded dangling cleanup
-\end{algorithmic}
-\end{algorithm}
-
-\subsection{Tier 3: Reversible Macro-Action Semi-MDP (\textsc{MACRO-MCTS})}
-When 1-step monotonic CD-RR stalls on a coupled multi-net deadlock, every single-net rip-up either leaves $u(s') = u(s)$ (transferring blockage to another net) or temporarily raises $u(s') > u(s)$. We formalize deadlock escape as a \textbf{Reversible Macro-Action Semi-MDP} $(\mathcal{S}, \mathcal{A}_{\text{macro}}, \mathcal{T}_{\text{chk}}, V)$~\cite{sutton1999options}:
-\begin{itemize}[leftmargin=*,itemsep=1.5pt]
-  \item \textbf{State \& Exact Topological Conflict Graph $G_c(s)$:} Each node $s$ stores a lossless engine checkpoint $\text{cp}(s)$ plus the directed blocker graph $G_c(s) = (V_{\text{net}}, E_c)$, where edge $u \!\to\! v$ carries weight $w_{\text{A*}}(u,v)$ computed by running C++ soft-obstacle ghost A* through live copper (separating true min-cut walls from incidental proximity neighbors) and recording exact crossing coordinates $\mathcal{C}_{u}$.
-  \item \textbf{Six Transactionally Reversible Macro-Actions $\mathcal{A}_{\text{macro}}$:}
-    (1)~\texttt{SWAP\_CHAIN\_STEP}$(u,v)$: rips blocker $v$ (locally at $\mathcal{C}_u$ if $>55$ segs), routes $u$ first, then re-routes $v$---explicitly admitting \emph{non-monotonic lateral Kempe-chain transfers}~\cite{kempe1879} where $u$ clears and $v$ becomes the new unrouted net for depth $d\!+\!1$;
-    (2)~\texttt{LAYER\_FLIP\_BLOCKER}$(u,v)$: injects localized congestion repulsion on $v$'s dominant layer around $\mathcal{C}_u$ so $v$ migrates to an alternate copper layer and opens a planar bridge for $u$;
-    (3)~\texttt{CONFLICT\_2HOP\_SOLVE}$(u, K)$: rips $u$ together with its top-$K$ min-cut blockers ($K\!\in\!\{2,3,4,7\}$) and runs joint C++ PathFinder re-negotiation with perturbed via cost;
-    (4)~\texttt{LOCAL\_PATCH\_CARVE}$(u, r)$: excises all copper within radius $r\!\in\!\{3.5, 5.8, 8.5\}\,\text{mm}$ of $u$'s terminals and $\mathcal{C}_u$, routes $u$ directly through the carved window, and heals severed patches (explicitly permitting temporary \emph{uphill} transitions $u(s') = u(s)+1$);
-    (5)~\texttt{NECKDOWN\_SWAP}$(u, \{v_1,v_2\})$: pairs blocker rip with DRC-verified fine-pitch track/via neck-down on wide nets; and
-    (6)~\texttt{DANGLING\_SURGERY}$(u)$: matches promoted dangling-copper DRC codes $\{12,13,37\}$ by both UUID and spatial coordinates (including orphan \texttt{net\_code=0} stubs) for surgical excision.
-  \item \textbf{Progressive-Widening UCB1 \& Tabu Signatures:} Standard UCT exhausts all $\le 18$ depth-0 actions before probing depth~2. Using progressive widening (descend into expandable children once $|\text{ch}(s)| \ge \lfloor(N(s)+1)^{0.55}\rfloor$) with potential $V(s) = -100 u(s) - 40 e_{\text{drc}}(s) - 15 d_{\text{dang}}(s) - 1.5 |E_c(s)| - 0.02 n_{\text{via}}(s)$ and unrouted-net-set hashing $\sigma(s) = \text{frozenset}(U(s))$ prevents cycles while immediately exploring depth 2--4 Kempe chains.
-\end{itemize}
-
-\subsection{Zero-KiCad Apache-2.0 Kernel (\texttt{octi\_engine}) \& WebAssembly}
-To eliminate GPLv3 KiCad runtime dependence and provide a sub-second continuous environment for AI-for-EDA research, we built \texttt{octi\_engine.cpp} ($\sim 2{,}280$ LOC clean-room C++17):
-(1)~an exact $2.0\,\text{mm}$ generation-stamped spatial-hash continuous DRC oracle covering rotated OBB/oval/circle pads, KiCad \texttt{(drill (offset ox oy))} copper shifts, per-pad netclass clearances, full-stack/HDI blind microvia spans, and \texttt{Edge.Cuts} clearance;
-(2)~weighted local-window octilinear A* ($\Delta\!\in\![0.09,0.50]\,\text{mm}$, $h$-weight $1.45\text{--}2.10$)~\cite{pohl1970weighted} with off-grid $45^\circ$ pad-entry elbows, $135^\circ$ turn preference, axial escape stems (committed for both segment and via touches), and native coupled differential-pair routing (\texttt{route\_diff\_pair\_clean});
-(3)~transactional \texttt{UndoLog} cascading \textbf{6-deep continuous multi-track spring-relaxation corridor shove}~\cite{dai1991surf} (sorting colliding parallel bundles outermost-first and cascading via-into-track shoves) plus surgical local cross-layer detours and in-memory 2-step non-monotonic Kempe-chain swaps; and
-(4)~geometrically exact T-junction-safe dangling-stub pruning and DRC-verified $135^\circ$ corner mitering for \texttt{check\_angle=45} compliance. Because \texttt{octi\_engine.cpp} has zero external dependencies, compiling it with Emscripten yields a \textbf{240\,KB client-side WebAssembly binary} (\texttt{octi\_engine.wasm}) capable of routing 150\,mm \texttt{D3-C} board \texttt{0388\_piezo} to $74/74$ ($100\%$) in $139\,\text{ms}$ directly inside a browser.
-
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=\textwidth]{figures/fig_macro_mcts_copper_rescue.png}
-  \caption{\textbf{Multi-Step Non-Monotonic Deadlock Rescue by \textsc{MACRO-MCTS} on Real PCB Copper} (rendered directly from saved depth checkpoints). \emph{Top Row (\texttt{0455\_STM32F373\_LQFP48}, 2L, 129p):} After 420\,s \textsc{PF-CDRR v3.2} stalls on pin \texttt{PB8} ($1u,2d$), Depth~1 \texttt{LOCAL\_PATCH\_CARVE} makes an \emph{uphill} transition ($1u\!\to\!2u,8d$) that every greedy 1-step solver rejects; Depth~2 \texttt{NECKDOWN\_SWAP} transfers blockage to \texttt{PC14} ($1u,7d$); Depth~3 \texttt{CONFLICT\_2HOP\_SOLVE} resolves all 4 coupled nets to \textbf{100\% Clean Pass (0 DRV)}. \emph{Bottom Row (\texttt{0620\_memsarray}, 4L, 311p):} Heterogeneous 3-macro chain (\texttt{LAYER\_FLIP\_BLOCKER} $\to$ \texttt{SWAP\_CHAIN\_STEP} $\to$ \texttt{DANGLING\_SURGERY}) resolves a 4-layer deadlock in $20.1\,\text{s}$.}
-  \label{fig:mcts_rescue}
-\end{figure*}
-
-\section{Experimental Evaluation}
-
-\subsection{Standard Evaluation Protocol}
-We evaluate across all \textbf{677 official boards} of \textsc{PCBWorld-Bench} \texttt{D3} (99 \texttt{D3-A}, 286 \texttt{D3-B}, 292 \texttt{D3-C}; $2\text{--}8$ layers, $6\text{--}2{,}103$ pads) from bare unrouted \texttt{.kicad\_pcb} files in fresh process-isolated subprocesses on an Apple Silicon 12-core CPU (8 workers, zero GPU). Every board---including all 677 outputs of our zero-KiCad \texttt{octi\_engine} and all 38 \textsc{MACRO-MCTS} runs---is scored independently by \textsc{PCBWorld}'s unmodified post-hoc KiCad~9.0.8 evaluator (\texttt{eval.metrics.evaluate\_one}, \texttt{check\_angle=45}). Strict Clean Pass requires $\text{routability}=1.0$ and $0$ DRC errors or promoted warnings (codes $\{12,13,37\}$); every timeout or crash counts as $0$ in the full-tier denominator.
-
-\begin{table*}[t]
-\centering
-\caption{Full 677-board evaluation across all official \textsc{PCBWorld-Bench} \texttt{D3} boards (unmodified KiCad~9.0.8 DRC, \texttt{check\_angle=45}, \textbf{677/677 ok, 0 crashes} for both \texttt{octi\_engine} and \textsc{PF-CDRR + MACRO-MCTS}) vs.\ published 2026 baselines~\cite{pcbworld2026,cadet2026}.}
-\label{tab:full_d3}
-\setlength{\tabcolsep}{4pt}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}llrrrrrrr@{}}
+\begin{center}
+\begin{tabular}{llrr}
 \toprule
-\textbf{Tier} & \textbf{Method} & \textbf{Cap} & \textbf{Strict Clean Pass} & \textbf{Mean Rout.} & \textbf{Mean WL} & \textbf{Mean Vias} & \textbf{Mean Time} & \textbf{Speedup vs.\ PNS} \\
+Step & Operation and target & Open connections & Dangling features\\
 \midrule
-\texttt{D3-A} ($n=99$) & \textsc{CADET}@1 / @3~\cite{cadet2026} & --- & 89.5\% / 96.3\% & --- & --- & --- & 4.2\,s / 12.3\,s & --- \\
-\texttt{D3-A} ($n=99$) & \textbf{Zero-KiCad \texttt{octi\_engine v3} (Apache-2.0)} & 15\,s & 97/99 (\textbf{97.98\%}) & \textbf{100.0\%} & \textbf{146.7\,mm} & 2.71 & \textbf{0.020\,s} & \textbf{21.2$\times$} \\
-\texttt{D3-A} ($n=99$) & \textbf{PF-CDRR v3.2 (KiCad PNS)} & 30\,s & \textbf{98/99 (98.99\%)} & 99.78\% & 149.0\,mm & \textbf{1.27} & 0.73\,s & 1.0$\times$ \\
-\midrule
-\texttt{D3-B} ($n=286$) & \textsc{GPT-6 Astra} / \textsc{CADET}@1 / @3~\cite{cadet2026} & --- & 56.0\% / 67.2\% / 79.8\% & --- & --- & --- & 491.7 / 15.5 / 47.6\,s & --- \\
-\texttt{D3-B} ($n=286$) & \textsc{FreeRouting}@5~\cite{pcbworld2026} & --- & 76.5\% & --- & --- & --- & --- & --- \\
-\texttt{D3-B} ($n=286$) & \textbf{Zero-KiCad \texttt{octi\_engine v3} (Apache-2.0)} & 25\,s & 254/286 (\textbf{88.81\%}) & 99.43\% & \textbf{475.6\,mm} & 13.36 & \textbf{1.59\,s} & \textbf{7.2$\times$} \\
-\texttt{D3-B} ($n=286$) & \textbf{PF-CDRR v3.2 (KiCad PNS)} & 45\,s & \textbf{276/286 (96.50\%)} & \textbf{99.66\%} & 499.9\,mm & \textbf{8.08} & 4.16\,s & 1.0$\times$ \\
-\midrule
-\texttt{D3-C} ($n=292$) & \textsc{PPO}@5 / \textsc{KRT}~\cite{pcbworld2026} & --- & 2.0\% / 8.2\% & --- & --- & --- & --- & --- \\
-\texttt{D3-C} ($n=292$) & \textsc{FreeRouting}@1 / @5~\cite{pcbworld2026} & 1,800\,s & 28.5\% / 48.4\% & --- & --- & --- & $\le 1{,}800$ / $9{,}000$\,s & --- \\
-\texttt{D3-C} ($n=292$) & \textbf{Zero-KiCad \texttt{octi\_engine v3} (Apache-2.0)} & 45\,s & 170/292 (\textbf{58.22\%}) & 96.21\% & \textbf{1,484.7\,mm} & 43.85 & \textbf{18.73\,s} & \textbf{5.4$\times$} \\
-\texttt{D3-C} ($n=292$) & \textbf{PF-CDRR v3.2 Single (Tier 2)} & 120\,s & 214/292 (73.29\%) & 97.40\% & 1,964.4\,mm & 55.47 & 49.26\,s & 1.0$\times$ \\
-\texttt{D3-C} ($n=292$) & \textbf{PF-CDRR v3.2 Anytime (Tier 2)} & $\le 420$\,s & 230/292 (78.77\%) & 97.74\% & --- & --- & 105.63\,s & --- \\
-\texttt{D3-C} ($n=292$) & \textbf{+ \textsc{MACRO-MCTS} Rescue (Tier 3)} & $+90$\,s & \textbf{241/292 (82.53\%)} & \textbf{97.92\%} & --- & --- & +8.5\,s avg & --- \\
-\midrule
-\textbf{All \texttt{D3} ($n=677$)} & \textbf{Zero-KiCad \texttt{octi\_engine v3} (677/677 ok)} & 15--45\,s & \textbf{521/677 (76.96\%)} & 98.12\% & --- & --- & \textbf{8.75\,s} & \textbf{5.4--21.2$\times$} \\
-\textbf{All \texttt{D3} ($n=677$)} & \textbf{PF-CDRR v3.2 + \textsc{MACRO-MCTS} (677/677 ok)} & --- & \textbf{615/677 (90.84\%)} & \textbf{98.93\%} & --- & --- & --- & --- \\
+0 & Stalled checkpoint & 1 & 2\\
+1 & Local cut near PB8 & 2 & 8\\
+2 & Narrow trace and swap near NRST & 1 & 7\\
+3 & Joint reroute around PC14 & 0 & 0\\
 \bottomrule
-\end{tabular}%
-}
-\end{table*}
+\end{tabular}
+\refstepcounter{table}\label{tab:path}
 
-\subsection{Full 677-Board Results \& 38-Board \textsc{MACRO-MCTS} Rescue}
-Table~\ref{tab:full_d3} reports complete 677-board performance across all three reversibility tiers:
-\begin{itemize}[leftmargin=*,itemsep=2pt]
-  \item \textbf{Tier 2 (\textsc{PF-CDRR v3.2}):} Achieves \textbf{98.99\%} on \texttt{D3-A} ($0.73\,\text{s}$, $12.4\%$ shorter WL than $170\,\text{mm}$ human reference), \textbf{96.50\%} on \texttt{D3-B} ($4.16\,\text{s}$, $13.1\%$ shorter than $575\,\text{mm}$ human; mathematical worst-case floor $\ge 93.62\%$ on \textsc{CADET}'s 141-board test split), and \textbf{73.29\% / 78.77\%} on \texttt{D3-C} ($210/256=82.03\%$ 2L, $20/35=57.14\%$ 4L).
-  \item \textbf{Tier 3 (\textsc{MACRO-MCTS} on all 38 Deadlocked \texttt{D3-C} Near-Misses):} Starting directly from the 38 stalled \textsc{PF-CDRR v3.2} checkpoints ($\text{routability}\ge 0.95$ after $\le 420\,\text{s}$), \textsc{MACRO-MCTS} ($90\,\text{s}$ cap, depth $\le 4$, 8 workers, $6.6\,\text{min}$ total wall-clock) rescues \textbf{11/38 (28.95\%)} to verified 100\% KiCad~9.0.8 Clean Pass, elevating \texttt{D3-C} from $78.77\%\!\to\!\mathbf{82.53\%}$ ($219/256=85.55\%$ 2L, $22/35=62.86\%$ 4L) and all-677 \texttt{D3} from $89.22\%\!\to\!\mathbf{90.84\%}$ (\textbf{615/677}). Critically, \textbf{7 of the 11 rescues (63.6\%) required multi-step depth 2--3 non-monotonic paths} (Table~\ref{tab:mcts_trajs} and Figure~\ref{fig:mcts_rescue}), and all 6 macro-action operators participated in winning sequences.
-  \item \textbf{Zero-KiCad \texttt{octi\_engine v3} (677/677 ok, 0 crashes):} Our 6-deep continuous bundle push-and-shove, geometric T-junction-safe stub pruning, via-aware axial escape commit, and in-memory 2-step Kempe swaps jump overall 677-board Clean Pass by \textbf{+10.19\,pp} ($452\!\to\!\mathbf{521/677 = 76.96\%}$, $98.12\%$ mean routability, $8.75\,\text{s}$ mean)---beating \emph{every} published 2026 baseline on every tier with zero KiCad: \textbf{97.98\%} on \texttt{D3-A} in \textbf{20\,ms} ($21.2\times$ faster than PNS, $615\times$ faster than \textsc{CADET}@3), \textbf{88.81\%} on \texttt{D3-B} in \textbf{1.59\,s} ($+9.0\,\text{pp}$ over \textsc{CADET}@3 at $30\times$ lower latency), and \textbf{58.22\%} on \texttt{D3-C} in \textbf{18.7\,s} ($+14.4\,\text{pp}$ over v2, \textbf{+9.8\,pp over \textsc{FreeRouting}@5} at $480\times$ lower latency; 4L \texttt{D3-C} nearly doubled from $22.9\%\!\to\!\mathbf{40.0\%}$).
-\end{itemize}
+\small Table \thetable. A three-step repair recorded on board 0455. The final design passed the evaluator.
+\end{center}
 
-\begin{table*}[t]
-\centering
-\caption{Verified multi-step non-monotonic rescue trajectories discovered by \textsc{MACRO-MCTS} on deadlocked \texttt{D3-C} boards that \textsc{PF-CDRR v3.2} failed after $420\,\text{s}$ (all 11 rescued boards pass unmodified KiCad~9.0.8 DRC with $0$ errors/promoted warnings).}
-\label{tab:mcts_trajs}
-\setlength{\tabcolsep}{4pt}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}llrrrl@{}}
+Classical routing methods include maze search~\cite{lee1961}, heuristic path search~\cite{hart1968astar} and negotiated congestion~\cite{pathfinder1995}. Our implementation combines these ideas with a search over edits to actual routed geometry. PCBWorld~\cite{pcbworld2026} provides the KiCad environment and benchmark. We ask how many additional boards pass at each stage and which failures persist.
+
+\newpage
+\section{Routing and reversible repair}
+\textbf{Initial routing.} PF-CDRR uses a multilayer grid to propose routes. Repeated planning penalizes congested regions. A route on the grid can still fail near a pad or via because the physical geometry has finer resolution. KiCad's push-and-shove router (PNS) realizes the proposed connections. We try direct paths and pad escapes and record failures for repair.
+
+\textbf{Conflict-directed repair.} For an unresolved connection we probe paths with a penalty for crossing occupied regions. The nets encountered by these probes and nearby traces provide candidate blockers. We remove selected traces, attempt the target route, and reconnect affected nets. A checkpoint lets the engine discard an unsuccessful edit. A final cleanup pass addresses dangling copper. The blocker graph is a heuristic view of congestion. It can miss useful interactions.
+
+\textbf{Tree search.} When repair stalls, MACRO-MCTS stores a copper checkpoint at each retained node. Actions can exchange a blocked net with a neighbor, encourage a layer change, reroute a group of nearby nets, carve a local patch, narrow a trace during a swap, or remove dangling copper. We rebuild connectivity after restoring a checkpoint and probe for new conflicts after each valid action.
+
+For a candidate state $s$, let $u$ count unresolved edges, $e$ count additional errors other than unconnected items relative to the root, $d$ count dangling features, $c$ count directed blocker relations from path probes, and $v$ count vias. The implementation uses the empirical score
+\[
+ V(s)=-100u-40e-15d-1.5c-0.02v .
+\]
+We use this score to prioritize exploration. An independent evaluation of the exported board decides whether a run passes.
+
+A branch can retain an improved incumbent or a move that clears its target while increasing $u$ by at most one. For the latter, we require a previously unseen set of open nets or a score improvement exceeding one point for that set. This coarse signature can merge distinct geometries. A node improves the incumbent if it reduces $u$, or at equal $u$ reduces $d$ or increases the score by more than two points.
+
+Following the tree selection principle of Kocsis and Szepesv\'ari~\cite{kocsis2006uct}, we rank expandable children by
+\[
+ \overline V_i + 18\sqrt{\frac{\log(N+2)}{1+N_i}} ,
+\]
+where $N$ and $N_i$ are parent and child visit counts. The widening threshold is $\max(1,\lfloor(N+1)^{0.55}\rfloor)$. A valid action backs up the measured state score. Invalid actions back up the parent score minus 50. We use no learned value function in the reported pipeline. The final stage used depth four and a limit of 48 nodes.
+
+\textbf{Standalone routing.} OctiEngine uses a spatial index, continuous collision tests, octilinear path search and local push-and-shove operations. It can undo speculative changes to nearby traces. The native experiment uses the C++ engine through Python and calls KiCad separately for scoring. The browser demonstration runs a WebAssembly build with its own control loop on sample boards. The native scores do not measure that demonstration.
+
+\newpage
+\section{Evaluation on PCBWorld-Bench D3}
+We used the 99 easy, 286 medium and 292 hard board IDs in the D3 configuration's training lists. The named test lists are subsets of these lists. We developed the method on this corpus and report full-corpus results. No estimate of performance on a previously unseen population follows from these runs.
+
+The input to each initial run is an unrouted board with fixed placement. We evaluated the resulting board with KiCad 9.0.8 through PCBWorld's \texttt{evaluate\_one}, using \texttt{pcbworld\_reward} and the 45-degree check. A pass requires routability of at least one and zero errors including promoted violations (codes 12, 13 and 37). A failed process counts as a failed board.
+
+\begin{center}
+\begin{tabular}{lrrrr}
 \toprule
-\textbf{Board (Layers, Pins)} & \textbf{Initial State} & \textbf{Depth} & \textbf{Time} & \textbf{Trajectory Type} & \textbf{Winning Reversible Macro-Action Sequence} \\
+Method & Easy & Medium & Hard & All pass counts\\
 \midrule
-\texttt{0455\_STM32F373} (2L, 129p) & $1u, 2d$ & 3 & 76.9\,s & \textbf{Uphill} ($1u\!\to\!2u\!\to\!1u\!\to\!0u$) & \texttt{LOCAL\_PATCH\_CARVE(PB8)} $\to$ \texttt{NECKDOWN\_SWAP(NRST)} $\to$ \texttt{CONFLICT\_2HOP\_SOLVE(PC14)} \\
-\texttt{0534\_Driverino} (2L, 177p) & $1u, 0d$ & 3 & 14.3\,s & \textbf{Uphill} ($1u\!\to\!2u\!\to\!1u\!\to\!0u$) & \texttt{CONFLICT\_2HOP\_SOLVE(/SLEEP)} $\to$ \texttt{SWAP\_CHAIN(/FAULT)} $\to$ \texttt{SWAP\_CHAIN(/DRVOFF)} \\
-\texttt{0620\_memsarray} (4L, 311p) & $2u, 2d$ & 3 & 20.1\,s & \textbf{4L Heterog.} ($2u\!\to\!1u\!\to\!0u,2d\!\to\!0$) & \texttt{LAYER\_FLIP(CLK,PRU0\_15)} $\to$ \texttt{SWAP\_CHAIN(MIC\_B)} $\to$ \texttt{DANGLING\_SURGERY(MIC601)} \\
-\texttt{0503\_WS2811LED} (2L, 155p) & $1u, 0d$ & 2 & \textbf{0.9\,s} & \textbf{Kempe Swap} ($1u\!\to\!1u\!\to\!0u$) & \texttt{SWAP\_CHAIN(Pad44,/SCK)} $\to$ \texttt{SWAP\_CHAIN(/SCK,/RESET)} \\
-\texttt{0502\_MYS-PMS7003} (2L, 155p) & $1u, 0d$ & 2 & 6.6\,s & \textbf{Carve + Swap} ($1u\!\to\!1u,4d\!\to\!0$) & \texttt{LOCAL\_PATCH\_CARVE(D5\_PWM)} $\to$ \texttt{SWAP\_CHAIN(D9\_A3,D5\_PWM)} \\
-\texttt{0487\_NunchukRF} (2L, 145p) & $1u, 0d$ & 2 & 88.8\,s & \textbf{2-Hop Layer Flip} ($1u\!\to\!1u\!\to\!0$) & \texttt{LAYER\_FLIP(CHUK\_BT\_C,GND)} $\to$ \texttt{LAYER\_FLIP(GND,VCC)} \\
-\texttt{0639\_pwm-2420} (2L, 387p) & $1u, 0d$ & 2 & 63.7\,s & \textbf{Kempe Swap} ($1u\!\to\!1u\!\to\!0u$) & \texttt{SWAP\_CHAIN(TEMP\_INT,USB\_DIS)} $\to$ \texttt{SWAP\_CHAIN(USB\_DIS,I2C1\_SCL)} \\
-\texttt{0513, 0541, 0592, 0601} (2L/4L) & $0\text{--}1u, 0\text{--}2d$ & 1 & 0.6--6.9\,s & Direct Macro (4 boards) & \texttt{SWAP\_CHAIN} (\texttt{0513, 0601}), \texttt{LAYER\_FLIP} (\texttt{0541}), \texttt{DANGLING\_SURGERY} (\texttt{0592}) \\
+OctiEngine, native & 97 & 254 & 170 & 521/677 (76.96\%)\\
+PF-CDRR, first run & 98 & 276 & 214 & 588/677 (86.85\%)\\
+After longer retries & 98 & 276 & 230 & 604/677 (89.22\%)\\
+After MACRO-MCTS & 98 & 276 & 241 & 615/677 (90.84\%)\\
 \bottomrule
-\end{tabular}%
-}
-\end{table*}
+\end{tabular}
 
-\subsection{Causal Ablation \& Real PCB Copper Forensics}
-Table~\ref{tab:ablation} isolates the causal effect of reversibility on 30 stratified \texttt{D3-C} boards: one-pass irreversible routing saturates at $43.3\%$ (\texttt{greedy\_pns}) and $40.0\%$ (\texttt{pf\_plus\_pns}), whereas Stage~3 \texttt{CD-RR} leaps to \textbf{86.7\% (+46.7\,pp)}. Figure~\ref{fig:copper_forensics} visualizes this exact failure mode on real multi-layer copper: on 4-layer 450-pad \texttt{0621\_eeg} and 150\,mm 2-layer \texttt{0388\_piezo}, one-pass routing traps pins behind early traces (magenta X markers), whereas \textsc{PF-CDRR} and zero-KiCad \texttt{octi\_engine} ($0.94\,\text{s}$ on \texttt{0388}) clear the cut-sets to $0$ DRC errors.
+\small Table 2. Each of the last two rows retains earlier successes and adds newly solved boards.
+\end{center}
 
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=\textwidth]{figures/compare_0621_4L_zoom_closeup.png}\\[4pt]
-  \includegraphics[width=\textwidth]{figures/compare_0388_2L_piezo.png}
-  \caption{\textbf{Real PCB Copper Failure Forensics} (rendered from routed \texttt{.kicad\_pcb} files: \texttt{F.Cu} red, \texttt{In1} gold, \texttt{In2} teal, \texttt{B.Cu} blue, magenta X = KiCad~9.0.8 DRC failure). \emph{Top:} $30\times 24\,\text{mm}$ zoom of 4L 450-pad \texttt{0621\_eeg} TQFP breakout. \emph{Bottom:} Full 150\,mm 2L \texttt{0388\_piezo} where one-pass fails on 4 nets while \textsc{PF-CDRR} ($14.6\,\text{s}$) and zero-KiCad \texttt{octi\_engine} ($0.94\,\text{s}$, $15.5\times$ faster) achieve 100\% Clean Pass.}
-  \label{fig:copper_forensics}
-\end{figure*}
+\textbf{Compute allocation.} Initial PF-CDRR targets were 30, 45 and 120 seconds per board, respectively. We retried the 64 unsuccessful hard cases at or above 85\% routability with a 300-second target. We then started tree search from the latest checkpoint of each of 38 unresolved cases at or above 95\% routability, targeting another 90 seconds. The stages averaged 49.26, 56.36 and 9.10 seconds per hard board respectively, counting skipped stages as zero. These are solver times. Individual operations can overrun their targets. Recorded stage maxima were 164.0, 321.2 and 124.3 seconds. OctiEngine targeted 15, 25 and 45 seconds and averaged 0.02, 1.59 and 18.73 seconds across the respective tiers.
 
-\begin{table}[t]
-\centering
-\caption{30-board stratified \texttt{D3-C} causal ablation ($120\,\text{s}$ cap).}
-\label{tab:ablation}
-\setlength{\tabcolsep}{4pt}
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{@{}lrrrr@{}}
+\textbf{Ablation.} We used the ten hard test IDs and every fourteenth ID from the sorted remaining list until we had 20 more boards. Each configuration had a 120-second routing target. The full variant uses the corresponding first-run records.
+\begin{center}
+\begin{tabular}{lrrr}
 \toprule
-\textbf{Variant} & \textbf{Clean Pass} & \textbf{Rout.} & \textbf{Vias} & \textbf{Time} \\
+Configuration & Passes & Mean routability & Mean time\\
 \midrule
-\texttt{greedy\_pns} (Tier 1: no PF, no CD-RR) & 13/30 (43.3\%) & 98.3\% & 39.0 & 9.8\,s \\
-\texttt{pf\_plus\_pns} (Tier 1: Stage 1+2 only) & 12/30 (40.0\%) & 97.7\% & 42.6 & 14.3\,s \\
-\texttt{pf\_cdrr\_no\_restart} (Tier 2: +CD-RR) & \textbf{26/30 (86.7\%)} & \textbf{99.5\%} & 47.8 & 33.8\,s \\
-\texttt{pf\_cdrr\_v32\_full} (Tier 2: Full) & \textbf{26/30 (86.7\%)} & 99.4\% & 48.2 & 34.0\,s \\
+Greedy PNS & 13/30 & 98.30\% & 9.76 s\\
+Planner and PNS & 12/30 & 97.73\% & 14.28 s\\
+Add repair, disable restarts & 26/30 & 99.45\% & 33.82 s\\
+Full PF-CDRR & 26/30 & 99.43\% & 34.03 s\\
 \bottomrule
-\end{tabular}%
-}
-\end{table}
+\end{tabular}
 
-\subsection{Neuro-Symbolic Reality Check \& Audited Specctra ECO}
-To test \emph{where} ML/LLMs genuinely help on top of an exact reversible kernel, we evaluate two thin AI layers:
-\begin{enumerate}[leftmargin=*,itemsep=2pt]
-  \item \textbf{Learned Net-Priority Policy (Order-Confounding Study):} Across 45 strictly board-disjoint \texttt{D3-B/C} boards ($1{,}893$ nets), a pure-NumPy classifier ($8.2\,\text{KB}$, $<0.2\,\text{ms}$ CPU) achieves $0.8435$ 5-fold CV AUC when PathFinder rank is included, but places $+0.985$ weight on late rank (\emph{routing-order confounding bias}): on 13 strictly held-out \texttt{D3-C} and 6L BGA boards, it boosts 6L \texttt{lpddr4\_6L\_bga} by $+8.43\,\text{pp}$ ($68.9\%\!\to\!77.3\%$) and \texttt{0562} by $35\times$ speed, yet regresses overall ($4/13$ vs.\ $5/13$ Clean Pass) by inverting PathFinder order. Removing \texttt{pf\_rank\_norm} yields a de-confounded structural predictor ($0.8066$ CV AUC) that eliminates regressions (\texttt{0591} Clean Pass in $2.00\,\text{s}$, \texttt{0475} errors $4\!\to\!2$), confirming that deterministic PathFinder + CD-RR already captures $\approx 99\%$ of net-ordering value while multi-step \emph{reversible macro-action search} (\textsc{MACRO-MCTS}) is where AI planning delivers genuine breakthroughs.
-  \item \textbf{Natural-Language ECO Copilot \& $0\,\text{nm}$-Locked Specctra \texttt{.ses} Audits:} Our air-gapped Specctra \texttt{.dsn}$\to$\texttt{.ses} appliance (\texttt{specctra\_eco.py}, \texttt{eco\_copilot.py}) translates English ECO constraints into deterministic lock/rip masks with safety guards (e.g., resolving \texttt{SCLK} lock-vs-rip conflicts in favor of locking). Table~\ref{tab:eco} verifies $0\,\text{nm}$ lock preservation on 4-layer 311--795-pin boards and $0.213\,\text{s}$ zero-KiCad blind \texttt{.dsn}$\to$\texttt{.ses} routing.
-\end{enumerate}
+\small Table 3. Repair improved completion on the selected sample and used more runtime.
+\end{center}
+The planned one-pass configuration passed 40\% of this sample. This observation cannot bound other one-pass algorithms. The study also leaves open how much of the gain could be obtained by spending the extra time on independent restarts.
 
-\begin{table}[t]
-\centering
-\caption{Audited Specctra \texttt{.ses} round-trip ECO \& blind \texttt{.dsn} tests (official KiCad~9.0.8 DRC).}
-\label{tab:eco}
-\setlength{\tabcolsep}{3.5pt}
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{@{}llrrr@{}}
-\toprule
-\textbf{Board / Mode} & \textbf{Scope} & \textbf{Time} & \textbf{DRC} & \textbf{Audit} \\
-\midrule
-\texttt{0621} 4L (311p) ECO & 8 rip / 62 lock & 2.66\,s & 0 DRV & 786/786 trk, 57/57 via ($0\,\text{nm}$) \\
-\texttt{0672} 4L (795p) ECO & 9 rip / 9 lock & 55.6\,s & 0 DRV & 621/621 trk, 50/50 via ($0\,\text{nm}$) \\
-\texttt{0400} 2L Blind \texttt{.dsn} & Zero-KiCad \texttt{octi} & \textbf{0.213\,s} & 0 DRV & \texttt{import\_ok=True} (26\,KB \texttt{.ses}) \\
-\texttt{0621} 4L Blind \texttt{.dsn} & Custom 4L names & 37.2\,s & 0 DRV & \texttt{import\_ok=True} (0 DRV) \\
-\bottomrule
-\end{tabular}%
-}
-\end{table}
+\textbf{Scope and next experiment.} These runs compare different compute allocations. A matched-budget comparison should include repeated single-step repair and evaluate new board families. Nine designs passed only with OctiEngine among the two recorded runs. A future test could decide in advance when to switch engines and charge both runtimes. Combining saved winners retrospectively would not measure such a policy.
 
-\section{Remaining Failure Modes \& Conclusion}
-After \textsc{MACRO-MCTS}, only $51/292$ \texttt{D3-C} boards remain unresolved ($37$ 2L, $13$ 4L, $1$ 8L): $27$ remaining near-misses (several already reduced from $3\text{--}4$ to $1$ unrouted edge at the $90\,\text{s}$ cap, including 932-pin 4L \texttt{0675\_DSP-ADAU1452}), $10$ moderate ($85\%\text{--}95\%$), and $14$ ultra-dense/BGA boards ($500\text{--}2{,}103$ pads). While our high-speed v4 extension (\texttt{hs\_router.py}) already provides 2D BGA radial dog-bone breakout (raising 4L 1,167-pin \texttt{0677\_glasgow} from $55.0\%\!\to\!70.7\%$ and 6L DDR5/LPDDR4 testbeds to $92.6\%\text{--}94.2\%$), coupled differential pairs, and $0.000\,\text{mm}$-skew serpentine tuning on 8L \texttt{0678\_logicbone}, scaling \texttt{octi\_engine}'s push-and-shove to continuous multi-track rubber-band bundles~\cite{dai1991surf} and training neural value/prior heads over \textsc{MACRO-MCTS}'s reversible macro-action tree remain exciting next steps.
+The evaluator checks layout rules and connectivity. A designer still needs to review return paths, signal integrity, fabrication constraints and design intent. Bare-board results do not establish that a router can preserve existing traces during a change order.
 
-\paragraph{Conclusion.} By establishing the three-tier reversibility hierarchy---one-pass irreversible ($40.0\%$), 1-step monotonic \textsc{PF-CDRR} ($78.77\%$), and multi-step non-monotonic \textsc{MACRO-MCTS} ($82.53\%$ \texttt{D3-C}, \textbf{90.84\% across all 677 official \texttt{D3} boards})---and releasing an Apache-2.0 zero-KiCad continuous push-and-shove kernel (\texttt{octi\_engine v3}, \textbf{521/677 = 76.96\%}, beating \textsc{CADET}@3 and \textsc{FreeRouting}@5 on every tier, plus a \textbf{240\,KB WebAssembly} browser build and 1-click KiCad~9 plugin), this work delivers both a decisive empirical breakthrough and an immediately adoptable foundation for agentic EDA.
+\newpage
+\section{Search outcomes and limitations}
+\begin{center}
+\includegraphics[width=\linewidth]{figures/fig_macro_mcts_copper_rescue.png}
 
+\small Figure 1. Saved checkpoints from the two-layer STM32 board 0455 (top) and four-layer MEMS array 0620 (bottom). In the upper sequence the first edit creates more open connections. The lower sequence combines a layer change, a swap and dangling-copper cleanup.
+\end{center}
+
+\textbf{What tree search added.} Eleven of 38 selected near misses passed after search. Four recorded solutions used one action, four used two and three used three. The unconditional increase across the hard tier was 11/292, or 3.77 percentage points. Repeating the search on the saved 0455 input produced a second passing solution with four actions. The recorded three-action route used 51 vias and 968.0 mm of trace. The repeat used 49 vias and 1,025.2 mm. A single binary pass obscures these tradeoffs.
+
+\textbf{Where the method failed.} On hard boards, the staged solver completed 219 of 256 two-layer designs, 22 of 35 four-layer designs and zero of one eight-layer design. The one eight-layer case gives little evidence about that category. Of the 51 remaining hard failures, 27 were selected for tree search and remained unsolved. A threshold based on connectivity may overlook other repairable boards.
+
+\begingroup
+\small\let\em\normalfont
+\setlength{\parskip}{0pt}
 \bibliographystyle{plain}
 \bibliography{references}
+\endgroup
 \end{document}

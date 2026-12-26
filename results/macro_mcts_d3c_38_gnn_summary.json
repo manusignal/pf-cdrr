@@ -1,0 +1,1475 @@
+{
+  "n_near_miss_tested": 38,
+  "n_ok": 38,
+  "rescued_clean_pass": 8,
+  "rescued_pct_of_near_misses": 21.05,
+  "rescued_multistep_depth_ge2": 4,
+  "prev_d3c_clean_pass": 230,
+  "new_d3c_clean_pass": 238,
+  "new_d3c_clean_pass_pct": 81.51,
+  "new_all_d3_677_clean_pass": 612,
+  "new_all_d3_677_clean_pass_pct": 90.4,
+  "wall_clock_s": 417.8,
+  "results": [
+    {
+      "rescued_clean_pass": false,
+      "init_unrouted": 1,
+      "init_dangling": 0,
+      "final_unrouted": 1,
+      "final_dangling": 0,
+      "final_non_unconn": 0,
+      "nodes_created": 2,
+      "expansions": 20,
+      "winning_sequence": [],
+      "elapsed_s": 94.32,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9873,
+        "drv_errors_only": 1,
+        "drv_ep": 1,
+        "vias": 79,
+        "wirelength_mm": 1382.09
+      },
+      "ok": true,
+      "board_id": "0440_Starling_Starling_V1",
+      "layers": 2,
+      "pins": 122,
+      "nets": 43,
+      "prev_rout": 0.9873417721518988,
+      "prev_drv_ep": 1
+    },
+    {
+      "rescued_clean_pass": true,
+      "init_unrouted": 1,
+      "init_dangling": 2,
+      "final_unrouted": 0,
+      "final_dangling": 0,
+      "final_non_unconn": 0,
+      "nodes_created": 5,
+      "expansions": 11,
+      "winning_sequence": [
+        {
+          "depth": 1,
+          "action": "CONFLICT_2HOP_SOLVE",
+          "target": "PB8",
+          "aux": [
+            "PB7",
+            "BOOT",
+            "PB9",
+            "PA14"
+          ],
+          "unrouted_after": 0,
+          "dangling_after": 2
+        },
+        {
+          "depth": 2,
+          "action": "DANGLING_SURGERY",
+          "target": "VSS",
+          "aux": [],
+          "unrouted_after": 0,
+          "dangling_after": 0
+        }
+      ],
+      "elapsed_s": 21.37,
+      "eval": {
+        "clean_pass_ep": true,
+        "clean_pass_err": true,
+        "routability": 1.0,
+        "drv_errors_only": 0,
+        "drv_ep": 0,
+        "vias": 55,
+        "wirelength_mm": 1026.89
+      },
+      "ok": true,
+      "board_id": "0455_STM32F373_LQFP48_STM32_LQFP48",
+      "layers": 2,
+      "pins": 129,
+      "nets": 46,
+      "prev_rout": 0.9879518072289156,
+      "prev_drv_ep": 3
+    },
+    {
+      "rescued_clean_pass": false,
+      "init_unrouted": 2,
+      "init_dangling": 0,
+      "final_unrouted": 2,
+      "final_dangling": 0,
+      "final_non_unconn": 0,
+      "nodes_created": 8,
+      "expansions": 36,
+      "winning_sequence": [
+        {
+          "depth": 1,
+          "action": "LAYER_FLIP_BLOCKER",
+          "target": "/19",
+          "aux": [
+            "/SCK"
+          ],
+          "unrouted_after": 2,
+          "dangling_after": 0
+        }
+      ],
+      "elapsed_s": 93.14,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9806,
+        "drv_errors_only": 2,
+        "drv_ep": 2,
+        "vias": 52,
+        "wirelength_mm": 641.74
+      },
+      "ok": true,
+      "board_id": "0466_Hardware_Playground_minimal_node_rfm69w",
+      "layers": 2,
+      "pins": 133,
+      "nets": 30,
+      "prev_rout": 0.9805825242718447,
+      "prev_drv_ep": 2
+    },
+    {
+      "rescued_clean_pass": false,
+      "init_unrouted": 1,
+      "init_dangling": 0,
+      "final_unrouted": 1,
+      "final_dangling": 0,
+      "final_non_unconn": 0,
+      "nodes_created": 1,
+      "expansions": 14,
+      "winning_sequence": [],
+      "elapsed_s": 49.72,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9912,
+        "drv_errors_only": 1,
+        "drv_ep": 1,
+        "vias": 37,
+        "wirelength_mm": 406.6
+      },
+      "ok": true,
+      "board_id": "0482_Hardware_Playground_rfm69w_adapter",
+      "layers": 2,
+      "pins": 143,
+      "nets": 29,
+      "prev_rout": 0.9912280701754386,
+      "prev_drv_ep": 1
+    },
+    {
+      "rescued_clean_pass": false,
+      "init_unrouted": 1,
+      "init_dangling": 0,
+      "final_unrouted": 1,
+      "final_dangling": 0,
+      "final_non_unconn": 0,
+      "nodes_created": 3,
+      "expansions": 25,
+      "winning_sequence": [],
+      "elapsed_s": 90.13,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9902,
+        "drv_errors_only": 1,
+        "drv_ep": 1,
+        "vias": 63,
+        "wirelength_mm": 997.76
+      },
+      "ok": true,
+      "board_id": "0487_nunchuk_rf_hw_NunchukRF_V3",
+      "layers": 2,
+      "pins": 145,
+      "nets": 40,
+      "prev_rout": 0.9901960784313726,
+      "prev_drv_ep": 1
+    },
+    {
+      "rescued_clean_pass": true,
+      "init_unrouted": 1,
+      "init_dangling": 0,
+      "final_unrouted": 0,
+      "final_dangling": 0,
+      "final_non_unconn": 0,
+      "nodes_created": 2,
+      "expansions": 1,
+      "winning_sequence": [
+        {
+          "depth": 1,
+          "action": "LAYER_FLIP_BLOCKER",
+          "target": "/MYSX_D5_PWM",
+          "aux": [
+            "/MYSX_D6_PWM"
+          ],
+          "unrouted_after": 0,
+          "dangling_after": 0
+        }
+      ],
+      "elapsed_s": 2.06,
+      "eval": {
+        "clean_pass_ep": true,
+        "clean_pass_err": true,
+        "routability": 1.0,
+        "drv_errors_only": 0,
+        "drv_ep": 0,
+        "vias": 114,
+        "wirelength_mm": 2572.61
+      },
+      "ok": true,
+      "board_id": "0502_MYS-PMS7003_MYS-PMS7003",
+      "layers": 2,
+      "pins": 155,
+      "nets": 33,
+      "prev_rout": 0.9913793103448276,
+      "prev_drv_ep": 1
+    },
+    {
+      "rescued_clean_pass": true,
+      "init_unrouted": 1,
+      "init_dangling": 0,
+      "final_unrouted": 0,
+      "final_dangling": 0,
+      "final_non_unconn": 0,
+      "nodes_created": 6,
+      "expansions": 17,
+      "winning_sequence": [
+        {
+          "depth": 1,
+          "action": "SWAP_CHAIN_STEP",
+          "target": "Net-(IC1-Pad44)",
+          "aux": [
+            "/SCK"
+          ],
+          "unrouted_after": 1,
+          "dangling_after": 0
+        },
+        {
+          "depth": 2,
+          "action": "SWAP_CHAIN_STEP",
+          "target": "/SCK",
+          "aux": [
+            "/MOSI"
+          ],
+          "unrouted_after": 0,
+          "dangling_after": 0
+        }
+      ],
+      "elapsed_s": 35.82,
+      "eval": {
+        "clean_pass_ep": true,
+        "clean_pass_err": true,
+        "routability": 1.0,
+        "drv_errors_only": 0,
+        "drv_ep": 0,
+        "vias": 68,
+        "wirelength_mm": 1330.69
+      },
+      "ok": true,
+      "board_id": "0503_WS2811LEDMatrix_matrixcontrol",
+      "layers": 2,
+      "pins": 155,
+      "nets": 42,
+      "prev_rout": 0.9911504424778761,
+      "prev_drv_ep": 1
+    },
+    {
+      "rescued_clean_pass": true,
+      "init_unrouted": 1,
+      "init_dangling": 0,
+      "final_unrouted": 0,
+      "final_dangling": 0,
+      "final_non_unconn": 0,
+      "nodes_created": 3,
+      "expansions": 6,
+      "winning_sequence": [
+        {
+          "depth": 1,
+          "action": "NECKDOWN_SWAP",
+          "target": "/LAN_PHY/RXD0",
+          "aux": [
+            "/LAN_PHY/RXD1",
+            "3v3"
+          ],
+          "unrouted_after": 0,
+          "dangling_after": 0
+        }
+      ],
+      "elapsed_s": 20.8,
+      "eval": {
+        "clean_pass_ep": true,
+        "clean_pass_err": true,
+        "routability": 1.0,
+        "drv_errors_only": 0,
+        "drv_ep": 0,
+        "vias": 67,
+        "wirelength_mm": 1339.56
+      },
+      "ok": true,
+      "board_id": "0513_esp32-ethernet_esp32-ethernet",
+      "layers": 2,
+      "pins": 161,
+      "nets": 43,
+      "prev_rout": 0.9912280701754386,
+      "prev_drv_ep": 1
+    },
+    {
+      "rescued_clean_pass": false,
+      "init_unrouted": 1,
+      "init_dangling": 0,
+      "final_unrouted": 1,
+      "final_dangling": 0,
+      "final_non_unconn": 0,
+      "nodes_created": 1,
+      "expansions": 13,
+      "winning_sequence": [],
+      "elapsed_s": 95.42,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9911,
+        "drv_errors_only": 1,
+        "drv_ep": 1,
+        "vias": 69,
+        "wirelength_mm": 1121.25
+      },
+      "ok": true,
+      "board_id": "0517_bobc_MS-F100",
+      "layers": 2,
+      "pins": 164,
+      "nets": 52,
+      "prev_rout": 0.9910714285714286,
+      "prev_drv_ep": 1
+    },
+    {
+      "rescued_clean_pass": false,
+      "init_unrouted": 4,
+      "init_dangling": 1,
+      "final_unrouted": 4,
+      "final_dangling": 1,
+      "final_non_unconn": 0,
+      "nodes_created": 1,
+      "expansions": 9,
+      "winning_sequence": [],
+      "elapsed_s": 96.61,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.968,
+        "drv_errors_only": 4,
+        "drv_ep": 5,
+        "vias": 48,
+        "wirelength_mm": 2624.44
+      },
+      "ok": true,
+      "board_id": "0530_RC2014_RC2014 Tandy Sound Card",
+      "layers": 2,
+      "pins": 174,
+      "nets": 49,
+      "prev_rout": 0.968,
+      "prev_drv_ep": 5
+    },
+    {
+      "rescued_clean_pass": false,
+      "init_unrouted": 2,
+      "init_dangling": 0,
+      "final_unrouted": 2,
+      "final_dangling": 0,
+      "final_non_unconn": 0,
+      "nodes_created": 2,
+      "expansions": 24,
+      "winning_sequence": [],
+      "elapsed_s": 90.59,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9818,
+        "drv_errors_only": 2,
+        "drv_ep": 2,
+        "vias": 85,
+        "wirelength_mm": 1980.14
+      },
+      "ok": true,
+      "board_id": "0533_headstage-adapter_headstage adapter",
+      "layers": 4,
+      "pins": 176,
+      "nets": 66,
+      "prev_rout": 0.9818181818181818,
+      "prev_drv_ep": 2
+    },
+    {
+      "rescued_clean_pass": true,
+      "init_unrouted": 1,
+      "init_dangling": 0,
+      "final_unrouted": 0,
+      "final_dangling": 0,
+      "final_non_unconn": 0,
+      "nodes_created": 2,
+      "expansions": 3,
+      "winning_sequence": [
+        {
+          "depth": 1,
+          "action": "SWAP_CHAIN_STEP",
+          "target": "/SLEEP",
+          "aux": [
+            "/DRVOFF"
+          ],
+          "unrouted_after": 0,
+          "dangling_after": 0
+        }
+      ],
+      "elapsed_s": 31.25,
+      "eval": {
+        "clean_pass_ep": true,
+        "clean_pass_err": true,
+        "routability": 1.0,
+        "drv_errors_only": 0,
+        "drv_ep": 0,
+        "vias": 60,
+        "wirelength_mm": 1494.93
+      },
+      "ok": true,
+      "board_id": "0534_kitspace_Driverino-Shield",
+      "layers": 2,
+      "pins": 177,
+      "nets": 47,
+      "prev_rout": 0.9912280701754386,
+      "prev_drv_ep": 1
+    },
+    {
+      "rescued_clean_pass": false,
+      "init_unrouted": 5,
+      "init_dangling": 0,
+      "final_unrouted": 5,
+      "final_dangling": 0,
+      "final_non_unconn": 0,
+      "nodes_created": 1,
+      "expansions": 5,
+      "winning_sequence": [],
+      "elapsed_s": 96.16,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9684,
+        "drv_errors_only": 5,
+        "drv_ep": 5,
+        "vias": 102,
+        "wirelength_mm": 4670.94
+      },
+      "ok": true,
+      "board_id": "0536_avr-fuser-32_adapter",
+      "layers": 2,
+      "pins": 178,
+      "nets": 20,
+      "prev_rout": 0.9683544303797469,
+      "prev_drv_ep": 5
+    },
+    {
+      "rescued_clean_pass": true,
+      "init_unrouted": 1,
+      "init_dangling": 0,
+      "final_unrouted": 0,
+      "final_dangling": 0,
+      "final_non_unconn": 0,
+      "nodes_created": 3,
+      "expansions": 3,
+      "winning_sequence": [
+        {
+          "depth": 1,
+          "action": "SWAP_CHAIN_STEP",
+          "target": "+3.3V",
+          "aux": [
+            "TOUT"
+          ],
+          "unrouted_after": 1,
+          "dangling_after": 0
+        },
+        {
+          "depth": 2,
+          "action": "LAYER_FLIP_BLOCKER",
+          "target": "TOUT",
+          "aux": [
+            "+3.3V"
+          ],
+          "unrouted_after": 0,
+          "dangling_after": 0
+        }
+      ],
+      "elapsed_s": 2.2,
+      "eval": {
+        "clean_pass_ep": true,
+        "clean_pass_err": true,
+        "routability": 1.0,
+        "drv_errors_only": 0,
+        "drv_ep": 0,
+        "vias": 68,
+        "wirelength_mm": 669.63
+      },
+      "ok": true,
+      "board_id": "0541_cnlohr_wiflier",
+      "layers": 2,
+      "pins": 185,
+      "nets": 38,
+      "prev_rout": 0.993006993006993,
+      "prev_drv_ep": 1
+    },
+    {
+      "rescued_clean_pass": false,
+      "init_unrouted": 3,
+      "init_dangling": 0,
+      "final_unrouted": 3,
+      "final_dangling": 0,
+      "final_non_unconn": 0,
+      "nodes_created": 1,
+      "expansions": 7,
+      "winning_sequence": [],
+      "elapsed_s": 91.64,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9773,
+        "drv_errors_only": 3,
+        "drv_ep": 3,
+        "vias": 171,
+        "wirelength_mm": 4038.55
+      },
+      "ok": true,
+      "board_id": "0576_srambo_1_srambo_1",
+      "layers": 2,
+      "pins": 218,
+      "nets": 86,
+      "prev_rout": 0.9772727272727273,
+      "prev_drv_ep": 3
+    },
+    {
+      "rescued_clean_pass": false,
+      "init_unrouted": 4,
+      "init_dangling": 0,
+      "final_unrouted": 1,
+      "final_dangling": 4,
+      "final_non_unconn": 0,
+      "nodes_created": 11,
+      "expansions": 29,
+      "winning_sequence": [
+        {
+          "depth": 1,
+          "action": "LAYER_FLIP_BLOCKER",
+          "target": "Net-(P4-Pad3)",
+          "aux": [
+            "+3.3V"
+          ],
+          "unrouted_after": 3,
+          "dangling_after": 1
+        },
+        {
+          "depth": 2,
+          "action": "LOCAL_PATCH_CARVE",
+          "target": "Net-(P3-Pad6)",
+          "aux": [
+            "Net-(P3-Pad5)",
+            "Net-(P3-Pad4)",
+            "+BATT",
+            "Net-(C6-Pad1)"
+          ],
+          "unrouted_after": 2,
+          "dangling_after": 4
+        },
+        {
+          "depth": 3,
+          "action": "CONFLICT_2HOP_SOLVE",
+          "target": "/DISCH2",
+          "aux": [
+            "Net-(C1-Pad1)",
+            "Net-(C2-Pad1)",
+            "Net-(Q5-Pad1)",
+            "/DISCH1"
+          ],
+          "unrouted_after": 1,
+          "dangling_after": 4
+        }
+      ],
+      "elapsed_s": 91.17,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9939,
+        "drv_errors_only": 1,
+        "drv_ep": 5,
+        "vias": 81,
+        "wirelength_mm": 1307.77
+      },
+      "ok": true,
+      "board_id": "0583_elec-power-bms_OSBMS Balancer Rev1",
+      "layers": 2,
+      "pins": 229,
+      "nets": 63,
+      "prev_rout": 0.9757575757575757,
+      "prev_drv_ep": 4
+    },
+    {
+      "rescued_clean_pass": false,
+      "init_unrouted": 2,
+      "init_dangling": 0,
+      "final_unrouted": 1,
+      "final_dangling": 0,
+      "final_non_unconn": 0,
+      "nodes_created": 3,
+      "expansions": 14,
+      "winning_sequence": [
+        {
+          "depth": 1,
+          "action": "SWAP_CHAIN_STEP",
+          "target": "SR_OE",
+          "aux": [
+            "SR_DS"
+          ],
+          "unrouted_after": 1,
+          "dangling_after": 0
+        }
+      ],
+      "elapsed_s": 90.3,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9944,
+        "drv_errors_only": 1,
+        "drv_ep": 1,
+        "vias": 75,
+        "wirelength_mm": 2221.67
+      },
+      "ok": true,
+      "board_id": "0587_xwhatits-capsense-controller_amkey-usb",
+      "layers": 2,
+      "pins": 235,
+      "nets": 58,
+      "prev_rout": 0.9887005649717514,
+      "prev_drv_ep": 2
+    },
+    {
+      "rescued_clean_pass": false,
+      "init_unrouted": 3,
+      "init_dangling": 0,
+      "final_unrouted": 2,
+      "final_dangling": 0,
+      "final_non_unconn": 0,
+      "nodes_created": 6,
+      "expansions": 24,
+      "winning_sequence": [
+        {
+          "depth": 1,
+          "action": "CONFLICT_2HOP_SOLVE",
+          "target": "LA6_PA22",
+          "aux": [
+            "LA5_PA19",
+            "LA8_PA27",
+            "LA7_PA23"
+          ],
+          "unrouted_after": 2,
+          "dangling_after": 0
+        }
+      ],
+      "elapsed_s": 90.69,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9887,
+        "drv_errors_only": 2,
+        "drv_ep": 2,
+        "vias": 99,
+        "wirelength_mm": 2840.24
+      },
+      "ok": true,
+      "board_id": "0588_DSKY-alarm-panel-replica_DSKY_alarm",
+      "layers": 2,
+      "pins": 235,
+      "nets": 58,
+      "prev_rout": 0.9830508474576272,
+      "prev_drv_ep": 3
+    },
+    {
+      "rescued_clean_pass": true,
+      "init_unrouted": 0,
+      "init_dangling": 2,
+      "final_unrouted": 0,
+      "final_dangling": 0,
+      "final_non_unconn": 0,
+      "nodes_created": 2,
+      "expansions": 1,
+      "winning_sequence": [
+        {
+          "depth": 1,
+          "action": "DANGLING_SURGERY",
+          "target": "0",
+          "aux": [],
+          "unrouted_after": 0,
+          "dangling_after": 0
+        }
+      ],
+      "elapsed_s": 1.0,
+      "eval": {
+        "clean_pass_ep": true,
+        "clean_pass_err": true,
+        "routability": 1.0,
+        "drv_errors_only": 0,
+        "drv_ep": 0,
+        "vias": 58,
+        "wirelength_mm": 2391.93
+      },
+      "ok": true,
+      "board_id": "0592_protoarray_proto_array",
+      "layers": 2,
+      "pins": 240,
+      "nets": 51,
+      "prev_rout": 1.0,
+      "prev_drv_ep": 2
+    },
+    {
+      "rescued_clean_pass": true,
+      "init_unrouted": 1,
+      "init_dangling": 0,
+      "final_unrouted": 0,
+      "final_dangling": 0,
+      "final_non_unconn": 0,
+      "nodes_created": 4,
+      "expansions": 5,
+      "winning_sequence": [
+        {
+          "depth": 1,
+          "action": "LOCAL_PATCH_CARVE",
+          "target": "_DP_AUX_P",
+          "aux": [
+            "AUX_P",
+            "CC_RX",
+            "SBU1",
+            "SBU_ENABLE"
+          ],
+          "unrouted_after": 1,
+          "dangling_after": 0
+        },
+        {
+          "depth": 2,
+          "action": "SWAP_CHAIN_STEP",
+          "target": "SBU_ENABLE",
+          "aux": [
+            "SBU1"
+          ],
+          "unrouted_after": 0,
+          "dangling_after": 0
+        }
+      ],
+      "elapsed_s": 28.48,
+      "eval": {
+        "clean_pass_ep": true,
+        "clean_pass_err": true,
+        "routability": 1.0,
+        "drv_errors_only": 0,
+        "drv_ep": 0,
+        "vias": 81,
+        "wirelength_mm": 1085.44
+      },
+      "ok": true,
+      "board_id": "0601_kitspace_USB-C-Screen-Adapter",
+      "layers": 4,
+      "pins": 250,
+      "nets": 51,
+      "prev_rout": 0.9948453608247423,
+      "prev_drv_ep": 1
+    },
+    {
+      "rescued_clean_pass": false,
+      "init_unrouted": 10,
+      "init_dangling": 0,
+      "final_unrouted": 9,
+      "final_dangling": 0,
+      "final_non_unconn": 0,
+      "nodes_created": 4,
+      "expansions": 10,
+      "winning_sequence": [
+        {
+          "depth": 1,
+          "action": "LAYER_FLIP_BLOCKER",
+          "target": "/27",
+          "aux": [
+            "/47(RX6)"
+          ],
+          "unrouted_after": 9,
+          "dangling_after": 0
+        }
+      ],
+      "elapsed_s": 91.17,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9565,
+        "drv_errors_only": 9,
+        "drv_ep": 9,
+        "vias": 98,
+        "wirelength_mm": 3809.42
+      },
+      "ok": true,
+      "board_id": "0613_Teensy-3.5-Breakout-Boaard_TeensyMegaIoShield",
+      "layers": 2,
+      "pins": 285,
+      "nets": 78,
+      "prev_rout": 0.9516908212560387,
+      "prev_drv_ep": 10
+    },
+    {
+      "rescued_clean_pass": false,
+      "init_unrouted": 5,
+      "init_dangling": 0,
+      "final_unrouted": 5,
+      "final_dangling": 0,
+      "final_non_unconn": 0,
+      "nodes_created": 6,
+      "expansions": 20,
+      "winning_sequence": [],
+      "elapsed_s": 90.56,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9757,
+        "drv_errors_only": 5,
+        "drv_ep": 5,
+        "vias": 85,
+        "wirelength_mm": 2855.97
+      },
+      "ok": true,
+      "board_id": "0616_MixSID_mixsid",
+      "layers": 2,
+      "pins": 296,
+      "nets": 90,
+      "prev_rout": 0.9757281553398058,
+      "prev_drv_ep": 5
+    },
+    {
+      "rescued_clean_pass": false,
+      "init_unrouted": 2,
+      "init_dangling": 2,
+      "final_unrouted": 0,
+      "final_dangling": 2,
+      "final_non_unconn": 0,
+      "nodes_created": 10,
+      "expansions": 21,
+      "winning_sequence": [
+        {
+          "depth": 1,
+          "action": "SWAP_CHAIN_STEP",
+          "target": "/Microphone set B/OUT",
+          "aux": [
+            "Net-(MIC302-Pad3)"
+          ],
+          "unrouted_after": 1,
+          "dangling_after": 2
+        },
+        {
+          "depth": 2,
+          "action": "LAYER_FLIP_BLOCKER",
+          "target": "/Microphone set E/CLK",
+          "aux": [
+            "/Microphone set D/CLK"
+          ],
+          "unrouted_after": 0,
+          "dangling_after": 2
+        }
+      ],
+      "elapsed_s": 91.08,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": true,
+        "routability": 1.0,
+        "drv_errors_only": 0,
+        "drv_ep": 2,
+        "vias": 169,
+        "wirelength_mm": 8909.52
+      },
+      "ok": true,
+      "board_id": "0620_memsarray_mems_array",
+      "layers": 4,
+      "pins": 311,
+      "nets": 66,
+      "prev_rout": 0.9918367346938776,
+      "prev_drv_ep": 4
+    },
+    {
+      "rescued_clean_pass": false,
+      "init_unrouted": 3,
+      "init_dangling": 0,
+      "final_unrouted": 3,
+      "final_dangling": 0,
+      "final_non_unconn": 0,
+      "nodes_created": 2,
+      "expansions": 7,
+      "winning_sequence": [],
+      "elapsed_s": 96.42,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9863,
+        "drv_errors_only": 3,
+        "drv_ep": 3,
+        "vias": 257,
+        "wirelength_mm": 8179.48
+      },
+      "ok": true,
+      "board_id": "0623_rk86kngmd_rk86kngmd",
+      "layers": 2,
+      "pins": 320,
+      "nets": 101,
+      "prev_rout": 0.9863013698630136,
+      "prev_drv_ep": 3
+    },
+    {
+      "rescued_clean_pass": false,
+      "init_unrouted": 3,
+      "init_dangling": 2,
+      "final_unrouted": 2,
+      "final_dangling": 2,
+      "final_non_unconn": 0,
+      "nodes_created": 7,
+      "expansions": 28,
+      "winning_sequence": [
+        {
+          "depth": 1,
+          "action": "SWAP_CHAIN_STEP",
+          "target": "alt_3.3VD",
+          "aux": [
+            "/USB_VBUS"
+          ],
+          "unrouted_after": 2,
+          "dangling_after": 2
+        }
+      ],
+      "elapsed_s": 91.03,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9931,
+        "drv_errors_only": 2,
+        "drv_ep": 4,
+        "vias": 109,
+        "wirelength_mm": 1784.2
+      },
+      "ok": true,
+      "board_id": "0638_DoroidOscillo-Board_Android_Oscilloscope",
+      "layers": 4,
+      "pins": 386,
+      "nets": 77,
+      "prev_rout": 0.9896907216494846,
+      "prev_drv_ep": 5
+    },
+    {
+      "rescued_clean_pass": false,
+      "init_unrouted": 1,
+      "init_dangling": 0,
+      "final_unrouted": 1,
+      "final_dangling": 0,
+      "final_non_unconn": 0,
+      "nodes_created": 2,
+      "expansions": 6,
+      "winning_sequence": [],
+      "elapsed_s": 90.33,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9962,
+        "drv_errors_only": 1,
+        "drv_ep": 1,
+        "vias": 120,
+        "wirelength_mm": 3097.73
+      },
+      "ok": true,
+      "board_id": "0639_pwm-2420-lus_pwm-2420-lus",
+      "layers": 2,
+      "pins": 387,
+      "nets": 73,
+      "prev_rout": 0.9961977186311787,
+      "prev_drv_ep": 1
+    },
+    {
+      "rescued_clean_pass": false,
+      "init_unrouted": 2,
+      "init_dangling": 5,
+      "final_unrouted": 1,
+      "final_dangling": 12,
+      "final_non_unconn": 0,
+      "nodes_created": 3,
+      "expansions": 7,
+      "winning_sequence": [
+        {
+          "depth": 1,
+          "action": "LOCAL_PATCH_CARVE",
+          "target": "Net-(U10-Pad8)",
+          "aux": [
+            "RD",
+            "GND",
+            "Net-(BUS1-Pad2)",
+            "Net-(BUS1-Pad32)"
+          ],
+          "unrouted_after": 2,
+          "dangling_after": 12
+        },
+        {
+          "depth": 2,
+          "action": "SWAP_CHAIN_STEP",
+          "target": "Net-(BUS1-Pad2)",
+          "aux": [
+            "Net-(C2-Pad1)"
+          ],
+          "unrouted_after": 1,
+          "dangling_after": 12
+        }
+      ],
+      "elapsed_s": 106.56,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9965,
+        "drv_errors_only": 1,
+        "drv_ep": 13,
+        "vias": 316,
+        "wirelength_mm": 8585.15
+      },
+      "ok": true,
+      "board_id": "0641_tiny-8088_Computer",
+      "layers": 2,
+      "pins": 395,
+      "nets": 111,
+      "prev_rout": 0.9929577464788732,
+      "prev_drv_ep": 7
+    },
+    {
+      "rescued_clean_pass": false,
+      "init_unrouted": 3,
+      "init_dangling": 0,
+      "final_unrouted": 2,
+      "final_dangling": 1,
+      "final_non_unconn": 0,
+      "nodes_created": 4,
+      "expansions": 9,
+      "winning_sequence": [
+        {
+          "depth": 1,
+          "action": "LOCAL_PATCH_CARVE",
+          "target": "/O24",
+          "aux": [
+            "/O22",
+            "/O23",
+            "/O25",
+            "Net-(D24-Pad1)"
+          ],
+          "unrouted_after": 2,
+          "dangling_after": 2
+        },
+        {
+          "depth": 2,
+          "action": "SWAP_CHAIN_STEP",
+          "target": "/O22",
+          "aux": [
+            "/O25"
+          ],
+          "unrouted_after": 2,
+          "dangling_after": 1
+        }
+      ],
+      "elapsed_s": 99.16,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9941,
+        "drv_errors_only": 2,
+        "drv_ep": 3,
+        "vias": 76,
+        "wirelength_mm": 2139.14
+      },
+      "ok": true,
+      "board_id": "0643_xmasOrn_xmasOrn",
+      "layers": 2,
+      "pins": 400,
+      "nets": 57,
+      "prev_rout": 0.9912023460410557,
+      "prev_drv_ep": 3
+    },
+    {
+      "rescued_clean_pass": false,
+      "init_unrouted": 3,
+      "init_dangling": 0,
+      "final_unrouted": 2,
+      "final_dangling": 0,
+      "final_non_unconn": 0,
+      "nodes_created": 5,
+      "expansions": 26,
+      "winning_sequence": [
+        {
+          "depth": 1,
+          "action": "SWAP_CHAIN_STEP",
+          "target": "DDR_DO4",
+          "aux": [
+            "DDR_DO5"
+          ],
+          "unrouted_after": 2,
+          "dangling_after": 0
+        }
+      ],
+      "elapsed_s": 90.88,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9932,
+        "drv_errors_only": 2,
+        "drv_ep": 2,
+        "vias": 164,
+        "wirelength_mm": 2063.08
+      },
+      "ok": true,
+      "board_id": "0645_Own-Mailbox-Hardware_eth",
+      "layers": 4,
+      "pins": 401,
+      "nets": 107,
+      "prev_rout": 0.9897959183673469,
+      "prev_drv_ep": 3
+    },
+    {
+      "rescued_clean_pass": false,
+      "init_unrouted": 3,
+      "init_dangling": 1,
+      "final_unrouted": 1,
+      "final_dangling": 2,
+      "final_non_unconn": 0,
+      "nodes_created": 5,
+      "expansions": 34,
+      "winning_sequence": [
+        {
+          "depth": 1,
+          "action": "LAYER_FLIP_BLOCKER",
+          "target": "N-0000015",
+          "aux": [
+            "VAA"
+          ],
+          "unrouted_after": 2,
+          "dangling_after": 1
+        },
+        {
+          "depth": 2,
+          "action": "SWAP_CHAIN_STEP",
+          "target": "N-0000091",
+          "aux": [
+            "GND"
+          ],
+          "unrouted_after": 1,
+          "dangling_after": 2
+        }
+      ],
+      "elapsed_s": 90.26,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9967,
+        "drv_errors_only": 1,
+        "drv_ep": 3,
+        "vias": 32,
+        "wirelength_mm": 4459.69
+      },
+      "ok": true,
+      "board_id": "0646_juno-chorus-clone_juno-chorus-clone",
+      "layers": 2,
+      "pins": 408,
+      "nets": 107,
+      "prev_rout": 0.9900332225913622,
+      "prev_drv_ep": 4
+    },
+    {
+      "rescued_clean_pass": false,
+      "init_unrouted": 3,
+      "init_dangling": 0,
+      "final_unrouted": 3,
+      "final_dangling": 0,
+      "final_non_unconn": 0,
+      "nodes_created": 2,
+      "expansions": 15,
+      "winning_sequence": [],
+      "elapsed_s": 101.06,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9898,
+        "drv_errors_only": 3,
+        "drv_ep": 3,
+        "vias": 94,
+        "wirelength_mm": 7038.08
+      },
+      "ok": true,
+      "board_id": "0647_Simple_84_Keyboard_84",
+      "layers": 2,
+      "pins": 410,
+      "nets": 117,
+      "prev_rout": 0.9897610921501706,
+      "prev_drv_ep": 3
+    },
+    {
+      "rescued_clean_pass": false,
+      "init_unrouted": 3,
+      "init_dangling": 0,
+      "final_unrouted": 3,
+      "final_dangling": 0,
+      "final_non_unconn": 0,
+      "nodes_created": 3,
+      "expansions": 16,
+      "winning_sequence": [
+        {
+          "depth": 1,
+          "action": "SWAP_CHAIN_STEP",
+          "target": "DCDC_OUT",
+          "aux": [
+            "+12V"
+          ],
+          "unrouted_after": 3,
+          "dangling_after": 0
+        }
+      ],
+      "elapsed_s": 93.4,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9897,
+        "drv_errors_only": 3,
+        "drv_ep": 3,
+        "vias": 143,
+        "wirelength_mm": 3212.49
+      },
+      "ok": true,
+      "board_id": "0649_kitspace_mppt-1210-hus",
+      "layers": 2,
+      "pins": 447,
+      "nets": 79,
+      "prev_rout": 0.9896551724137931,
+      "prev_drv_ep": 3
+    },
+    {
+      "rescued_clean_pass": false,
+      "init_unrouted": 1,
+      "init_dangling": 0,
+      "final_unrouted": 1,
+      "final_dangling": 0,
+      "final_non_unconn": 0,
+      "nodes_created": 3,
+      "expansions": 16,
+      "winning_sequence": [],
+      "elapsed_s": 90.23,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9975,
+        "drv_errors_only": 1,
+        "drv_ep": 1,
+        "vias": 139,
+        "wirelength_mm": 3790.35
+      },
+      "ok": true,
+      "board_id": "0651_youtubeplaybutton_playbutton",
+      "layers": 2,
+      "pins": 456,
+      "nets": 56,
+      "prev_rout": 0.9975,
+      "prev_drv_ep": 1
+    },
+    {
+      "rescued_clean_pass": false,
+      "init_unrouted": 11,
+      "init_dangling": 2,
+      "final_unrouted": 10,
+      "final_dangling": 2,
+      "final_non_unconn": 0,
+      "nodes_created": 2,
+      "expansions": 20,
+      "winning_sequence": [
+        {
+          "depth": 1,
+          "action": "LAYER_FLIP_BLOCKER",
+          "target": "R8",
+          "aux": [
+            "R9"
+          ],
+          "unrouted_after": 10,
+          "dangling_after": 2
+        }
+      ],
+      "elapsed_s": 91.48,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9759,
+        "drv_errors_only": 10,
+        "drv_ep": 12,
+        "vias": 238,
+        "wirelength_mm": 11881.69
+      },
+      "ok": true,
+      "board_id": "0661_mechkeys_MF68+10",
+      "layers": 2,
+      "pins": 534,
+      "nets": 119,
+      "prev_rout": 0.9734939759036144,
+      "prev_drv_ep": 13
+    },
+    {
+      "rescued_clean_pass": false,
+      "init_unrouted": 12,
+      "init_dangling": 0,
+      "final_unrouted": 11,
+      "final_dangling": 0,
+      "final_non_unconn": 0,
+      "nodes_created": 8,
+      "expansions": 15,
+      "winning_sequence": [
+        {
+          "depth": 1,
+          "action": "LAYER_FLIP_BLOCKER",
+          "target": "/MCU/SPI1_MISO",
+          "aux": [
+            "/MCU/SSEL"
+          ],
+          "unrouted_after": 11,
+          "dangling_after": 0
+        }
+      ],
+      "elapsed_s": 90.89,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9716,
+        "drv_errors_only": 11,
+        "drv_ep": 11,
+        "vias": 131,
+        "wirelength_mm": 3449.21
+      },
+      "ok": true,
+      "board_id": "0663_bms-8s50-ic_bms-8s50-ic",
+      "layers": 2,
+      "pins": 575,
+      "nets": 125,
+      "prev_rout": 0.9690721649484536,
+      "prev_drv_ep": 12
+    },
+    {
+      "rescued_clean_pass": false,
+      "init_unrouted": 6,
+      "init_dangling": 0,
+      "final_unrouted": 6,
+      "final_dangling": 0,
+      "final_non_unconn": 0,
+      "nodes_created": 5,
+      "expansions": 31,
+      "winning_sequence": [],
+      "elapsed_s": 90.63,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9888,
+        "drv_errors_only": 6,
+        "drv_ep": 6,
+        "vias": 114,
+        "wirelength_mm": 10524.74
+      },
+      "ok": true,
+      "board_id": "0668_Keyboard_PCB_Keyboard",
+      "layers": 2,
+      "pins": 674,
+      "nets": 140,
+      "prev_rout": 0.9887640449438202,
+      "prev_drv_ep": 6
+    },
+    {
+      "rescued_clean_pass": false,
+      "init_unrouted": 1,
+      "init_dangling": 0,
+      "final_unrouted": 1,
+      "final_dangling": 0,
+      "final_non_unconn": 0,
+      "nodes_created": 2,
+      "expansions": 22,
+      "winning_sequence": [],
+      "elapsed_s": 90.3,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9983,
+        "drv_errors_only": 1,
+        "drv_ep": 1,
+        "vias": 304,
+        "wirelength_mm": 6827.28
+      },
+      "ok": true,
+      "board_id": "0673_kitspace_40-channel-hv-switching-board",
+      "layers": 4,
+      "pins": 798,
+      "nets": 194,
+      "prev_rout": 0.9983443708609272,
+      "prev_drv_ep": 1
+    },
+    {
+      "rescued_clean_pass": false,
+      "init_unrouted": 3,
+      "init_dangling": 0,
+      "final_unrouted": 1,
+      "final_dangling": 2,
+      "final_non_unconn": 0,
+      "nodes_created": 9,
+      "expansions": 13,
+      "winning_sequence": [
+        {
+          "depth": 1,
+          "action": "LOCAL_PATCH_CARVE",
+          "target": "/ADAU1452/ADCIN_BCLK1",
+          "aux": [
+            "/ADAU1452/ADCIN_SDATA1",
+            "/ADAU1452/ADCIN_LRCLK1",
+            "Net-(TP204-Pad1)",
+            "/ADAU1452/ADCIN_LRCLK0"
+          ],
+          "unrouted_after": 3,
+          "dangling_after": 2
+        },
+        {
+          "depth": 2,
+          "action": "CONFLICT_2HOP_SOLVE",
+          "target": "/ADAU1452/ADCIN_LRCLK1",
+          "aux": [
+            "Net-(TP204-Pad1)",
+            "GNDD",
+            "/ADAU1452/ADCIN_SDATA1",
+            "Net-(TP205-Pad1)"
+          ],
+          "unrouted_after": 2,
+          "dangling_after": 2
+        },
+        {
+          "depth": 3,
+          "action": "SWAP_CHAIN_STEP",
+          "target": "Net-(R248-Pad1)",
+          "aux": [
+            "Net-(R236-Pad1)"
+          ],
+          "unrouted_after": 1,
+          "dangling_after": 2
+        }
+      ],
+      "elapsed_s": 92.94,
+      "eval": {
+        "clean_pass_ep": false,
+        "clean_pass_err": false,
+        "routability": 0.9987,
+        "drv_errors_only": 1,
+        "drv_ep": 3,
+        "vias": 150,
+        "wirelength_mm": 4671.22
+      },
+      "ok": true,
+      "board_id": "0675_DSP-ADAU1452_DSP-ADAU1452",
+      "layers": 4,
+      "pins": 932,
+      "nets": 190,
+      "prev_rout": 0.9959568733153639,
+      "prev_drv_ep": 3
+    }
+  ]
+}

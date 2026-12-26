@@ -3,10 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>OctiEngine WASM — Zero-Install 60-FPS Browser PCB Autorouter (Apache-2.0)</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<title>OctiEngine WASM — Browser PCB routing demo</title>
 <style>
   /* Generated via ui-ux-pro-max-skill: Dark Mode (OLED) + Developer Mono (JetBrains Mono / IBM Plex Sans) */
   :root {
@@ -332,22 +329,17 @@
     </div>
     <div>
       <div class="brand-title">OctiEngine · 240 KB WebAssembly</div>
-      <div class="brand-sub">Zero-KiCad C++17 continuous DRC + push-and-shove PCB router</div>
+      <div class="brand-sub">Sample boards · unverified routing preview</div>
     </div>
   </div>
 
   <div class="controls">
     <div class="ctrl-group">
       <select id="sampleSelect" aria-label="Select sample PCB board">
-        <option value="samples/0400_chickadee_2L.json">0400 Chickadee · 2L (122 pads)</option>
         <option value="samples/0388_piezo_2L.json">0388 Piezo Amp · 2L (150 mm)</option>
+        <option value="samples/0400_chickadee_2L.json">0400 Chickadee · 2L (122 pads)</option>
         <option value="samples/0621_eeg_4L.json">0621 OpenEEG · 4L (450 pads)</option>
       </select>
-      <label class="file-btn" title="Load a custom JSON board">
-        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        Load JSON
-        <input id="fileInput" type="file" accept=".json,.kicad_pcb" />
-      </label>
     </div>
 
     <div class="ctrl-group">
@@ -599,6 +591,7 @@ function updateStats(routedCnt, totalCnt, elapsedMs, rips) {
 }
 
 function initWasmBoard(b) {
+  document.getElementById("exportBtn").disabled = true;
   board = b;
   if (router) { router.delete(); router = null; }
   router = new wasmMod.WasmOctiRouter();
@@ -624,6 +617,8 @@ async function routeLive() {
   isRouting = true;
   const routeBtn = document.getElementById("routeBtn");
   routeBtn.disabled = true;
+  for (const id of ["sampleSelect", "resetBtn", "exportBtn"]) document.getElementById(id).disabled = true;
+  try {
   initWasmBoard(board);
 
   const allowShove = document.getElementById("chkShove").checked;
@@ -710,9 +705,13 @@ async function routeLive() {
   updateStats(routedCnt, orderedEdges.length, dt, rips);
   draw();
   log(`DONE in ${(dt/1000).toFixed(3)}s | ${routedCnt}/${orderedEdges.length} | mitered=${pol.mitered}`);
-  routeBtn.disabled = false;
-  document.getElementById("exportBtn").disabled = false;
-  isRouting = false;
+    document.getElementById("exportBtn").disabled = false;
+  } catch (err) {
+    log("Routing stopped. " + err.message);
+  } finally {
+    for (const id of ["sampleSelect", "resetBtn", "routeBtn"]) document.getElementById(id).disabled = false;
+    isRouting = false;
+  }
 }
 
 function zoomBy(factor) {
@@ -751,8 +750,20 @@ document.getElementById("fitBtn").addEventListener("click", () => { fitBoard(); 
 window.addEventListener("resize", () => { fitBoard(); draw(); });
 
 async function loadSample(url) {
-  const resp = await fetch(url);
-  initWasmBoard(await resp.json());
+  const select = document.getElementById("sampleSelect");
+  select.disabled = true;
+  const btn = document.getElementById("routeBtn");
+  btn.disabled = true;
+  document.getElementById("resetBtn").disabled = true;
+  document.getElementById("exportBtn").disabled = true;
+  try {
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error("Sample unavailable");
+    initWasmBoard(await resp.json());
+    btn.disabled = false;
+    document.getElementById("resetBtn").disabled = false;
+  } catch (err) { log(err.message); }
+  finally { select.disabled = false; }
 }
 
 document.getElementById("sampleSelect").addEventListener("change", e => loadSample(e.target.value));
@@ -766,17 +777,6 @@ document.getElementById("exportBtn").addEventListener("click", () => {
   a.download = `${board.board_id}_octi_wasm.json`;
   a.click();
 });
-document.getElementById("fileInput").addEventListener("change", async (ev) => {
-  const f = ev.target.files[0];
-  if (!f) return;
-  const txt = await f.text();
-  if (f.name.endsWith(".json")) {
-    initWasmBoard(JSON.parse(txt));
-  } else {
-    log("Tip: Export JSON via clean_router.py for full rotated-footprint precision.");
-  }
-});
-
 OctiWasmModule().then(async (mod) => {
   wasmMod = mod;
   document.getElementById("wasmState").textContent = "C++17 WASM Ready";

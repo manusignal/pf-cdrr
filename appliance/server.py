@@ -69,31 +69,33 @@ INDEX_HTML = """<!doctype html>
 </head>
 <body>
   <h1>PF-CDRR v4 — Specctra DSN/SES &amp; High-Speed ECO Appliance</h1>
-  <p class="sub">Air-gapped on-prem router &amp; ECO repair engine — zero-training deterministic C++17 (Altium / Allegro / OrCAD / PADS / KiCad compatible)</p>
+  <p class="sub">Local research preview. Use PNS for existing copper and ECO constraints.</p>
   <div class="card">
     <label>Specctra Design File (.dsn) *</label>
     <input id="dsnFile" type="file" accept=".dsn"/>
-    <label>Natural-Language ECO &amp; Constraint Copilot (Optional — overrides fields below)</label>
-    <input id="intentTxt" type="text" placeholder="e.g. Lock all power, ground, and clock nets; rip only SPI; use clean engine in 30s"/>
+    <label for="intentTxt">Optional instruction preview</label>
+    <input id="intentTxt" type="text" placeholder="Lock GND and CLK; reroute /DATA"/>
+    <button type="button" onclick="previewIntent()">Preview net selection</button>
+    <p>Review the plan and enter the intended constraints below. The instruction alone does not change the board.</p>
     <label>Routing Engine Backend</label>
     <select id="engineSel">
-      <option value="clean">Clean-Room Zero-KiCad C++17 (Apache-2.0, 15x-100x faster, push-and-shove)</option>
-      <option value="pns">PF-CDRR v4 + KiCad PNS (Max D3-C completion, BGA/Diff-Pair/Skew + 0nm ECO locks)</option>
+      <option value="clean">OctiEngine · bare boards, unverified preview</option>
+      <option value="pns">PNS · KiCad round-trip verification required</option>
     </select>
     <label>Optional Partial Session (.ses) for ECO / Finishing</label>
     <input id="sesFile" type="file" accept=".ses"/>
-    <label>Lock Net Regex Pattern (e.g. GND|VCC|CLK|DDR — preserved bit-exact)</label>
+    <label>Lock Net Regex Pattern (e.g. GND|VCC|CLK|DDR)</label>
     <input id="lockPat" type="text" placeholder="Optional regex, e.g. GND|VCC|CLK|USB"/>
     <label>ECO Rip-Up Nets (comma-separated, optional)</label>
     <input id="ripNets" type="text" placeholder="Optional, e.g. /BUS_D0, /BUS_D1"/>
     <label>Time Budget (seconds)</label>
     <input id="budget" type="number" value="60" min="5" max="600"/>
-    <label><input id="hsMode" type="checkbox" checked/> Enable High-Speed BGA Dog-Bone, Coupled Diff-Pairs &amp; Serpentine Skew Matching (4L+)</label>
+    <label><input id="hsMode" type="checkbox"/> PNS only · Enable High-Speed BGA Dog-Bone, Coupled Diff-Pairs &amp; Serpentine Skew Matching (4L+)</label>
     <label><input id="hdiMode" type="checkbox"/> Enable HDI Blind/Buried Microvia Spans (clean engine, 4L+)</label>
     <label><input id="lockEx" type="checkbox"/> Lock all existing routed nets not in ECO rip list</label>
-    <button id="runBtn" onclick="submitJob()">Run PF-CDRR &amp; Generate Audited .ses</button>
+    <button id="runBtn" onclick="submitJob()">Generate session</button>
     <div id="dlBox"></div>
-    <pre id="out">Ready. Upload a Specctra .dsn exported from Altium, Allegro, OrCAD, PADS, or KiCad.</pre>
+    <pre id="out">Ready. Choose an approved .dsn file. Clean previews do not run native DRC.</pre>
   </div>
 <script>
 function toB64(file) {
@@ -104,18 +106,33 @@ function toB64(file) {
     r.readAsDataURL(file);
   });
 }
+async function previewIntent() {
+  const out = document.getElementById("out");
+  const f = document.getElementById("dsnFile").files[0];
+  if (!f) { out.textContent = "Select a .dsn file first."; return; }
+  try {
+    const resp = await fetch("/api/v1/parse-intent", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({dsn_b64: await toB64(f), intent: document.getElementById("intentTxt").value})
+    });
+    out.textContent = JSON.stringify(await resp.json(), null, 2);
+  } catch (err) { out.textContent = err.message; }
+}
 async function submitJob() {
   const f = document.getElementById('dsnFile').files[0];
   if (!f) { alert('Please select a .dsn file.'); return; }
+  if (document.getElementById("intentTxt").value.trim()) {
+    alert("Review the preview, enter the constraints explicitly, then clear the instruction before routing.");
+    return;
+  }
   const btn = document.getElementById('runBtn');
   const out = document.getElementById('out');
   const dl = document.getElementById('dlBox');
-  btn.disabled = true; dl.innerHTML = ''; out.textContent = 'Running PF-CDRR v4 + DRC verification...';
+  btn.disabled = true; dl.innerHTML = ''; out.textContent = 'Routing candidate...';
   try {
     const payload = {
       dsn_name: f.name,
       dsn_b64: await toB64(f),
-      intent: document.getElementById('intentTxt').value.trim() || null,
       engine: document.getElementById('engineSel').value,
       enable_highspeed: document.getElementById('hsMode').checked,
       allow_hdi_blind_vias: document.getElementById('hdiMode').checked,
@@ -123,13 +140,13 @@ async function submitJob() {
       eco_rip_nets: document.getElementById('ripNets').value.split(',').map(s => s.trim()).filter(Boolean),
       lock_existing: document.getElementById('lockEx').checked,
       time_budget_s: parseFloat(document.getElementById('budget').value) || 60.0,
-      verify_roundtrip: true,
+      verify_roundtrip: document.getElementById("engineSel").value === "pns",
     };
     const sf = document.getElementById('sesFile').files[0];
     if (sf) payload.in_ses_b64 = await toB64(sf);
     const resp = await fetch('/api/v1/route', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
     const data = await resp.json();
-    if (data.download_url) dl.innerHTML = `<a class="dl" href="${data.download_url}">Download Routed Specctra .ses</a>`;
+    if (data.download_url) dl.innerHTML = `<a class="dl" href="${data.download_url}">${data.status === 'verified' ? 'Download verified session' : 'Download unverified preview'}</a>`;
     const view = Object.assign({}, data); delete view.ses_b64;
     out.textContent = JSON.stringify(view, null, 2);
   } catch (e) {
@@ -272,17 +289,9 @@ class ApplianceHandler(BaseHTTPRequestHandler):
             stem = (dsn_path or board_path).stem
             out_ses_path = job_dir / f"{stem}_pfcdrr.ses"
 
-            # Optional Natural-Language ECO & Constraint Copilot compilation
-            copilot_plan = None
-            intent_str = str(body.get("intent") or "").strip()
-            if intent_str:
-                src_file = dsn_path or board_path
-                b_nets = eco_copilot.extract_net_names_from_file(src_file) if src_file else None
-                copilot_plan = eco_copilot.parse_eco_intent(intent_str, board_nets=b_nets)
-
-            req_engine = str(
-                (copilot_plan["engine"] if copilot_plan else None) or body.get("engine", "pns")
-            ).lower()
+            if str(body.get("intent") or "").strip():
+                raise ValueError("Review the resolved constraints separately and submit exact net names.")
+            req_engine = str(body.get("engine", "pns")).lower()
             if req_engine not in ("pns", "clean"):
                 self._send_json(HTTPStatus.BAD_REQUEST, {"error": "engine must be 'pns' or 'clean'"})
                 return
@@ -294,21 +303,6 @@ class ApplianceHandler(BaseHTTPRequestHandler):
             eff_budget = float(body.get("time_budget_s", 120.0))
             eff_hs = bool(body.get("enable_highspeed", True))
             eff_hdi = bool(body.get("allow_hdi_blind_vias", False))
-            if copilot_plan:
-                for n in copilot_plan["lock_nets"]:
-                    if n not in eff_lock_nets:
-                        eff_lock_nets.append(n)
-                for p in copilot_plan["lock_patterns"]:
-                    if p not in eff_lock_pats:
-                        eff_lock_pats.append(p)
-                for n in copilot_plan["eco_rip_nets"]:
-                    if n not in eff_rip_nets:
-                        eff_rip_nets.append(n)
-                eff_lock_ex = eff_lock_ex or bool(copilot_plan["lock_existing"])
-                eff_budget = float(copilot_plan["time_budget_s"])
-                eff_hs = bool(copilot_plan["enable_highspeed"])
-                eff_hdi = bool(copilot_plan["allow_hdi_blind_vias"])
-
             audit = specctra_eco.run_specctra_eco(
                 board_path,
                 out_ses_path,
@@ -320,17 +314,15 @@ class ApplianceHandler(BaseHTTPRequestHandler):
                 eco_rip_nets=eff_rip_nets,
                 lock_existing=eff_lock_ex,
                 time_budget_s=min(eff_budget, 600.0),
-                verify_roundtrip=bool(body.get("verify_roundtrip", True)),
+                verify_roundtrip=req_engine == "pns" or bool(body.get("verify_roundtrip", False)),
                 engine=req_engine,
                 enable_highspeed=eff_hs,
                 allow_hdi_blind_vias=eff_hdi,
             )
-            if copilot_plan is not None:
-                audit["copilot_plan"] = copilot_plan
             ses_b64 = base64.b64encode(out_ses_path.read_bytes()).decode("ascii")
             resp = {
                 "job_id": job_id,
-                "status": "completed",
+                "status": "verified" if audit["roundtrip_audit"] else "unverified_preview",
                 "download_url": f"/api/v1/jobs/{job_id}/ses",
                 "audit_url": f"/api/v1/jobs/{job_id}",
                 "wall_s": round(time.monotonic() - t0, 2),
@@ -340,6 +332,8 @@ class ApplianceHandler(BaseHTTPRequestHandler):
             with _JOBS_LOCK:
                 _JOBS[job_id] = {"out_ses_path": str(out_ses_path), "audit": audit}
             self._send_json(HTTPStatus.OK, resp)
+        except ValueError as e:
+            self._send_json(HTTPStatus.BAD_REQUEST, {"job_id": job_id, "error": str(e)})
         except Exception as e:
             self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"job_id": job_id, "error": str(e)})
 

@@ -1,23 +1,23 @@
 {
   "$schema": "https://go.kicad.org/pcm/schemas/v1",
   "name": "PF-CDRR + OctiEngine Autorouter",
-  "description": "Fast Apache-2.0 C++17 octilinear push-and-shove PCB autorouter & Natural-Language ECO copilot (90.84% PCBWorld-Bench D3 SOTA).",
-  "description_full": "One-click KiCad 9 Action Plugin powered by PF-CDRR + MACRO-MCTS and our zero-KiCad Apache-2.0 C++17 octi_engine kernel. Supports full-board routing, surgical Natural-Language ECO constraints (e.g., 'Lock GND, +3V3, CLK; rip SPI'), 45-degree corner mitering, and BGA dog-bone breakout — 100% local and air-gapped.",
+  "description": "Experimental routing preview for unrouted KiCad boards.",
+  "description_full": "Creates a separate OctiEngine candidate for review. Existing tracks, vias and ECO operations require the PNS workflow.",
   "identifier": "org.pfcdrr.autorouter",
   "author": {
-    "name": "PF-CDRR Authors",
+    "name": "ManuSignal Research Team",
     "contact": {
-      "web": "https://github.com/manusignal/pf-cdrr"
+      "email": "hello@manusignal.com"
     }
   },
   "license": "Apache-2.0",
   "resources": {
-    "homepage": "https://github.com/manusignal/pf-cdrr"
+    "homepage": "https://github.com/pf-cdrr/pf-cdrr"
   },
   "versions": [
     {
       "version": "1.0.0",
-      "status": "stable",
+      "status": "testing",
       "kicad_version": "8.0",
       "kicad_version_max": "9.99"
     }

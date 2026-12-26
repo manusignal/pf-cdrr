@@ -131,6 +131,8 @@ def convert_dsn_to_kicad(
     dsn_path: Path,
     out_pcb_path: Path,
     out_pro_path: Path,
+    *,
+    require_unrouted: bool = False,
 ) -> dict:
     """Convert a Specctra `.dsn` file into a KiCad 9 `.kicad_pcb` + `.kicad_pro` pair."""
     raw = dsn_path.read_text(errors="replace")
@@ -533,6 +535,8 @@ def convert_dsn_to_kicad(
     # 6. Pre-routed copper from `(wiring ...)` (if present in partial/ECO DSN)
     name_to_code = {nm: idx + 1 for idx, nm in enumerate(net_names_ordered)}
     wiring = _find_child(root, "wiring")
+    if require_unrouted and any(len(block) > 1 for block in _find_children(root, "wiring")):
+        raise ValueError("OctiEngine requires an unrouted DSN. Use PNS for existing wiring.")
     seg_lines: list[str] = []
     via_lines: list[str] = []
     if wiring:
