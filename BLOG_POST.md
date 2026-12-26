@@ -103,6 +103,6 @@ We didn't ignore ML — we tested where it genuinely helps and where it misleads
 - **KiCad 8/9 Users:** Grab `kicad_pfcdrr_plugin_v1.0.zip` from Releases, drop it into your KiCad scripting plugins folder, lock `GND, +3V3, CLK`, and click route.
 - **Enterprise ECO (Altium / Allegro / OrCAD / PADS / KiCad):** Run `./demo.sh` or the air-gapped Docker container for **`0 nm`-verified critical-net locking** on Specctra `.dsn → .ses` round-trips.
 
-**Honest limitations:** We are not yet replacing Cadence Allegro or Siemens Xpedition on 12–24-layer server motherboards with full SI/crosstalk signoff (though `hs_router.py` already handles 6L–8L BGA radial dog-bone breakout, coupled diff-pairs, and `0.000 mm` intra-pair serpentine skew tuning). Next up: our open-source **Reversible PCB Agent Harness (MCP Server)** and **Closed-Loop Floorplanning + Routing Co-Design**.
+**Scope & v2 roadmap:** All reported benchmarks are validated on 2–6L production boards (`PCBWorld-Bench`, unmodified KiCad 9.0.8 DRC). Next in v2: extending the zero-KiCad C++17 `octi_engine` to 8–16L HDI stackups (blind, buried, and stacked microvias), native multi-layer BGA escape, phase-matched differential-pair buses, reference-plane continuity and analytical crosstalk guardrails, and reversible sub-region ECO rerouting for enterprise flows.
 
 Star / test / break it here: `https://github.com/manusignal/pf-cdrr`

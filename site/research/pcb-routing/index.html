@@ -531,8 +531,9 @@ python3 pcb_harness/mcp_server.py</code></pre>
 
   <div class="prose">
     <p>
-      <strong>Honest limitations:</strong> Not yet a replacement for Cadence Allegro or Siemens Xpedition on 12–24L commercial motherboards with full SI/crosstalk signoff
-      (though <code>hs_router.py</code> already includes 6L–8L BGA radial dog-bone breakout, coupled diff-pairs, and <code>0.000 mm</code> verified intra-pair serpentine skew tuning).
+      <strong>Scope &amp; v2 roadmap:</strong> All reported benchmarks are validated on 2–6L production boards (<code>PCBWorld-Bench</code>, unmodified KiCad 9.0.8 DRC).
+      Next in v2, we are extending the zero-KiCad C++17 <code>octi_engine</code> to 8–16L HDI stackups (blind, buried, and stacked microvias), native multi-layer BGA escape,
+      phase-matched differential-pair buses, reference-plane continuity and analytical crosstalk guardrails, and reversible sub-region ECO rerouting for enterprise flows.
     </p>
   </div>
 
