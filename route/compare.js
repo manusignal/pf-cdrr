@@ -31,7 +31,7 @@ function compareRepairs(){
       </div></article>`;
   }).join('');
   const passed=choices.length, attempted=r.attempts.length;
-  const attempts=r.attempts.map((a,i)=>'<li>Run '+(i+1)+' · '+esc(a.guide)+' · '+a.scope.map(esc).join(', ')+' · '+esc(a.result)+'</li>').join('');
+  const attempts=r.attempts.map((a,i)=>'<li>Run '+(i+1)+' · '+esc(a.guide)+(a.spokes?' with pour connections protected':'')+' · '+a.scope.map(esc).join(', ')+' · '+esc(a.result==='native'?'rejected by KiCad DRC':a.result)+'</li>').join('');
   const caption=winner?'Review '+ref(winner.rid)+' first':'Keep '+ref(board.head);
   const m=winner?.report.metrics;
   const reason=winner?

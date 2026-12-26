@@ -100,6 +100,62 @@ print(json.dumps(dict(saved=True)))
 """)
 
 
+def guard(source, target, nets, clearance):
+    """Clear the pours for the router and stand locked copper in for their thermal spokes.
+
+    The router cannot see a pour, so it may run a track through the spokes that tie a pad to
+    it. Each spoke present in the current fill becomes a short track on the pour net. The
+    router keeps clear of it and the stand-in never reaches the review board, because only
+    copper on the editable nets is taken from the router's result.
+    """
+    return eco._run_py_isolated(f"""
+import json, math, pcbnew as k
+board = k.LoadBoard({str(source)!r})
+layers = set(int(l) for l in board.GetEnabledLayers().CuStack())
+stubs = []
+for z in board.Zones():
+    if z.GetIsRuleArea() or z.GetNetname() not in {sorted(nets)!r}:
+        continue
+    gap, drawn, body = z.GetThermalReliefGap(), z.GetThermalReliefSpokeWidth(), z.GetMinThickness()
+    # A fill recedes further from a new track than the router's clearance. Widen to match.
+    spoke = drawn + 2 * max(0, int(z.GetLocalClearance() or 0) - {int(clearance)!r})
+    for layer in [int(l) for l in z.GetLayerSet().Seq() if int(l) in layers]:
+        fill = z.GetFilledPolysList(layer)
+        for f in board.GetFootprints():
+            for pad in f.Pads():
+                if pad.GetNetCode() != z.GetNetCode() or not pad.IsOnLayer(layer):
+                    continue
+                at, size = pad.GetPosition(), pad.GetSize(layer)
+                turn = math.radians(pad.GetOrientationDegrees())
+                for index, half in enumerate((size.x / 2, size.y / 2, size.x / 2, size.y / 2)):
+                    angle = turn + index * math.pi / 2
+                    dx, dy = math.cos(angle), -math.sin(angle)
+                    reach = half + gap + body
+                    # The whole stand-in, edges and rounded end included, must lie in today's fill.
+                    # Copper of other nets then stays a legal distance from it.
+                    far = reach + drawn / 2
+                    inside = all(fill.Contains(k.VECTOR2I(int(at.x + dx * d - dy * side), int(at.y + dy * d + dx * side)))
+                                 for d in (half + (far - half) * step / 12 for step in range(1, 13))
+                                 for side in (-0.49 * drawn, 0, 0.49 * drawn))
+                    if inside:
+                        stubs.append((layer, z.GetNetCode(), at.x, at.y,
+                                      int(at.x + dx * reach), int(at.y + dy * reach), spoke))
+for z in board.Zones():
+    z.UnFill()
+for layer, net, x, y, u, v, width in stubs:
+    t = k.PCB_TRACK(board)
+    t.SetStart(k.VECTOR2I(x, y))
+    t.SetEnd(k.VECTOR2I(u, v))
+    t.SetWidth(width)
+    t.SetLayer(layer)
+    t.SetNetCode(net)
+    board.Add(t)
+if not k.SaveBoard({str(target)!r}, board):
+    raise ValueError("Could not save the routing copy.")
+print(json.dumps(dict(spokes=len(stubs))))
+""")["spokes"]
+
+
 def inspect(path):
     """Snapshot one board file with its sibling project and optional rule file."""
     scene = snapshot(path)
@@ -240,7 +296,7 @@ def clean(scene):
     return scene["drc"] == CLEAN and result.get("errors") == 0 and result.get("unconnected") == 0
 
 
-def repair(pcb, pro, before, names, goal="balanced", dru=None):
+def repair(pcb, pro, before, names, goal="balanced", dru=None, spokes=False):
     if not names or not set(names) <= set(before["nets"]) - set(before["locked"]):
         raise ValueError("Choose editable nets present on this board.")
     with tempfile.TemporaryDirectory() as d:
@@ -248,14 +304,18 @@ def repair(pcb, pro, before, names, goal="balanced", dru=None):
         src, dst = stage(root, "source", pcb, pro, dru), root/"proposal.kicad_pcb"
         zoned = bool(before.get("zones"))
         # The router gets cleared pours and a project carrying the clearances it can honor.
-        work, passed = src, None
+        work, passed, guarded = src, None, 0
         # Pads joined only by a pour look open once the fill is cleared. The router leaves those
         # nets alone and KiCad judges them after the refill.
         pours = sorted({z[2] for z in before.get("zones", []) if not z[4] and z[2]} - set(names))
+        hinted = pro
         if zoned or dru is not None:
             hinted, passed = hints.project(pro, dru.decode()) if dru is not None else (pro, None)
             work = stage(root, "solve", pcb, hinted)
-            if zoned:
+            if zoned and spokes and pours:
+                classes = json.loads(hinted).get("net_settings", {}).get("classes", [])
+                guarded = guard(src, work, pours, min((c.get("clearance", 0) for c in classes), default=0) * NM)
+            elif zoned:
                 refill(src, work, strip=True)
         result = eco.run_specctra_eco(
             work, root/"proposal.ses", project_path=work.with_suffix(".kicad_pro"), out_pcb_path=dst,
@@ -325,6 +385,8 @@ print(json.dumps(dict(saved=True)))
         report = {**comparison, "selected": names, "audit": audit, "seconds": result["total_elapsed_s"]}
         if passed:
             report["rules"] = passed
+        if guarded:
+            report["spokes"] = guarded
         return dst.read_bytes(), after, report
 
 

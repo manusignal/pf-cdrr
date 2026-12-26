@@ -1131,10 +1131,11 @@ def solve_standalone(
         poured = frozenset(pour_net_names or [])
         if poured:
             held = frozenset(name_to_code[nm] for nm in poured if nm in name_to_code)
-            ratsnest, full, quick = engine.get_ratsnest, engine.run_drc, engine.run_drc_incremental
+            # Names unique to this block. The stages below rebind common ones such as ratsnest.
+            raw_ratsnest, raw_drc, raw_quick_drc = engine.get_ratsnest, engine.run_drc, engine.run_drc_incremental
 
             def pending():
-                return [e for e in ratsnest() if e.net_code not in held]
+                return [e for e in raw_ratsnest() if e.net_code not in held]
 
             def on_pour(v):
                 nets = set(v.net_names)
@@ -1143,8 +1144,8 @@ def solve_standalone(
 
             engine.get_ratsnest = pending
             engine.get_unrouted_count = lambda: len(pending())
-            engine.run_drc = lambda *a, **k: [v for v in full(*a, **k) if not on_pour(v)]
-            engine.run_drc_incremental = lambda *a, **k: [v for v in quick(*a, **k) if not on_pour(v)]
+            engine.run_drc = lambda *a, **k: [v for v in raw_drc(*a, **k) if not on_pour(v)]
+            engine.run_drc_incremental = lambda *a, **k: [v for v in raw_quick_drc(*a, **k) if not on_pour(v)]
         if strip_existing:
             all_nets = sorted(
                 (

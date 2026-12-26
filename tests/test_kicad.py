@@ -215,6 +215,46 @@ class ProjectTest(unittest.TestCase):
                 self.assertEqual(late.call_count, 0 if native_result else 1)
         self.assertEqual(self.state()["head"], state["original"])
 
+    def test_search_retries_with_pour_connections_protected(self):
+        calls = []
+
+        def candidate(pcb, pro, before, names, goal, dru=None, spokes=False):
+            calls.append((goal, spokes))
+            if not spokes:
+                raise ValueError("KiCad checks failed. The working board has not changed.")
+            after = scene(track(0, 3 + len(calls)))
+            return pcb + goal.encode(), after, dict(result(before, after, names), spokes=4)
+
+        poured = dict(scene(track(0, 2)), fills=[["z", 31, 1, 1, []]])
+        with patch.object(board, "repair", side_effect=candidate):
+            pool = search.generate(self.pcb, b"{}", poured, ["A"])
+            # The first rejection triggers one protected retry. Later searches start protected.
+            self.assertEqual(calls, [("balanced", False), ("balanced", True), ("length", True), ("vias", True)])
+            self.assertEqual([(a["result"], a.get("spokes", False)) for a in pool[0][2]["attempts"]],
+                             [("native", False), ("verified", True), ("verified", True), ("verified", True)])
+            calls.clear()
+            # Without pours there is nothing to protect.
+            with self.assertRaisesRegex(ValueError, "No distinct verified"):
+                search.generate(self.pcb, b"{}", scene(track(0, 2)), ["A"])
+            self.assertEqual(calls, [("balanced", False), ("length", False), ("vias", False)])
+
+    def test_pilot_report_has_measurements_and_no_project_data(self):
+        approved = self.approve()
+        self.write(approved["head"])
+        self.store.decide(self.pid, self.state()["version"], approved["head"], "rollback")
+        self.write(approved["original"])
+        text = json.dumps(self.store.pilot())
+        for private in (str(self.root), "demo", '"A"', "sense", "kicad_pcb"):
+            self.assertNotIn(private, text)
+        (entry,) = self.store.pilot()["boards"]
+        self.assertEqual((entry["from_project"], entry["custom_rules"], entry["originals_restored"]), (True, 0, 1))
+        (review,) = entry["reviews"]
+        self.assertEqual((review["decision"], review["candidates"], review["editable_nets"]), ("approved", 1, 1))
+        self.assertEqual([a["result"] for a in review["attempts"]], ["verified", "duplicate", "duplicate"])
+        self.assertTrue(all(a["seconds"] is not None for a in review["attempts"]))
+        self.assertGreaterEqual(review["proposal_to_decision_s"], 0)
+        self.assertEqual(review["chosen"], dict(review["chosen"], changed_nets=1, rolled_back=True, written_to_project=1))
+
     def test_uploaded_board_cannot_be_written(self):
         with patch.object(board, "prepare", return_value=scene(track(0, 2))):
             pid = self.store.add("upload.kicad_pcb", self.pcb, b"{}", RULES)
@@ -326,6 +366,27 @@ class NativeProject(unittest.TestCase):
             self.assertEqual(path.read_bytes(), pcb)
             self.assertEqual(path.with_suffix(".kicad_pro").read_bytes(), project)
             self.assertEqual(path.with_suffix(".kicad_dru").read_bytes(), rules)
+
+    def test_move_that_starves_a_thermal_relief(self):
+        """Moving Q1 leads the plain search through a ground pad's spokes. KiCad rejects that."""
+        sample = Path(os.environ["ROUTE_TEST_BOARD"])
+        project = sample.with_suffix(".kicad_pro").read_bytes()
+        pcb, rules = board.demo_eco(sample, "Q1", (-2.0, 1.2))
+        before = board.prepare(pcb, project, rules)
+        names = sorted(set(before["native"]["nets"]) | set(before["open_nets"]))
+        with self.assertRaisesRegex(ValueError, "KiCad checks failed"):
+            board.repair(pcb, project, before, names, dru=rules)
+        pool = search.generate(pcb, project, before, names, rules)
+        attempts = pool[0][2]["attempts"]
+        self.assertEqual((attempts[0]["result"], attempts[1]["result"], attempts[1]["spokes"]), ("native", "verified", True))
+        for data, after, report in pool:
+            self.assertGreater(report["spokes"], 0)
+            self.assertEqual(sorted(report["changes"]), names)
+            again = board.prepare(data, project, rules)
+            self.assertEqual((again["native"]["errors"], again["native"]["unconnected"]), (0, 0))
+            # The stand-in copper stays in the router's copy. Ground is identical to the input.
+            ground = lambda s: sorted(map(tuple, (t for t in s["tracks"] if t[0] == "GND")))
+            self.assertEqual(ground(again), ground(before))
 
     def test_pads_joined_only_by_the_pour(self):
         """Ground tracks on the pour layer are removed, so the pour is the only connection."""

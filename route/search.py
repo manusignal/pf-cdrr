@@ -2,7 +2,10 @@
 from collections import Counter
 from math import dist, fsum
 from subprocess import TimeoutExpired
+from time import monotonic
 import board
+
+LIMIT = 6
 
 
 def metrics(report):
@@ -57,13 +60,18 @@ def plan(scene, names):
 
 def generate(pcb, project, before, names, dru=None):
     pool, attempts = [], []
-    for scope, goal in plan(before, names):
-        if len(pool) == 3:
-            break
+    queue = [(scope, goal, False) for scope, goal in plan(before, names)]
+    protect = False
+    while queue and len(pool) < 3 and len(attempts) < LIMIT:
+        scope, goal, spokes = queue.pop(0)
+        spokes = spokes or protect
         record = dict(scope=list(scope), guide=goal)
         attempts.append(record)
+        started = monotonic()
         try:
             extra = {} if dru is None else {"dru": dru}
+            if spokes:
+                extra["spokes"] = record["spokes"] = True
             data, scene, report = board.repair(pcb, project, before, list(scope), goal, **extra)
             if not board.verified(scene, report["audit"]):
                 raise ValueError("Unverified repair")
@@ -71,15 +79,23 @@ def generate(pcb, project, before, names, dru=None):
             if any(report.get(k) != v for k, v in diff.items()) or not diff["changes"]:
                 raise ValueError("Invalid change set")
         except (ValueError, RuntimeError, TimeoutExpired) as exc:
+            record["seconds"] = round(monotonic() - started, 1)
             record["result"] = ("unchanged" if "reproduced the existing" in str(exc)
                                 else "timeout" if isinstance(exc, TimeoutExpired)
                                 else "native" if "KiCad checks failed" in str(exc) else "failed")
+            if record["result"] == "native" and not spokes and before.get("fills"):
+                # KiCad rejected the board after the refill. Try the same search once more
+                # with the pour connections protected, before moving to other scopes.
+                queue.insert(0, (scope, goal, True))
             continue
+        record["seconds"] = round(monotonic() - started, 1)
         # Compare spans directly so a split, reordered or reversed trace is a duplicate.
         if any(not board.compare(existing, scene, names)["changes"] for _, existing, _ in pool):
             record["result"] = "duplicate"
             continue
         record["result"] = "verified"
+        # Once protection rescued a search on this board, later searches start with it.
+        protect = spokes
         report.update(guide=goal, metrics=metrics(report), goals=[], attempt=len(attempts))
         pool.append((data, scene, report))
     if not pool:

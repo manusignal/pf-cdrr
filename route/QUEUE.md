@@ -2,23 +2,25 @@
 
 The current local build compares up to three verified repairs on KiCad projects with custom rules and zones. The following items are queued in order. This file tracks planned work. It sends no invitations and starts no training or background jobs.
 
-## 2 · KiCad integration — built, awaiting review in KiCad
+## 2 · KiCad integration — built
 
 - [x] Open a project copy with the matching board, project settings and custom rule file. Capture the source revision and refuse to apply if the project changes during review.
 - [x] Handle copper zones, keepouts and refill. Show the resulting zone changes, preserve protected copper and fail closed when the native verifier cannot load rules.
 - [x] Exercise a real engineering change with a moved component, affected nets, an untouched ground pour and a rule requiring a larger clearance. Verify the candidate in KiCad, approve a new revision, reopen it and roll back.
 
-**Exit check** — The automated half passes. A board that is valid without the rule file fails native DRC with it, and the project is restored byte for byte. The remaining half needs a person. Open `.route-data/eco/project` in the KiCad editor after writing a revision, run DRC there and confirm the result matches Route.
+**Exit check** — A board that is valid without the rule file fails native DRC with it, and the project is restored byte for byte. A founder approved a candidate, wrote it to the project and checked it in the KiCad editor.
 
 Carried forward, in order of impact on real projects. See the [measured limits](README.md#pilot-scope).
 
 - [x] Repair boards where a pour is the only connection for some pads. Tested on one board with one signal net.
-- [ ] Give the router pour integrity, starting with thermal spokes.
+- [x] Give the router pour integrity, starting with thermal spokes. Existing spokes along the pad axes are protected on a retry. Tested on two moves of one part.
 - [ ] Reroute only the connections affected by a move instead of the whole net.
 - [ ] Detect rule conditions that KiCad accepts and never matches.
 - [ ] Measure router behavior around keepouts on more than one case.
 
-## 3 · Three design partners
+## 3 · Three design partners — in preparation, nobody contacted
+
+The [pilot protocol](PILOT.md) holds the qualification criteria, the agreement, the session steps, the record sheet, the closing questions and a draft first message. `--pilot-report` exports the measured part of each record.
 
 - [ ] Recruit three teams that regularly reroute KiCad projects after engineering changes. Obtain permission for each board, agree on retention and work locally.
 - [ ] For each change record the manual baseline and the time for setup, solving, review and cleanup. Record adoption, rejection reasons, rollback and any out-of-scope change.

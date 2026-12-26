@@ -358,6 +358,7 @@ function details(){
     if(k.shown.length)html+='<ul class="violations">'+k.shown.map(v=>'<li>'+esc(v.text)+'<br><small>'+v.items.map(esc).join(' · ')+'</small></li>').join('')+'</ul>'+
       (k.errors+k.unconnected>k.shown.length?'<p>Showing the first '+k.shown.length+'.</p>':'');
   }
+  if(r.spokes)html+='<p>An earlier search on this board was rejected by KiCad after the refill. This one kept the router clear of '+r.spokes+' thermal spokes.</p>';
   if(r.zones?.length)html+='<h3>Refilled zones</h3>'+r.zones.map(z=>{
     const name=l.cu_layers.find(c=>c[0]===z.layer)?.[1]||z.layer;
     return '<div class="file">'+esc(z.name)+' · '+esc(z.net)+' · '+esc(name)+'<span class="spacer"></span><code>'+z.before.toFixed(1)+' → '+z.after.toFixed(1)+' mm² · '+z.islands[0]+' → '+z.islands[1]+' islands</code></div>';

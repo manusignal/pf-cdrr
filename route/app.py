@@ -285,6 +285,54 @@ class Workspace:
             db.execute("UPDATE project SET head=? WHERE id=?", (new_head, pid))
             self._event(db, pid, rid, action)
 
+    def pilot(self):
+        """Measurements for a pilot record. Counts and times only, with no names, paths or geometry."""
+        boards = []
+        with self.db() as db:
+            for p in db.execute("SELECT * FROM project ORDER BY id").fetchall():
+                first = db.execute("SELECT * FROM revision WHERE pid=? AND parent IS NULL", (p["id"],)).fetchone()
+                scene = json.loads(first["scene"])
+                found = scene.get("native") or {}
+                events = db.execute("SELECT rid,action,at FROM event WHERE pid=? ORDER BY id", (p["id"],)).fetchall()
+                when = lambda rid, action: [e["at"] for e in events if e["rid"] == rid and e["action"] == action]
+                reviews = {}
+                for r in db.execute("SELECT id,parent,status,report FROM revision WHERE pid=? AND parent IS NOT NULL "
+                                    "ORDER BY id", (p["id"],)):
+                    report = json.loads(r["report"])
+                    if "metrics" not in report:
+                        continue
+                    key = (r["parent"], when(r["id"], "propose")[0])
+                    review = reviews.setdefault(key, dict(
+                        proposed=key[1], decided=None, decision="pending", candidates=0, editable_nets=len(report["requested"]),
+                        attempts=[dict(result=a["result"], seconds=a.get("seconds"), pour_protected=a.get("spokes", False),
+                                       nets=len(a["scope"])) for a in report["attempts"]]))
+                    review["candidates"] += 1
+                    outcome = next((a for a in ("approve", "reject") if when(r["id"], a)), None)
+                    if outcome and review["decision"] != "approved":
+                        review.update(decision=outcome + "ed" if outcome == "reject" else "approved",
+                                      decided=when(r["id"], outcome)[0])
+                    if outcome == "approve":
+                        m = report["metrics"]
+                        review["chosen"] = dict(
+                            recommended=report["recommended"], goals=report["goals"], changed_nets=m["nets"],
+                            removed_mm=round(m["removed"], 1), length_change_mm=round(m["delta"], 1), via_change=m["vias"],
+                            rolled_back=bool(when(r["id"], "rollback")), written_to_project=len(when(r["id"], "apply")))
+                for review in reviews.values():
+                    if review["decided"]:
+                        # Wall clock from proposal to decision. It includes any time the reviewer was away.
+                        review["proposal_to_decision_s"] = int((datetime.fromisoformat(review["decided"]) -
+                                                                datetime.fromisoformat(review["proposed"])).total_seconds())
+                boards.append(dict(
+                    board=p["id"], opened=first["created"], from_project=p["source"] is not None,
+                    copper_layers=len(scene["cu_layers"]), pads=len(scene["pads"]), nets=len(scene["nets"]),
+                    pours=sum(1 for z in scene.get("zones", []) if not z[4]),
+                    keepouts=sum(1 for z in scene.get("zones", []) if z[4]),
+                    custom_rules=len((found.get("rules") or {}).get("rules", [])),
+                    input=dict(errors=found.get("errors"), open_connections=found.get("unconnected"),
+                               affected_nets=len(set(found.get("nets", [])) | set(scene.get("open_nets", [])))),
+                    originals_restored=len(when(first["id"], "apply")), reviews=list(reviews.values())))
+        return dict(format=1, generated=now(), boards=boards)
+
     def download(self, pid, rid, kind):
         with self.db() as db:
             p, head, pending = self._current(db, pid)
@@ -409,10 +457,15 @@ def main():
                     help="Build a project copy with a ground pour, a moved component and a clearance rule")
     ap.add_argument("--name", help="Display name for the sample")
     ap.add_argument("--net", action="append", default=[])
+    ap.add_argument("--pilot-report", action="store_true",
+                    help="Print counts and times for every review in the workspace, then exit")
     args = ap.parse_args()
     os.umask(0o077)
     args.workspace.mkdir(parents=True, exist_ok=True)
     store = Workspace(args.workspace/"route.sqlite3")
+    if args.pilot_report:
+        print(json.dumps(store.pilot(), indent=2))
+        return
     if args.sample and not store.projects():
         project = args.sample.with_suffix(".kicad_pro").read_bytes()
         if args.demo_eco:

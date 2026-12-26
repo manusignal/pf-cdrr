@@ -53,7 +53,7 @@ The router reads net classes and never reads the rule file. Rules with the singl
 
 ## How ranking works
 
-Each comparison starts with the disconnected nets or a small editable net on a connected board. Additional searches can reroute another editable net for shortening or a via-heavy net, then try the full selection if needed. PathFinder uses lower via penalties to explore shorter paths and higher penalties to discourage layer changes. The search stops at three distinct verified solutions or six attempts. Failed, identical and unchanged results never count as alternatives.
+Each comparison starts with the disconnected nets or a small editable net on a connected board. Additional searches can reroute another editable net for shortening or a via-heavy net, then try the full selection if needed. PathFinder uses lower via penalties to explore shorter paths and higher penalties to discourage layer changes. When KiCad rejects a result on a board with pours, the same search runs once more with pour connections protected, and later searches on that board start protected. The search stops at three distinct verified solutions or six attempts. Failed, identical and unchanged results never count as alternatives.
 
 Labels reflect measured outcomes. Minimal disruption prioritizes changed net count, then removed track and removed vias. The other objectives minimize total track length or total vias. Equal primary values use the other measurements to break ties. One route can win several goals. These are the best results found within the search budget.
 
@@ -73,10 +73,14 @@ Use two- or four-layer boards with a closed outline, assigned straight tracks an
 
 Known limits of the KiCad integration, all measured on D3 0520 variants.
 
-- **The router does not see pour integrity.** Moving Q1 instead of D1 produced routes that left one thermal spoke on a ground pad. KiCad flagged each candidate and none reached review.
+- **Pour integrity is protected on a second try.** Moving Q1 instead of D1 leads the plain search through a ground pad's thermal spokes, and KiCad rejects the result. Route then repeats that search with a locked stand-in track over each of the 16 spokes it can place inside the current fill, which produced one verified candidate for each of two Q1 moves. The stand-ins exist only in the router's copy. Spokes at other angles than the pad axes, and pours cut into islands, are still found only by KiCad afterwards.
 - **Each selected net is rerouted whole.** The D1 change removed 167 mm of track across five nets to follow a 2 mm move.
 - **Keepouts are enforced by KiCad DRC.** In one run with a keepout beside the moved part, one of three attempts passed with no new copper inside it. Router behavior around keepouts is otherwise unmeasured.
 - The change has been verified by KiCad command line DRC and by reopening the written file through Route. Nobody has reviewed it in the KiCad editor yet.
+
+## Pilot records
+
+`./route.sh --workspace /private/dir --pilot-report` prints counts and times for every review in a workspace, with no names, paths or geometry. See the [pilot protocol](PILOT.md).
 
 ## Test notes
 
