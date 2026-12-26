@@ -19,6 +19,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
 import board
+import search
 
 
 class Conflict(ValueError):
@@ -94,6 +95,15 @@ class Workspace:
         with self.db() as db:
             p, head, pending = self._current(db, pid)
             current = pending or head
+            choices = []
+            if pending:
+                for row in db.execute(
+                    "SELECT id,report FROM revision WHERE pid=? AND parent=? "
+                    "AND status IN ('pending','alternative') ORDER BY id", (pid, head["id"])
+                ):
+                    details = json.loads(row["report"])
+                    if "metrics" in details:
+                        choices.append(dict(rid=row["id"], report=details))
             original = db.execute("SELECT id FROM revision WHERE pid=? AND parent IS NULL", (pid,)).fetchone()[0]
             history = [dict(row) for row in db.execute(
                 "SELECT rid,action,at FROM event WHERE pid=? ORDER BY id DESC", (pid,))]
@@ -107,7 +117,7 @@ class Workspace:
         del scene["tracks"], scene["vias"]
         return dict(id=pid, name=p["name"], version=p["version"], head=head["id"], rid=current["id"],
                     original=original, status=current["status"], parent=current["parent"],
-                    history=history, layout=scene, report=report, prior=prior)
+                    history=history, layout=scene, report=report, prior=prior, choices=choices)
 
     def propose(self, pid, version, nets):
         if type(version) is not int or not isinstance(nets, list) or not all(isinstance(n, str) for n in nets):
@@ -117,12 +127,19 @@ class Workspace:
             if pending:
                 raise Conflict("Resolve the pending proposal first.")
         # No lock while PNS runs. Check the base version again before recording a result.
-        candidate, scene, report = board.repair(base["pcb"], p["pro"], json.loads(base["scene"]), sorted(set(nets)))
+        pool = search.generate(base["pcb"], p["pro"], json.loads(base["scene"]), sorted(set(nets)))
         with self.db() as db:
             self._current(db, pid, version)
-            rid = db.execute("INSERT INTO revision VALUES(NULL,?,?,'pending',?,?,?,?)",
-                             (pid, base["id"], candidate, json.dumps(scene), json.dumps(report), now())).lastrowid
-            self._event(db, pid, rid, "propose")
+            for index, (candidate, scene, report) in enumerate(pool):
+                status = "alternative" if index else "pending"
+                rid = db.execute("INSERT INTO revision VALUES(NULL,?,?,?,?,?,?,?)",
+                                 (pid, base["id"], status, candidate, json.dumps(scene),
+                                  json.dumps(report), now())).lastrowid
+                if index == 0:
+                    self._event(db, pid, rid, "propose")
+                else:
+                    db.execute("INSERT INTO event(pid,rid,action,at) VALUES(?,?,?,?)",
+                               (pid, rid, "propose", now()))
 
     def decide(self, pid, version, rid, action):
         if type(version) is not int or type(rid) is not int:
@@ -134,14 +151,23 @@ class Workspace:
                     raise Conflict("Only the latest approved repair can be rolled back.")
                 new_head, status = head["parent"], "rolled_back"
             elif action in ("approve", "reject"):
-                if not pending or pending["id"] != rid or pending["parent"] != head["id"]:
+                pending = db.execute(
+                    "SELECT * FROM revision WHERE pid=? AND id=? AND parent=? "
+                    "AND status IN ('pending','alternative')", (pid, rid, head["id"])).fetchone()
+                if not pending:
                     raise Conflict("This proposal is no longer current.")
                 if action == "approve":
                     data = json.loads(pending["scene"])
                     report = json.loads(pending["report"])
                     if not board.verified(data, report["audit"]):
                         raise ValueError("The candidate failed verification.")
-                    diff = board.compare(json.loads(head["scene"]), data, report["selected"])
+                    base = json.loads(head["scene"])
+                    diff = board.compare(base, data, report["selected"])
+                    if "metrics" in report and (
+                        report["metrics"] != search.metrics(diff) or report["baseline"] != search.totals(base)
+                        or not set(report["selected"]) <= set(report["requested"])
+                    ):
+                        raise ValueError("The candidate metrics or scope no longer match.")
                     if not diff["changes"] or any(report.get(k) != v for k, v in diff.items()):
                         raise ValueError("The reviewed change set no longer matches.")
                     new_head, status = rid, "approved"
@@ -149,6 +175,16 @@ class Workspace:
                     new_head, status = head["id"], "rejected"
             else:
                 raise ValueError("Unknown action.")
+            if action != "rollback":
+                # All siblings are one review. A stale alternative can never become head later.
+                siblings = db.execute(
+                    "SELECT id FROM revision WHERE pid=? AND parent=? AND id!=? "
+                    "AND status IN ('pending','alternative')", (pid, head["id"], rid)).fetchall()
+                dismissal = "not_selected" if action == "approve" else "rejected"
+                for sibling in siblings:
+                    db.execute("UPDATE revision SET status=? WHERE id=?", (dismissal, sibling["id"]))
+                    db.execute("INSERT INTO event(pid,rid,action,at) VALUES(?,?,?,?)",
+                               (pid, sibling["id"], "not_selected" if action == "approve" else "reject", now()))
             db.execute("UPDATE revision SET status=? WHERE id=?", (status, rid))
             db.execute("UPDATE project SET head=? WHERE id=?", (new_head, pid))
             self._event(db, pid, rid, action)
@@ -221,7 +257,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_error(404)
             return self.send_data(store.state(pid))
         static = {"/": ("index.html", "text/html; charset=utf-8"), "/route.css": ("route.css", "text/css"),
-                  "/route.js": ("route.js", "text/javascript")}
+                  "/route.js": ("route.js", "text/javascript"),
+                  "/compare.js": ("compare.js", "text/javascript")}
         if path in static:
             file, mime = static[path]
             return self.send_data((HERE/file).read_bytes(), mime)
@@ -262,6 +299,7 @@ def main():
     ap.add_argument("--port", type=int, default=8740)
     ap.add_argument("--workspace", type=Path, default=HERE.parent/".route-data")
     ap.add_argument("--sample", type=Path, help="Optional routed board to import into an empty workspace")
+    ap.add_argument("--demo-gap", action="store_true", help="Remove /TCK in a temporary demo copy")
     ap.add_argument("--name", help="Display name for the sample")
     ap.add_argument("--net", action="append", default=[])
     args = ap.parse_args()
@@ -269,7 +307,8 @@ def main():
     args.workspace.mkdir(parents=True, exist_ok=True)
     store = Workspace(args.workspace/"route.sqlite3")
     if args.sample and not store.projects():
-        pid = store.add(args.name or args.sample.name, args.sample.read_bytes(),
+        pcb = board.demo_gap(args.sample) if args.demo_gap else args.sample.read_bytes()
+        pid = store.add(args.name or args.sample.name, pcb,
                         args.sample.with_suffix(".kicad_pro").read_bytes())
         if args.net:
             try:

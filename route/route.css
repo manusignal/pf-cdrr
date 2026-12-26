@@ -160,3 +160,71 @@ small{font-size:12px;color:var(--sub)}
   #isolate{top:58px}
   #open,#export{padding:0 9px}
 }
+
+#comparison{overflow:auto;background:#0e1115}
+.comparisonBody{max-width:1640px;padding:clamp(16px,2.5vh,36px) 3vw;margin:auto}
+.compareHeader,.compareSummary,.compareTools,.compareTools .group,.reviewSwitch,.candidateTitle,.bestLabel,.metric,.insight,.insight>div,.key,.compareSummary>div{display:flex;align-items:center;gap:10px}
+.compareHeader,.compareSummary,.candidateTitle,.metric,.reviewSwitch{justify-content:space-between}
+.compareHeader h1{font-size:clamp(21px,2vw,30px);letter-spacing:-.7px}
+.compareHeader p{font-size:13px;margin-top:4px}
+.compareTools .group{gap:2px}
+.compareTools select,.compareTools>button{font:500 13px -apple-system,BlinkMacSystemFont,sans-serif;color:#e2e7ed;background:#1b2026;border:1px solid #353a41;border-radius:8px;height:38px;padding:0 12px}
+.compareSummary{margin:clamp(12px,2.2vh,28px) 0 12px;font-size:13px;color:#acddbe}
+.key span{display:flex;align-items:center;gap:6px;font-size:12px;color:#c2c9d1;margin-left:9px}
+.key span:before{content:"";width:15px;border-top:3px solid var(--plus)}
+.key span:nth-child(2):before{border-top:dashed 3px var(--minus)}
+.key span:last-child:before{border-color:#72849c}
+.key[data-view=after] span:nth-child(2),.key[data-view=before] span:first-child{display:none}
+.candidates{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));gap:16px}
+.candidate{background:#171b20;border:1px solid #333a41;border-radius:13px;overflow:hidden;display:flex;flex-direction:column}
+.candidate.best{border-color:#99cf63;box-shadow:0 0 0 1px #b2ff6c1c}
+.candidateTitle{padding:13px 18px;flex:1}
+.candidateTitle h2{font-size:clamp(15px,1.32vw,22px);letter-spacing:-.35px}
+.candidateTitle small{font:12px var(--mono);display:block;margin-bottom:3px}
+.bestLabel{font-size:11px;color:var(--accent);gap:4px;background:#b4ff6311;border-radius:20px;padding:4px 9px}
+.bestLabel svg{width:14px}
+.preview{position:relative;height:clamp(202px,calc(100dvh - 474px),min(44dvh,24vw));background:radial-gradient(#24292e .75px,transparent 1px) 0 0/16px 16px #101318;border-block:1px solid #2b3035}
+.measurements{padding:12px 18px 16px}
+.metric{font-size:13px;min-height:25px;gap:12px;color:#acb5c1}
+.metric b{font:500 13px var(--mono);color:#e9edf2;white-space:nowrap}
+.metric.won b{color:var(--accent)}
+.measurements button{width:100%;min-height:36px}
+.netNames{font:12px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:6px 0 12px;color:#a8b6c7}
+.insight{border:1px solid #303940;border-radius:11px;padding:12px 16px;background:#171c21;margin-top:16px}
+.insight>div{flex:1;font-size:13px;color:#b4bec9}
+.insight b,.insight svg{color:var(--accent);white-space:nowrap}
+.insight button{font-size:12px}
+.reviewSwitch{padding:8px 12px;background:#20262b;border-bottom:1px solid var(--line);font-size:12px}
+.reviewSwitch strong{color:var(--accent);text-align:right;font-weight:500}
+dialog li{font-size:13px;color:#b8c3d1}
+@media(max-width:1060px){
+  .candidateTitle{flex-wrap:wrap;align-content:center;padding:12px}
+  .insight>div,.compareHeader{flex-wrap:wrap}
+  .compareHeader p{max-width:390px}
+  .candidates{gap:10px}
+}
+@media(max-width:800px){
+  .comparisonBody{padding:18px 14px}
+  .candidates{grid-template-columns:1fr}
+  .candidateTitle{flex-wrap:nowrap}
+  .compareSummary,.compareTools,.insight{flex-wrap:wrap}
+  .insight>div{flex-basis:100%}
+  .compareTools{gap:5px}
+  .compareTools .group button{padding:0 6px}
+  .compareTools select,.compareTools>button{padding:0 6px}
+  .preview{height:clamp(210px,60vw,360px)}
+}
+
+@media(min-width:1061px) and (max-height:845px){
+  .comparisonBody{padding:12px 3vw}
+  .compareSummary{margin:10px 0}
+  .preview{height:clamp(172px,calc(100dvh - 517px),26vw)}
+  .candidateTitle{padding:9px 16px}
+  .measurements{padding:9px 16px 12px}
+  .netNames{margin:5px 0 8px}
+  .metric{min-height:23px}
+  .insight{margin-top:12px;padding:8px 14px}
+}
+@media(min-width:1061px) and (min-height:846px){
+  .preview{height:clamp(245px,calc(100dvh - 617px),25vw)}
+}

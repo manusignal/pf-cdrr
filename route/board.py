@@ -124,6 +124,16 @@ def prepare(pcb, pro):
         project.write_bytes(pro)
         scene = snapshot(path)
         scene["drc"] = evaluate(path, project)
+        scene["open_nets"] = []
+        if scene["drc"]["connectivity"] < 1:
+            scene["open_nets"] = eco._run_py_isolated(f"""
+import json
+from pcb_world.engine.kicad_engine import KiCadEngine
+e = KiCadEngine.for_board_file({str(path)!r}, project_path={str(project)!r})
+e.build_connectivity()
+names = e.get_net_names()
+print(json.dumps(sorted(names[k] for k, n in e.get_pad_groups().items() if n > 1 and k in names)))
+""")
         return scene
 
 
@@ -134,7 +144,7 @@ def verified(scene, audit):
             and scene["drc"] == {"errors": 0, "connectivity": 1.0})
 
 
-def repair(pcb, pro, before, names):
+def repair(pcb, pro, before, names, goal="balanced"):
     if not names or not set(names) <= set(before["nets"]) - set(before["locked"]):
         raise ValueError("Choose editable nets present on this board.")
     with tempfile.TemporaryDirectory() as d:
@@ -146,7 +156,7 @@ def repair(pcb, pro, before, names):
         result = eco.run_specctra_eco(
             src, root/"proposal.ses", project_path=project, out_pcb_path=dst,
             engine="pns", lock_existing=True, eco_rip_nets=names,
-            enable_highspeed=False, verify_roundtrip=True, time_budget_s=45,
+            enable_highspeed=False, verify_roundtrip=True, time_budget_s=45, routing_goal=goal,
         )
         # PNS sets temporary item locks. Transplant only the permitted copper
         # onto the original, then verify the actual board the user will export.
@@ -206,3 +216,24 @@ print(json.dumps(dict(saved=True)))
             raise ValueError("The solver reproduced the existing copper. Try a different selection.")
         report = {**comparison, "selected": names, "audit": audit, "seconds": result["total_elapsed_s"]}
         return dst.read_bytes(), after, report
+
+
+def demo_gap(source):
+    """Simulate an open clock connection without saving to the source project."""
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d) / "demo.kicad_pcb"
+        eco._run_py_isolated(f"""
+import json, pcbnew as k
+b = k.LoadBoard({str(source)!r})
+removed = 0
+for t in list(b.GetTracks()):
+    if t.GetNetname() == "/TCK":
+        if t.IsLocked():
+            raise ValueError("Demo needs an editable /TCK net.")
+        b.Remove(t)
+        removed += 1
+if not removed or not k.SaveBoard({str(path)!r}, b):
+    raise ValueError("Could not generate a test gap on the sample.")
+print(json.dumps(dict(removed=removed)))
+""")
+        return path.read_bytes()

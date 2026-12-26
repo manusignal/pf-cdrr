@@ -74,7 +74,7 @@ class WorkspaceTest(unittest.TestCase):
         return self.store.download(self.pid, self.state()["head"], "board")[1]
 
     def propose(self, fail=False):
-        def candidate(pcb, pro, before, names):
+        def candidate(pcb, pro, before, names, goal):
             after = scene(track(0, 1 + before["tracks"][0][6] // board.NM))
             audit = dict(clean_pass_ep=True, native_0nm_lock_preservation=True,
                          ses_0p1um_lock_preservation=not fail, import_ses_ok=True)
@@ -116,14 +116,14 @@ class WorkspaceTest(unittest.TestCase):
     def test_solver_failure_creates_no_revision(self):
         original = self.state()
         with patch.object(board, "repair", side_effect=RuntimeError("Candidate failed verification")):
-            with self.assertRaisesRegex(RuntimeError, "failed verification"):
+            with self.assertRaisesRegex(ValueError, "No distinct verified"):
                 self.store.propose(self.pid, original["version"], ["A"])
         self.assertEqual(self.state(), original)
         self.assertEqual(self.current_bytes(), self.pcb)
 
     def test_failed_verification_cannot_advance(self):
-        with self.assertRaisesRegex(ValueError, "verification"):
-            self.decide(self.propose(fail=True), "approve")
+        with self.assertRaisesRegex(ValueError, "No distinct verified"):
+            self.propose(fail=True)
         self.assertEqual(self.current_bytes(), self.pcb)
 
     def test_inconsistent_preview_cannot_advance(self):

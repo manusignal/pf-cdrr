@@ -270,6 +270,7 @@ def run_specctra_eco(
     engine: str = "pns",
     enable_highspeed: bool = True,
     allow_hdi_blind_vias: bool = False,
+    routing_goal: str = "balanced",
 ) -> dict:
     """Execute end-to-end Specctra DSN/SES ECO routing/repair + optional DRC & lock verification.
 
@@ -447,6 +448,7 @@ res = pf_cdrr.solve_standalone(
     strip_existing=False,
     lock_net_names={sorted(locked_set)!r},
     enable_highspeed={bool(enable_highspeed)!r},
+    routing_goal={routing_goal!r},
 )
 print(json.dumps({{"clean_pass": res["clean_pass"], "elapsed_seconds": res["elapsed_seconds"], "final": res["final"]}}))
 """, timeout=int(time_budget_s + 120))

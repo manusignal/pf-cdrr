@@ -1104,6 +1104,7 @@ def solve_standalone(
     enable_restarts: bool = True,
     enable_highspeed: bool = True,
     tune_skew: bool = True,
+    routing_goal: str = "balanced",
 ) -> dict:
     """Run full standalone PF-CDRR v3 (Stages 1-3 with Closed-Loop Multi-Restart -> Stage 4 Polish)."""
     started = time.monotonic()
@@ -1185,7 +1186,12 @@ def solve_standalone(
         t_s3_total = 0.0
         restarts_run = 0
         stuck_nets: list[int] = []
-        via_cost_schedule = (14.0, 8.5, 22.0)
+        # Pathfinder costs bias the guide. Rank actual, verified copper separately.
+        via_cost_schedule = {
+            "balanced": (14.0, 8.5, 22.0),
+            "length": (1.5, 4.0, 8.5),
+            "vias": (90.0, 48.0, 22.0),
+        }[routing_goal]
 
         for restart_idx in range(len(via_cost_schedule)):
             if restart_idx > 0:

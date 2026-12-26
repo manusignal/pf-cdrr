@@ -19,7 +19,7 @@ const icon=n=>'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" stroke="
 document.querySelectorAll('[data-icon]').forEach(i=>i.outerHTML=icon(i.dataset.icon));
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button=(text,act,cls='')=>'<button data-act="'+act+'" class="'+cls+'">'+text+'</button>';
-const actionLabel={import:'Original imported',propose:'Repair proposed',approve:'Repair approved',reject:'Proposal rejected',rollback:'Repair rolled back'};
+const actionLabel={import:'Original imported',propose:'Repair proposed',approve:'Repair approved',reject:'Proposal rejected',not_selected:'Not selected',rollback:'Repair rolled back'};
 const palette={added:'#46f5cc',removed:'#ff8468',same:'#72849c'};
 const canvas=$('pcb'),ctx=canvas.getContext('2d'),dialog=$('dialog'),pop=$('popover');
 let board=null,projects=[],mode='diff',layer=null,selected='',nets=[],busy=false,timer;
@@ -70,6 +70,13 @@ function resize(){
   canvas.width=Math.round(W*d);canvas.height=Math.round(H*d);
   ctx.setTransform(d,0,0,d,0,0);fit(!!selected);
 }
+function draw(){
+  if(!board||!W||!H)return;
+  $('pct').textContent=Math.round(scale/base*100)+'%';
+  hits=[];
+  paint(ctx,W,H,ox,oy,scale,board.report,layer,mode,selected,hits);
+}
+function paint(ctx,W,H,ox,oy,scale,report,layer,mode,selected,hits){
 function line(x,y,u,v,color,w,dash=[]){
   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.strokeStyle=color;ctx.lineWidth=w;
   ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([]);
@@ -77,13 +84,10 @@ function line(x,y,u,v,color,w,dash=[]){
 function circle(x,y,r,color){
   ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
 }
-function draw(){
-  if(!board)return;
-  $('pct').textContent=Math.round(scale/base*100)+'%';
   ctx.clearRect(0,0,W,H);
   const X=x=>ox+x*scale,Y=y=>oy+y*scale;
   const px=scale*1e6;
-  hits=[]; ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
   // Use KiCad's actual Edge.Cuts polygons, including interior cutouts.
   ctx.beginPath();
   for(const path of board.layout.outlines){
@@ -92,7 +96,7 @@ function draw(){
   }
   ctx.shadowColor='#0008';ctx.shadowBlur=22;ctx.fillStyle='#171f27';ctx.fill('evenodd');
   ctx.shadowBlur=0;ctx.lineWidth=1.3;ctx.strokeStyle='#70818b';ctx.stroke();
-  const groups=board.report.geometry;
+  const groups=report.geometry;
   const show=mode==='diff'?['same','removed','added']:['same',mode==='before'?'removed':'added'];
   for(const kind of show){
     const changed=kind!=='same';
@@ -111,7 +115,7 @@ function draw(){
       }
       line(a,b,c,d,color,width,kind==='removed'&&mode==='diff'?[7,5]:[]);
       ctx.shadowBlur=0;
-      if(changed&&!mute) hits.push({net,l,a,b,c,d,label:(kind==='added'?'Added':'Removed')+' · '+board.layout.cu_layers.find(z=>z[0]===l)[1]+' · '+mm(w).toFixed(2)+' mm'});
+      if(hits&&changed&&!mute) hits.push({net,l,a,b,c,d,label:(kind==='added'?'Added':'Removed')+' · '+board.layout.cu_layers.find(z=>z[0]===l)[1]+' · '+mm(w).toFixed(2)+' mm'});
     }
   }
   for(const kind of show){
@@ -122,7 +126,7 @@ function draw(){
       circle(a,b,Math.max(2,d*scale/2)+1,'#0d1318');
       circle(a,b,Math.max(2,d*scale/2),kind==='same'?'#98a9b7':palette[kind]);
       circle(a,b,Math.max(1,h*scale/2),'#090e11');
-      if(kind!=='same')hits.push({net,a,b,c:a,d:b,label:'Through via · '+mm(h).toFixed(2)+' mm drill'});
+      if(hits&&kind!=='same')hits.push({net,a,b,c:a,d:b,label:'Through via · '+mm(h).toFixed(2)+' mm drill'});
     }
   }
   ctx.globalAlpha=1;
@@ -140,10 +144,10 @@ function draw(){
     ctx.lineWidth=.75;ctx.strokeStyle='#f4d5a796';ctx.stroke();
     ctx.restore();
     if(dx){ctx.beginPath();ctx.ellipse(X(hx),Y(hy),dx*scale/2,dy*scale/2,-angle*Math.PI/180,0,Math.PI*2);ctx.fillStyle='#0b1116';ctx.fill()}
-    if(net)hits.unshift({net,a,b,c:a,d:b,label:ref+' · Pad '+num});
+    if(hits&&net)hits.unshift({net,a,b,c:a,d:b,label:ref+' · Pad '+num});
   }
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.globalAlpha=selected?.46:.95;
-  for(const [ref,ps] of parts){
+  if(hits)for(const [ref,ps] of parts){
     if(!ref||ref.includes('*')||ps.length<3&&px<19)continue;
     const r=rect(ps);
     const cx=r.x+r.w/2,cy=r.y+r.h/2;
@@ -217,7 +221,11 @@ function check(text,desc,pass=true){
 }
 const total=k=>Object.values(board.report.changes).reduce((sum,v)=>sum+v[k],0);
 const ref=id=>'R'+String(id).padStart(2,'0');
-function render(next){
+function render(next,overview=true){
+  $('comparison').hidden=true;
+  document.querySelector('main').hidden=false;
+  $('hint').textContent='Scroll to zoom · Drag to pan';
+  $('cursor').textContent='';
   board=next;pop.hidden=true;$('empty').hidden=!!board;
   for(const id of ['history','export','layers','plus','minus','fit','pct'])$(id).disabled=!board;
   if(!board){$('boardInfo').textContent='No board open';$('panel').innerHTML='';$('actions').innerHTML='';setMode('before');return}
@@ -256,12 +264,17 @@ function render(next){
   html+=check('Connectivity',change(percent(board.prior.connectivity),percent(drc.connectivity)),drc.connectivity===1);
   if(!original)html+=check('Protected nets',report.protected.length+' unchanged')+check('Component placement','Unchanged');
   html+='</div></div>';
+  if(pending&&board.choices?.length){
+    html='<div class="reviewSwitch">'+button(icon('back')+' Compare repairs','compare','quiet')+
+      '<strong>'+esc(choiceName(report))+'</strong></div>'+html;
+  }
   $('panel').innerHTML=html;
   $('panel').scrollTop=0;
   $('actions').innerHTML=pending?
-    '<p>Approval updates only the local working copy.</p><div class="inline">'+button('Reject','reject')+button(icon('check')+' Approve repair','approve','primary')+'</div>':
+    '<p>Approval updates only the local working copy.</p><div class="inline">'+button(board.choices?.length>1?'Reject all':'Reject','reject')+button(icon('check')+' Approve '+ref(rid),'approve','primary')+'</div>':
     '<div class="inline">'+button(icon('plus')+' New repair','new','primary')+'</div>'+(original?'':button(icon('back')+' Roll back to '+ref(parent),'rollback','wide'));
   setMode(original?'before':pending?'diff':'after');fit();
+  if(overview&&pending&&board.choices?.length)compareRepairs();
 }
 function modal(title,content,foot=''){
   pop.hidden=true;
@@ -294,7 +307,7 @@ $('files').onclick=async()=>{
 $('layers').onclick=()=>menu($('layers'),[[null,'All layers'],...board.layout.cu_layers].map(([id,label])=>'<button data-layer="'+id+'" class="'+(layer===id?'selected':'')+'">'+icon(layer===id?'check':'layers')+esc(label)+'</button>').join(''));
 function history(){
   modal('Revision history','<p>'+esc(board.name)+' · Working copy '+ref(board.head)+'</p>'+board.history.map(e=>
-    '<div class="file">'+icon({approve:'check',reject:'close',rollback:'back',import:'folder',propose:'diff'}[e.action])+
+    '<div class="file">'+icon({approve:'check',reject:'close',not_selected:'minus',rollback:'back',import:'folder',propose:'diff'}[e.action])+
     '<div>'+actionLabel[e.action]+' · '+ref(e.rid)+'<br><small>'+new Date(e.at).toLocaleString()+'</small></div><span class="spacer"></span>'+
     (e.action==='propose'?exportLink(e.rid,'audit','Report'):'')+'</div>').join('')+
     (board.status==='approved'?'<div class="modalFoot">'+button('Roll back to '+ref(board.parent),'rollback')+'</div>':''));
@@ -324,27 +337,32 @@ const file64=f=>new Promise((resolve,reject)=>{
 function chooseNets(){
   const locked=board.layout.locked;
   const names=board.layout.nets;
-  modal('New repair','<p>Choose the only nets Route may rip up and reroute. All other routed copper stays protected.</p><input aria-label="Find nets" id="search" type="search" placeholder="Filter by exact name or pattern text"><div id="picklist">'+names.map((n,i)=>
-    '<label class="picker"><input type="checkbox" value="'+i+'" '+(locked.includes(n)?'disabled':'')+'>'+esc(n)+(locked.includes(n)?icon('lock'):'')+'</label>').join('')+'</div>',button('Generate repair','run','primary'));
+  modal('New repair','<p>Choose the nets Route may edit. Each search can leave some untouched. Disconnected nets are preselected.</p><input aria-label="Find nets" id="search" type="search" placeholder="Filter by exact name or pattern text"><div id="picklist">'+names.map((n,i)=>
+    '<label class="picker"><input type="checkbox" value="'+i+'" '+(locked.includes(n)?'disabled':board.layout.open_nets?.includes(n)?'checked':'')+'>'+esc(n)+(locked.includes(n)?icon('lock'):'')+'</label>').join('')+'</div>',button('Compare repairs','run','primary'));
   const submit=dialog.querySelector('[data-act=run]');
   submit.disabled=true;
   $('picklist').onchange=()=>{
     const n=dialog.querySelectorAll(':checked').length;
-    submit.disabled=!n;submit.textContent='Generate repair'+(n?' ('+n+')':'');
+    submit.disabled=!n;submit.textContent='Compare repairs'+(n?' ('+n+')':'');
   };
+  $('picklist').onchange();
   $('search').oninput=()=>dialog.querySelectorAll('.picker').forEach((label,i)=>label.hidden=!names[i].toLowerCase().includes($('search').value.toLowerCase()));
   $('search').focus();
 }
 function confirmAction(action){
   const {head,parent,rid}=board;
+  const multi=board.choices?.length>1;
   const [title,desc,label]={
     approve:['Approve repair?', 'Replace working copy '+ref(head)+' with '+ref(rid)+' across '+nets.length+' changed '+(nets.length===1?'net':'nets')+'. Track length changes by '+signed(total('added')-total('removed'))+' mm and via count by '+signed(total('vias'),0)+'. You can roll back in Route. Files outside Route stay untouched.', 'Confirm approval'],
     reject:['Reject this repair?', 'Keep '+ref(head)+' as your working board and close this proposal. A report will remain in the history.', 'Reject proposal'],
     rollback:['Roll back repair?', 'Restore the exact saved bytes of '+ref(parent||head)+' as the working board. Previously downloaded files will stay unchanged.', 'Confirm rollback']
   }[action];
-  modal(title,'<p>'+desc+'</p>',button(label,'confirm-'+action,'primary'));
+  const rejectAll=multi&&action==='reject';
+  const note=multi&&action==='approve'?' All other candidates will close.':'';
+  modal(rejectAll?'Reject all repairs?':title,'<p>'+(rejectAll?'Keep '+ref(head)+' and close all '+board.choices.length+' repairs. Reports stay in history.':desc+note)+'</p>',button(rejectAll?'Reject all':label,'confirm-'+action,'primary'));
 }
 function help(){
+  if(!$('comparison').hidden)return modal('Comparing repairs','<p>Zoom or pan any board to move all of them together. Switch layers or choose Before, Diff or After to apply the same view to every candidate. Open an individual review for keyboard shortcuts and net isolation.</p>');
   modal('Viewer shortcuts','<p>Scroll to zoom and drag to pan. Select a net in the sidebar or a highlighted track to isolate it.</p>'+[
     ['Before / Diff / After','1 / 2 / 3'],['Fit board','F'],['Zoom','+ / −'],['Clear selection','Esc'],['Show shortcuts','?']
   ].map(([label,key])=>'<div class="file">'+label+'<span class="spacer"></span><code>'+key+'</code></div>').join(''));
@@ -358,6 +376,7 @@ async function perform(action){
   if(action==='open')return openBoard();
   if(action==='new')return chooseNets();
   if(action==='details')return details();
+  if(action==='compare')return compareRepairs();
   if(action==='focus')return fit(true);
   if(action==='clear')return isolate('');
   if(['approve','reject','rollback'].includes(action))return confirmAction(action);
@@ -372,13 +391,13 @@ async function perform(action){
       call=api('import',{name:pcb.name,board:a,project:b});message='Local copy opened';
     }else if(action==='run'){
       const names=Array.from(dialog.querySelectorAll(':checked'),el=>board.layout.nets[el.value]);
-      call=api('repair',{id,version,nets:names});message='Repair ready for review';
+      call=api('repair',{id,version,nets:names});message='Comparison ready';
     }else if(action.startsWith('confirm-')){
       const decision=action.slice(8);
       call=api('decision',{id,version,rid,action:decision});message={approve:'Repair approved · Working copy updated',reject:'Proposal rejected · Working copy unchanged',rollback:'Previous revision restored'}[decision];
     }else return;
-    modal(action==='run'?'Generating repair…':action==='import'?'Reading board…':'Saving decision…',
-      '<p>'+(action==='run'?'Routing selected nets, checking protected copper and running KiCad DRC.':'Updating your local workspace.')+'</p><div class="loading"></div>');
+    modal(action==='run'?'Searching for repairs…':action==='import'?'Reading board…':'Saving decision…',
+      '<p>'+(action==='run'?'Testing up to six routes from the same working board. Only distinct candidates that pass KiCad checks enter the comparison. This may take several minutes.':'Updating your local workspace.')+'</p><div class="loading"></div>');
     dialog.querySelector('button').disabled=true;
     render(await call);dialog.close();toast(message);
   }catch(e){
@@ -392,6 +411,7 @@ document.addEventListener('click',async e=>{
   if(!e.target.closest('#files,#export,#layers'))pop.hidden=true;
   if(!b)return;
   if(b.dataset.act)perform(b.dataset.act);
+  if(b.dataset.review)reviewChoice(Number(b.dataset.review));
   if(b.dataset.net!==undefined)isolate(nets[b.dataset.net]);
   if(b.dataset.pid){try{render(await api('board/'+b.dataset.pid))}catch(e){toast(e.message)}}
   if(b.dataset.layer!==undefined){
@@ -400,7 +420,7 @@ document.addEventListener('click',async e=>{
   }
 });
 window.addEventListener('keydown',e=>{
-  if(dialog.open||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(!$('comparison').hidden||dialog.open||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key==='Escape'){pop.hidden=true;if(selected)isolate('')}
   if(e.key==='?')help();
   if(!board)return;

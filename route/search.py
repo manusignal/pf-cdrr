@@ -1,0 +1,96 @@
+"""Bounded KiCad searches from one immutable input, ranked on verified output."""
+from collections import Counter
+from math import dist, fsum
+from subprocess import TimeoutExpired
+import board
+
+
+def metrics(report):
+    changes = report["changes"].values()
+    added = fsum(c["added"] for c in changes)
+    removed = fsum(c["removed"] for c in changes)
+    vias = sum(c["vias"] for c in changes)
+    pulled = len(report["geometry"]["removed"]["vias"])
+    delta = added - removed
+    return dict(nets=len(changes), added=added, removed=removed, via_removals=pulled,
+                vias=vias, delta=delta, score=delta + 10 * vias + .25 * removed)
+
+
+def totals(scene):
+    return dict(length=fsum(dist(t[4:6], t[6:8]) for t in scene["tracks"]) / board.NM,
+                vias=len(scene["vias"]), drc=scene["drc"])
+
+
+def order(m, goal):
+    disruption = (m["nets"], m["removed"], m["via_removals"])
+    if goal == "minimal":
+        return (*disruption, m["delta"], m["vias"])
+    if goal == "length":
+        return (m["delta"], m["vias"], *disruption)
+    if goal == "vias":
+        return (m["vias"], m["delta"], *disruption)
+    return (m["score"], *disruption, m["vias"], m["delta"])
+
+
+def plan(scene, names):
+    """Editable is a ceiling. First repair open nets while freezing more neighbors."""
+    selected = set(names)
+    if not selected or not selected <= set(scene["nets"]) - set(scene["locked"]):
+        raise ValueError("Choose unlocked nets present on this board.")
+    required = set(scene.get("open_nets", []))
+    if required - selected:
+        raise ValueError("Include all disconnected nets in the repair. Missing " +
+                         ", ".join(sorted(required - selected)))
+    lengths = Counter()
+    vias = Counter(t[0] for t in scene["vias"])
+    for t in scene["tracks"]:
+        lengths[t[0]] += dist(t[4:6], t[6:8])
+    optional = sorted(selected - required)
+    small = required or {min(optional, key=lambda n: (lengths[n], vias[n]))}
+    # Explore shortening an existing single-layer detour and removing via-heavy runs.
+    short = required | ({max(optional, key=lambda n: (not vias[n], lengths[n]))} if optional else set())
+    few = required | ({max(optional, key=lambda n: (vias[n], lengths[n]))} if optional else set())
+    attempts = [(small, "balanced"), (short, "length"), (few, "vias"),
+                (selected, "length"), (selected, "vias"), (selected, "balanced")]
+    return list(dict.fromkeys((tuple(sorted(scope)), goal) for scope, goal in attempts))
+
+
+def generate(pcb, project, before, names):
+    pool, attempts = [], []
+    for scope, goal in plan(before, names):
+        if len(pool) == 3:
+            break
+        record = dict(scope=list(scope), guide=goal)
+        attempts.append(record)
+        try:
+            data, scene, report = board.repair(pcb, project, before, list(scope), goal)
+            if not board.verified(scene, report["audit"]):
+                raise ValueError("Unverified repair")
+            diff = board.compare(before, scene, scope)
+            if any(report.get(k) != v for k, v in diff.items()) or not diff["changes"]:
+                raise ValueError("Invalid change set")
+        except (ValueError, RuntimeError, TimeoutExpired) as exc:
+            record["result"] = ("unchanged" if "reproduced the existing" in str(exc)
+                                else "timeout" if isinstance(exc, TimeoutExpired) else "failed")
+            continue
+        # Compare spans directly so a split, reordered or reversed trace is a duplicate.
+        if any(not board.compare(existing, scene, names)["changes"] for _, existing, _ in pool):
+            record["result"] = "duplicate"
+            continue
+        record["result"] = "verified"
+        report.update(guide=goal, metrics=metrics(report), goals=[], attempt=len(attempts))
+        pool.append((data, scene, report))
+    if not pool:
+        if all(a["result"] == "unchanged" for a in attempts):
+            raise ValueError("All searches reproduced the working board. No changes needed.")
+        raise ValueError(f"No distinct verified repair in {len(attempts)} attempts. Check the editable nets and design rules.")
+    for goal in ("minimal", "length", "vias"):
+        winner = min(pool, key=lambda c: order(c[2]["metrics"], goal))
+        winner[2]["goals"].append(goal)
+    best = min(pool, key=lambda c: order(c[2]["metrics"], "balanced"))
+    clean = before["drc"] == {"errors": 0, "connectivity": 1}
+    keep = clean and best[2]["metrics"]["score"] >= 0
+    for item in pool:
+        item[2].update(requested=names, attempts=attempts, baseline=totals(before),
+                       recommended=item is best and not keep, keep=keep)
+    return pool
