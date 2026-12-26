@@ -1,0 +1,419 @@
+'use strict';
+const $=id=>document.getElementById(id);
+const iconPaths={
+  board:'M4 3h16v18H4z M8 3v4m4-4v4m4-4v4M8 21v-4m4 4v-4m4 4v-4M8 12h8',
+  chevron:'m6 9 6 6 6-6',history:'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l3 2',
+  folder:'M3 19V5h7l2 3h9v3H6L3 19h16l3-8',download:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
+  layers:'m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5',
+  fit:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
+  plus:'M5 12h14M12 5v14',minus:'M5 12h14',diff:'M3 5h18v14H3zM12 5v14M6 12h3m6 0h3m-1.5-1.5v3',
+  keyboard:'M2 5h20v14H2zM6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8',
+  net:'M6 15v-3l8-7h2M3 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0M16 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+  pass:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 5-6',warn:'M12 8v5m0 3h.1M12 2 2 21h20z',
+  check:'M4 13l5 5L20 6',close:'M6 6l12 12M6 18 18 6',back:'M4 11h10a6 6 0 0 1 0 12M4 11l6-6M4 11l6 6',
+  lock:'M6 10h12v11H6zM8 10V7a4 4 0 1 1 8 0v3m-4 5v2',
+  focus:'M12 3v4m0 10v4M3 12h4m10 0h4M19 12a7 7 0 1 1-14 0 7 7 0 1 1 14 0',
+  file:'M5 2h9l5 5v15H5zM14 2v6h5M9 12h6M9 16h6'
+};
+const icon=n=>'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="'+iconPaths[n]+'"/></svg>';
+document.querySelectorAll('[data-icon]').forEach(i=>i.outerHTML=icon(i.dataset.icon));
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const button=(text,act,cls='')=>'<button data-act="'+act+'" class="'+cls+'">'+text+'</button>';
+const actionLabel={import:'Original imported',propose:'Repair proposed',approve:'Repair approved',reject:'Proposal rejected',rollback:'Repair rolled back'};
+const palette={added:'#46f5cc',removed:'#ff8468',same:'#72849c'};
+const canvas=$('pcb'),ctx=canvas.getContext('2d'),dialog=$('dialog'),pop=$('popover');
+let board=null,projects=[],mode='diff',layer=null,selected='',nets=[],busy=false,timer;
+let W=0,H=0,scale=1,base=1,ox=0,oy=0,drag=null,hits=[],bounds;
+const mm=n=>n/1e6, length=n=>n.toFixed(1), signed=(n,d=1)=>(n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(d);
+function toast(text) {
+  clearTimeout(timer);$('toast').textContent=text;$('toast').hidden=false;
+  timer=setTimeout(()=>$('toast').hidden=true,4300);
+}
+async function api(path,data) {
+  const resp=await fetch('/api/'+path,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{});
+  const result=await resp.json();
+  if(!resp.ok)throw Object.assign(new Error(result.error||'Could not complete this action.'),{code:resp.status});
+  return result;
+}
+function rect(points){
+  let x=Infinity,y=Infinity,u=-Infinity,v=-Infinity;
+  for(const [a,b] of points){x=Math.min(a,x);y=Math.min(b,y);u=Math.max(a,u);v=Math.max(b,v)}
+  return {x,y,w:u-x,h:v-y};
+}
+function fit(focus=false) {
+  if(!board)return;
+  const {x,y,w,h}=bounds, mobile=W<570;
+  base=Math.min((W-(mobile?34:92))/w,(H-(mobile?146:162))/h);
+  scale=base;
+  let cx=x+w/2,cy=y+h/2;
+  if(focus){
+    const points=[];
+    for(const group of ['added','removed']){
+      const g=board.report.geometry[group];
+      for(const [net,l,_,x,y,u,v] of g.tracks) if((!selected||selected===net)&&(layer===null||layer===l))points.push([x,y],[u,v]);
+      for(const [net,x,y] of g.vias)if(!selected||net===selected)points.push([x,y]);
+    }
+    if(points.length){
+      const b=rect(points);cx=b.x+b.w/2;cy=b.y+b.h/2;
+      scale=Math.min(base*10,(W-85)/(b.w+5e6),(H-155)/(b.h+5e6));
+    }
+  }
+  ox=W/2-cx*scale;oy=H/2+(mobile?-13:4)-cy*scale;draw();
+}
+function zoom(factor,x=W/2,y=H/2){
+  const next=Math.min(base*32,Math.max(base*.42,scale*factor));
+  ox=x-(x-ox)*next/scale;oy=y-(y-oy)*next/scale;scale=next;draw();
+}
+function resize(){
+  const d=window.devicePixelRatio||1;
+  W=canvas.clientWidth;H=canvas.clientHeight;
+  canvas.width=Math.round(W*d);canvas.height=Math.round(H*d);
+  ctx.setTransform(d,0,0,d,0,0);fit(!!selected);
+}
+function line(x,y,u,v,color,w,dash=[]){
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.strokeStyle=color;ctx.lineWidth=w;
+  ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([]);
+}
+function circle(x,y,r,color){
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
+}
+function draw(){
+  if(!board)return;
+  $('pct').textContent=Math.round(scale/base*100)+'%';
+  ctx.clearRect(0,0,W,H);
+  const X=x=>ox+x*scale,Y=y=>oy+y*scale;
+  const px=scale*1e6;
+  hits=[]; ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  // Use KiCad's actual Edge.Cuts polygons, including interior cutouts.
+  ctx.beginPath();
+  for(const path of board.layout.outlines){
+    path.forEach(([x,y],i)=>i?ctx.lineTo(X(x),Y(y)):ctx.moveTo(X(x),Y(y)));
+    ctx.closePath();
+  }
+  ctx.shadowColor='#0008';ctx.shadowBlur=22;ctx.fillStyle='#171f27';ctx.fill('evenodd');
+  ctx.shadowBlur=0;ctx.lineWidth=1.3;ctx.strokeStyle='#70818b';ctx.stroke();
+  const groups=board.report.geometry;
+  const show=mode==='diff'?['same','removed','added']:['same',mode==='before'?'removed':'added'];
+  for(const kind of show){
+    const changed=kind!=='same';
+    const tracks=groups[kind].tracks;
+    for(const [net,l,w,x,y,u,v] of tracks){
+      if(layer!==null&&l!==layer)continue;
+      const mute=selected&&net!==selected;
+      const width=Math.max(changed?2.45:1,w*scale);
+      const color=changed?palette[kind]:net===selected?'#b6c7d8':l===0?'#72859a':'#536980';
+      ctx.globalAlpha=mute?.17:changed?1:l===0?.68:.52;
+      const a=X(x),b=Y(y),c=X(u),d=Y(v);
+      if(changed&&!mute) {
+        if(kind==='removed'&&mode==='diff')line(a,b,c,d,color,width+4.5,[7,5]);
+        line(a,b,c,d,'#0a141abb',width+2.6);
+        ctx.shadowBlur=5;ctx.shadowColor=color+'76';
+      }
+      line(a,b,c,d,color,width,kind==='removed'&&mode==='diff'?[7,5]:[]);
+      ctx.shadowBlur=0;
+      if(changed&&!mute) hits.push({net,l,a,b,c,d,label:(kind==='added'?'Added':'Removed')+' · '+board.layout.cu_layers.find(z=>z[0]===l)[1]+' · '+mm(w).toFixed(2)+' mm'});
+    }
+  }
+  for(const kind of show){
+    for(const [net,x,y,d,h] of groups[kind].vias){
+      ctx.globalAlpha=selected&&selected!==net?.25:1;
+      const a=X(x),b=Y(y);
+      if(kind==='removed'&&mode==='diff')circle(a,b,Math.max(2,d*scale/2)+2.5,palette.removed);
+      circle(a,b,Math.max(2,d*scale/2)+1,'#0d1318');
+      circle(a,b,Math.max(2,d*scale/2),kind==='same'?'#98a9b7':palette[kind]);
+      circle(a,b,Math.max(1,h*scale/2),'#090e11');
+      if(kind!=='same')hits.push({net,a,b,c:a,d:b,label:'Through via · '+mm(h).toFixed(2)+' mm drill'});
+    }
+  }
+  ctx.globalAlpha=1;
+  const parts=new Map();
+  for(const [ref,num,net,x,y,w,h,angle,r,dx,dy,hx,hy,ids] of board.layout.pads){
+    if(layer!==null&&!ids.includes(layer))continue;
+    const a=X(x),b=Y(y);
+    if(!parts.has(ref))parts.set(ref,[]);
+    parts.get(ref).push([a,b]);
+    const active=selected===net&&!!selected;
+    ctx.save();ctx.globalAlpha=selected&&!active?.36:1;
+    ctx.translate(a,b);ctx.rotate(-angle*Math.PI/180);
+    ctx.beginPath();ctx.roundRect(-w*scale/2,-h*scale/2,w*scale,h*scale,Math.max(0,r*scale));
+    ctx.fillStyle=active?'#fcf4ca':dx?'#ceb481':'#bdab87';ctx.fill();
+    ctx.lineWidth=.75;ctx.strokeStyle='#f4d5a796';ctx.stroke();
+    ctx.restore();
+    if(dx){ctx.beginPath();ctx.ellipse(X(hx),Y(hy),dx*scale/2,dy*scale/2,-angle*Math.PI/180,0,Math.PI*2);ctx.fillStyle='#0b1116';ctx.fill()}
+    if(net)hits.unshift({net,a,b,c:a,d:b,label:ref+' · Pad '+num});
+  }
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.globalAlpha=selected?.46:.95;
+  for(const [ref,ps] of parts){
+    if(!ref||ref.includes('*')||ps.length<3&&px<19)continue;
+    const r=rect(ps);
+    const cx=r.x+r.w/2,cy=r.y+r.h/2;
+    const between=ps.length>=8&&Math.min(r.w,r.h)>30;
+    if(ps.length<=3&&px<24)continue;
+    const x=between?cx:r.h>r.w?r.x-17:cx;
+    const y=between?cy:r.h>r.w?cy:r.y-14;
+    ctx.font='500 '+(between?12:10)+'px '+getComputedStyle(document.body).getPropertyValue('--mono');
+    ctx.strokeStyle='#12191f';ctx.lineWidth=3;
+    ctx.strokeText(ref,x,y);ctx.fillStyle='#c5cdd6';ctx.fillText(ref,x,y);
+  }
+  ctx.restore();
+}
+function nearest(x,y){
+  let best=8,hit=null;
+  for(const item of hits){
+    const {a,b,c,d}=item,dx=c-a,dy=d-b;
+    const t=Math.min(1,Math.max(0,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy||1)));
+    const distance=Math.hypot(x-a-t*dx,y-b-t*dy);
+    if(distance<=best){best=distance;hit=item}
+  }
+  return hit;
+}
+canvas.onwheel=e=>{if(!board)return;e.preventDefault();$('hover').hidden=true;zoom(Math.exp(-e.deltaY*.002),e.offsetX,e.offsetY)};
+canvas.onpointerdown=e=>{
+  if(!board)return;canvas.setPointerCapture(e.pointerId);$('hover').hidden=true;
+  drag={x:e.offsetX,y:e.offsetY,ox,oy};
+};
+canvas.onpointermove=e=>{
+  if(!board)return;
+  const x=e.offsetX,y=e.offsetY;
+  $('cursor').textContent='X '+mm((x-ox)/scale).toFixed(2)+'   Y '+mm((y-oy)/scale).toFixed(2)+' mm';
+  if(drag){ox=drag.ox+x-drag.x;oy=drag.oy+y-drag.y;draw();return}
+  const h=nearest(x,y);
+  const t=$('hover');t.hidden=!h;
+  if(h){t.textContent=h.net+'\n'+h.label;t.style.left=Math.max(4,Math.min(W-t.offsetWidth-6,x+15))+'px';t.style.top=Math.max(4,y-t.offsetHeight-10)+'px'}
+};
+canvas.onpointerup=e=>{
+  if(drag&&Math.hypot(e.offsetX-drag.x,e.offsetY-drag.y)<4){
+    const h=nearest(e.offsetX,e.offsetY);
+    if(h&&nets.includes(h.net))isolate(h.net);else if(selected)isolate('');
+  }
+  drag=null;
+};
+canvas.onlostpointercapture=()=>drag=null;
+canvas.onpointerleave=()=>{$('hover').hidden=true;$('cursor').textContent=''};
+$('plus').onclick=()=>zoom(1.3);$('minus').onclick=()=>zoom(1/1.3);
+$('fit').onclick=$('pct').onclick=()=>fit();
+function isolate(n){
+  selected=selected===n?'':n;
+  $('isolate').hidden=!selected;
+  $('isolate').innerHTML=esc(selected)+'<button class="quiet" data-act="clear" aria-label="Clear net selection">'+icon('close')+'</button>';
+  document.querySelectorAll('[data-net]').forEach(r=>r.classList.toggle('chosen',nets[r.dataset.net]===selected));
+  fit(!!selected);
+}
+function setMode(m){
+  mode=board?.status==='original'?'before':m;
+  for(const btn of document.querySelectorAll('[data-mode]')){
+    btn.disabled=!board||board.status==='original'&&btn.dataset.mode!=='before';
+    btn.setAttribute('aria-pressed',btn.dataset.mode===mode);
+  }
+  $('legend').innerHTML=['added','removed','same'].filter(k=>!(mode==='before'&&k==='added'||mode==='after'&&k==='removed'||board?.status==='original'&&k!=='same')).map(k=>
+    '<span><b class="'+(mode==='diff'&&k==='removed'?'dash':'')+'" style="--color:'+palette[k]+'"></b>'+
+    ({added:'Added',removed:'Removed',same:board?.status==='original'?'Copper':'Unchanged'})[k]+'</span>').join('');
+  draw();
+}
+document.querySelectorAll('[data-mode]').forEach(btn=>btn.onclick=()=>setMode(btn.dataset.mode));
+
+function check(text,desc,pass=true){
+  return '<div class="checks '+(pass?'':'warn')+'">'+icon(pass?'pass':'warn')+text+'<strong>'+esc(desc)+'</strong></div>';
+}
+const total=k=>Object.values(board.report.changes).reduce((sum,v)=>sum+v[k],0);
+const ref=id=>'R'+String(id).padStart(2,'0');
+function render(next){
+  board=next;pop.hidden=true;$('empty').hidden=!!board;
+  for(const id of ['history','export','layers','plus','minus','fit','pct'])$(id).disabled=!board;
+  if(!board){$('boardInfo').textContent='No board open';$('panel').innerHTML='';$('actions').innerHTML='';setMode('before');return}
+  const {name,layout,report,status,parent,rid,head}=board;
+  localStorage.setItem('route.last',board.id);
+  bounds=rect(layout.outlines.flat());
+  layer=null;selected='';$('isolate').hidden=true;$('hover').hidden=true;
+  $('layers').querySelector('span').textContent='All layers';
+  $('filename').textContent=name;
+  document.title=name+' · ManuSignal Route';
+  $('boardInfo').textContent=mm(bounds.w).toFixed(2)+' × '+mm(bounds.h).toFixed(2)+' mm  ·  '+layout.cu_layers.length+' layers  ·  '+layout.pads.length+' pads';
+  const pending=status==='pending', original=status==='original';
+  nets=Object.keys(report.changes).sort();
+  const delta=total('added')-total('removed');
+  const drc=layout.drc;
+  let html='<div class="block"><div class="heading"><h1>'+(original?'Working board':'Repair review')+'</h1><span class="status '+(pending?'':original?'idle':'yes')+'">'+(pending?'Pending':original?'Original':'Approved')+'</span></div>';
+  html+='<div class="line">'+(original?ref(head)+' · Imported board':ref(parent)+' → '+ref(rid)+' <span class="dot">/</span> '+report.seconds.toFixed(1)+' s repair')+'</div>';
+  if(!original){
+    html+='<div class="stats"><div class="stat"><label>Track length</label><strong>'+signed(delta)+' <small>mm</small></strong></div><div class="stat"><label>Via count</label><strong>'+signed(total('vias'),0)+' <small>'+(Math.abs(total('vias'))===1?'via':'vias')+'</small></strong></div></div>';
+    html+='</div><div class="block"><div class="heading"><h2>Changed nets <span class="count">'+nets.length+'</span></h2>'+button(icon('focus')+' Focus','focus','quiet mini')+'</div>';
+    html+='<div class="netlist"><div class="row labels"><span>Net</span><span>+ mm</span><span>− mm</span><span>Vias</span></div>';
+    nets.forEach((n,i)=>{
+      const c=report.changes[n];
+      const count=k=>report.geometry[k].vias.filter(v=>v[0]===n).length;
+      const viaInfo=' · Vias added '+count('added')+' · Vias removed '+count('removed');
+      html+='<button class="row" data-net="'+i+'" title="Isolate '+esc(n)+viaInfo+'"><span>'+icon('net')+'<b>'+esc(n)+'</b></span><span class="add">+'+length(c.added)+'</span><span class="remove">−'+length(c.removed)+'</span><span>'+(c.vias?signed(c.vias,0):'·')+'</span></button>';
+    });
+    html+='</div>';
+  }else{
+    html+='<p class="sub">Select the nets you want to reroute. Review every change before updating the working board.</p>';
+  }
+  html+='</div><div class="block"><div class="heading"><h2>Verification</h2>'+button('Details','details','quiet mini')+'</div><div class="checklist">';
+  const percent=v=>v<1 && v>.9999?'<100%':(v*100).toFixed(v===1?0:2)+'%';
+  const change=(a,b)=>original?String(b):a+' → '+b;
+  html+=check('KiCad DRC errors',change(board.prior.errors,drc.errors),!drc.errors);
+  html+=check('Connectivity',change(percent(board.prior.connectivity),percent(drc.connectivity)),drc.connectivity===1);
+  if(!original)html+=check('Protected nets',report.protected.length+' unchanged')+check('Component placement','Unchanged');
+  html+='</div></div>';
+  $('panel').innerHTML=html;
+  $('panel').scrollTop=0;
+  $('actions').innerHTML=pending?
+    '<p>Approval updates only the local working copy.</p><div class="inline">'+button('Reject','reject')+button(icon('check')+' Approve repair','approve','primary')+'</div>':
+    '<div class="inline">'+button(icon('plus')+' New repair','new','primary')+'</div>'+(original?'':button(icon('back')+' Roll back to '+ref(parent),'rollback','wide'));
+  setMode(original?'before':pending?'diff':'after');fit();
+}
+function modal(title,content,foot=''){
+  pop.hidden=true;
+  dialog.innerHTML='<div class="heading"><h1 id="dialogTitle">'+title+'</h1><button class="quiet" data-act="close" aria-label="Close">'+icon('close')+'</button></div>'+content+'<p class="error" hidden></p>'+(foot?'<div class="modalFoot">'+button('Cancel','close','quiet')+foot+'</div>':'');
+  if(!dialog.open)dialog.showModal();
+}
+function menu(el,content){
+  if(!pop.hidden&&pop.dataset.id===el.id){pop.hidden=true;return}
+  pop.innerHTML=content;pop.dataset.id=el.id;pop.hidden=false;
+  const r=el.getBoundingClientRect();
+  pop.style.left=Math.max(6,Math.min(innerWidth-pop.offsetWidth-8,el.id==='files'?r.left:r.right-pop.offsetWidth))+'px';
+  pop.style.top=(r.bottom+7)+'px';
+}
+function exportLink(rid,type,label){
+  return '<a class="button" download href="/api/board/'+board.id+'/'+rid+'/'+type+'">'+icon('download')+label+'</a>';
+}
+$('export').onclick=()=>{
+  const {head,original,rid,status}=board;
+  let html='<h3>Working copy · '+ref(head)+'</h3>'+exportLink(head,'board','KiCad board')+exportLink(head,'project','Matching project');
+  if(original!==head)html+='<h3>Original · '+ref(original)+'</h3>'+exportLink(original,'board','Original board')+exportLink(original,'project','Original project');
+  if(status!=='original')html+='<h3>Review · '+ref(rid)+'</h3>'+exportLink(rid,'audit','Repair report (JSON)');
+  menu($('export'),html);
+};
+$('files').onclick=async()=>{
+  try{
+    projects=await api('projects');
+    menu($('files'),'<h3>Local boards</h3>'+projects.map(p=>'<button class="'+(p.id===board?.id?'selected':'')+'" data-pid="'+p.id+'">'+icon('board')+esc(p.name)+' · #'+p.id+'</button>').join('')+button(icon('folder')+' Open board','open'));
+  }catch(e){toast(e.message)}
+};
+$('layers').onclick=()=>menu($('layers'),[[null,'All layers'],...board.layout.cu_layers].map(([id,label])=>'<button data-layer="'+id+'" class="'+(layer===id?'selected':'')+'">'+icon(layer===id?'check':'layers')+esc(label)+'</button>').join(''));
+function history(){
+  modal('Revision history','<p>'+esc(board.name)+' · Working copy '+ref(board.head)+'</p>'+board.history.map(e=>
+    '<div class="file">'+icon({approve:'check',reject:'close',rollback:'back',import:'folder',propose:'diff'}[e.action])+
+    '<div>'+actionLabel[e.action]+' · '+ref(e.rid)+'<br><small>'+new Date(e.at).toLocaleString()+'</small></div><span class="spacer"></span>'+
+    (e.action==='propose'?exportLink(e.rid,'audit','Report'):'')+'</div>').join('')+
+    (board.status==='approved'?'<div class="modalFoot">'+button('Roll back to '+ref(board.parent),'rollback')+'</div>':''));
+}
+$('history').onclick=history;
+function details(){
+  const {report:r,prior,layout:l}=board;
+  let html='<p>KiCad 9 checks on the proposed or current native file. The count includes promoted violations.</p>'+
+    check('Before',prior.errors+' errors',!prior.errors)+check(board.status==='pending'?'Proposed':'Working board',l.drc.errors+' errors',!l.drc.errors);
+  if(r.audit){
+    html+=check('Session reimport','Passed')+check('Native geometry','1 nm comparison')+check('Session geometry','100 nm grid')+
+      '<p>Protected copper includes '+r.audit.locked_tracks_preserved+' tracks and '+r.audit.locked_vias_preserved+' through vias. Selected nets may be unchanged.</p><h3>Editable scope</h3><p>'+r.selected.map(esc).join(' · ')+'</p><h3>Protected routed nets</h3><p>'+r.protected.map(esc).join(' · ')+'</p>';
+  }
+  modal('Verification details',html+'<p>Check custom rules, return paths and fabrication constraints in your native project before use.</p>'+exportLink(board.rid,'audit','Download report'));
+}
+function openBoard(){
+  modal('Open a KiCad board','<p>Choose a two- or four-layer board with straight tracks and through vias, without zones. Files stay in this local workspace.</p>'+
+    '<label>Board<input type="file" id="pcbInput" accept=".kicad_pcb"></label><label>Matching project<input type="file" id="proInput" accept=".kicad_pro"></label>'+
+    '<small>External rules (.kicad_dru) are outside the preview. Use an approved project copy.</small>',button('Open local copy','import','primary'));
+}
+$('open').onclick=openBoard;
+const file64=f=>new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=()=>reject(new Error('Could not read file.'));
+  reader.readAsDataURL(f);
+});
+function chooseNets(){
+  const locked=board.layout.locked;
+  const names=board.layout.nets;
+  modal('New repair','<p>Choose the only nets Route may rip up and reroute. All other routed copper stays protected.</p><input aria-label="Find nets" id="search" type="search" placeholder="Filter by exact name or pattern text"><div id="picklist">'+names.map((n,i)=>
+    '<label class="picker"><input type="checkbox" value="'+i+'" '+(locked.includes(n)?'disabled':'')+'>'+esc(n)+(locked.includes(n)?icon('lock'):'')+'</label>').join('')+'</div>',button('Generate repair','run','primary'));
+  const submit=dialog.querySelector('[data-act=run]');
+  submit.disabled=true;
+  $('picklist').onchange=()=>{
+    const n=dialog.querySelectorAll(':checked').length;
+    submit.disabled=!n;submit.textContent='Generate repair'+(n?' ('+n+')':'');
+  };
+  $('search').oninput=()=>dialog.querySelectorAll('.picker').forEach((label,i)=>label.hidden=!names[i].toLowerCase().includes($('search').value.toLowerCase()));
+  $('search').focus();
+}
+function confirmAction(action){
+  const {head,parent,rid}=board;
+  const [title,desc,label]={
+    approve:['Approve repair?', 'Replace working copy '+ref(head)+' with '+ref(rid)+' across '+nets.length+' changed '+(nets.length===1?'net':'nets')+'. Track length changes by '+signed(total('added')-total('removed'))+' mm and via count by '+signed(total('vias'),0)+'. You can roll back in Route. Files outside Route stay untouched.', 'Confirm approval'],
+    reject:['Reject this repair?', 'Keep '+ref(head)+' as your working board and close this proposal. A report will remain in the history.', 'Reject proposal'],
+    rollback:['Roll back repair?', 'Restore the exact saved bytes of '+ref(parent||head)+' as the working board. Previously downloaded files will stay unchanged.', 'Confirm rollback']
+  }[action];
+  modal(title,'<p>'+desc+'</p>',button(label,'confirm-'+action,'primary'));
+}
+function help(){
+  modal('Viewer shortcuts','<p>Scroll to zoom and drag to pan. Select a net in the sidebar or a highlighted track to isolate it.</p>'+[
+    ['Before / Diff / After','1 / 2 / 3'],['Fit board','F'],['Zoom','+ / −'],['Clear selection','Esc'],['Show shortcuts','?']
+  ].map(([label,key])=>'<div class="file">'+label+'<span class="spacer"></span><code>'+key+'</code></div>').join(''));
+}
+$('help').onclick=help;
+dialog.oncancel=e=>{if(busy)e.preventDefault()};
+async function perform(action){
+  if(busy)return;
+  const id=board?.id,version=board?.version,rid=board?.rid;
+  if(action==='close')return dialog.close();
+  if(action==='open')return openBoard();
+  if(action==='new')return chooseNets();
+  if(action==='details')return details();
+  if(action==='focus')return fit(true);
+  if(action==='clear')return isolate('');
+  if(['approve','reject','rollback'].includes(action))return confirmAction(action);
+  try{
+    busy=true;
+    let call,message;
+    if(action==='import'){
+      const pcb=$('pcbInput').files[0],pro=$('proInput').files[0];
+      if(!pcb||!pro||!pcb.name.endsWith('.kicad_pcb')||pro.name!==pcb.name.replace(/\.kicad_pcb$/,'.kicad_pro'))throw new Error('Choose a board and project with matching filenames.');
+      if(pcb.size+pro.size>35*1024*1024)throw new Error('Choose files under 35 MB combined.');
+      const [a,b]=await Promise.all([file64(pcb),file64(pro)]);
+      call=api('import',{name:pcb.name,board:a,project:b});message='Local copy opened';
+    }else if(action==='run'){
+      const names=Array.from(dialog.querySelectorAll(':checked'),el=>board.layout.nets[el.value]);
+      call=api('repair',{id,version,nets:names});message='Repair ready for review';
+    }else if(action.startsWith('confirm-')){
+      const decision=action.slice(8);
+      call=api('decision',{id,version,rid,action:decision});message={approve:'Repair approved · Working copy updated',reject:'Proposal rejected · Working copy unchanged',rollback:'Previous revision restored'}[decision];
+    }else return;
+    modal(action==='run'?'Generating repair…':action==='import'?'Reading board…':'Saving decision…',
+      '<p>'+(action==='run'?'Routing selected nets, checking protected copper and running KiCad DRC.':'Updating your local workspace.')+'</p><div class="loading"></div>');
+    dialog.querySelector('button').disabled=true;
+    render(await call);dialog.close();toast(message);
+  }catch(e){
+    if(e.code===409&&board)render(await api('board/'+id));
+    if(dialog.querySelector('.loading'))modal('Could not complete action','<p class="error">'+esc(e.message)+'</p>',action==='run'?button('Edit selection','new','primary'):'');
+    else {const el=dialog.querySelector('.error');el.textContent=e.message;el.hidden=false}
+  }finally{busy=false}
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');
+  if(!e.target.closest('#files,#export,#layers'))pop.hidden=true;
+  if(!b)return;
+  if(b.dataset.act)perform(b.dataset.act);
+  if(b.dataset.net!==undefined)isolate(nets[b.dataset.net]);
+  if(b.dataset.pid){try{render(await api('board/'+b.dataset.pid))}catch(e){toast(e.message)}}
+  if(b.dataset.layer!==undefined){
+    layer=b.dataset.layer==='null'?null:Number(b.dataset.layer);
+    $('layers').querySelector('span').textContent=b.textContent;draw();
+  }
+});
+window.addEventListener('keydown',e=>{
+  if(dialog.open||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='Escape'){pop.hidden=true;if(selected)isolate('')}
+  if(e.key==='?')help();
+  if(!board)return;
+  if(e.key==='f'||e.key==='F')fit();
+  if(e.key==='='||e.key==='+')zoom(1.3);
+  if(e.key==='-')zoom(1/1.3);
+  if(['1','2','3'].includes(e.key))setMode(['before','diff','after'][Number(e.key)-1]);
+});
+new ResizeObserver(resize).observe(canvas);
+(async()=>{
+  try{
+    projects=await api('projects');
+    const p=projects.find(item=>item.id===Number(localStorage.getItem('route.last')))||projects[0];
+    render(p?await api('board/'+p.id):null);
+  }catch(e){render(null);toast(e.message)}
+})();

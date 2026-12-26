@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ManuSignal Route</title>
+  <link rel="stylesheet" href="route.css">
+  <script src="route.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg width="34" height="32" viewBox="0 0 36 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M4 24V12l7-7 7 7 7-7 7 7v12M11 23v-9l7 7 7-7v9"/>
+        <circle cx="4" cy="26" r="2.6" fill="currentColor" stroke="none"/><circle cx="32" cy="26" r="2.6" fill="currentColor" stroke="none"/>
+      </svg>
+      <span>ManuSignal <b>Route</b></span>
+    </div>
+    <div class="separator"></div>
+    <button class="quiet" id="files" aria-label="Switch board"><i data-icon="board"></i><span id="filename">Choose board</span><i data-icon="chevron"></i></button>
+    <div class="spacer"></div>
+    <div class="connection"><span class="led"></span>Local</div>
+    <button id="history" class="quiet" title="Revision history" aria-label="History"><i data-icon="history"></i><span>History</span></button>
+    <button id="open" aria-label="Open board"><i data-icon="folder"></i><span>Open board</span></button>
+    <button id="export" aria-label="Export" title="Export"><i data-icon="download"></i><span>Export</span></button>
+  </header>
+  <main>
+    <section id="viewport" aria-label="Copper viewer">
+      <canvas id="pcb" aria-label="Interactive KiCad board. Scroll to zoom, drag to pan and click a changed trace to isolate its net." tabindex="0"></canvas>
+      <div id="tools">
+        <div id="modes" class="group">
+          <button data-mode="before">Before</button>
+          <button data-mode="diff"><i data-icon="diff"></i>Diff</button>
+          <button data-mode="after">After</button>
+        </div>
+        <button id="layers"><i data-icon="layers"></i><span>All layers</span><i data-icon="chevron"></i></button>
+      </div>
+      <div id="legend"></div>
+      <div id="zoom" class="group">
+        <button id="minus" title="Zoom out (−)" aria-label="Zoom out"><i data-icon="minus"></i></button>
+        <button id="pct" title="Reset to fit">100%</button>
+        <button id="plus" title="Zoom in (+)" aria-label="Zoom in"><i data-icon="plus"></i></button>
+        <button id="fit" aria-label="Fit board" title="Fit board (F)"><i data-icon="fit"></i></button>
+      </div>
+      <div id="hover" hidden></div>
+      <div id="isolate" hidden></div>
+      <div id="empty" hidden><h1>Review a board repair</h1><p>Open a KiCad board and its project to choose editable nets.</p><button class="primary" data-act="open">Open board</button></div>
+    </section>
+    <aside>
+      <div id="panel"></div>
+      <div id="actions"></div>
+    </aside>
+  </main>
+  <footer><span id="boardInfo">Connecting to local workspace…</span><span class="spacer"></span><span id="cursor"></span><span id="hint">Scroll to zoom &nbsp; · &nbsp; Drag to pan</span><button class="quiet" id="help" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)"><i data-icon="keyboard"></i></button></footer>
+  <div id="popover" hidden></div>
+  <dialog id="dialog" aria-labelledby="dialogTitle"></dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

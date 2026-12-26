@@ -14,3 +14,5 @@ paper/arxiv/*.bbl
 paper/arxiv/*.blg
 paper/arxiv/*.log
 paper/arxiv/*.out
+
+.route-data/

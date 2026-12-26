@@ -36,6 +36,8 @@ The clean engine accepts unrouted boards only. Its default output is an unverifi
 
 ## Supervised KiCad repairs
 
+[ManuSignal Route](route/README.md) lets you select editable nets, inspect the copper diff by layer, and approve, reject or roll back a repair. With the native environment configured, run `./route.sh` and open [the local workspace](http://127.0.0.1:8740/). Your original file stays untouched.
+
 Use a copy of an approved design. Review exact net names, set up the evaluator and follow [the local pilot instructions](appliance/PILOT_KIT.md). The plugin now creates a separate preview for bare boards and is pending GUI testing. The agent harness, placement code, HDI experiments and natural-language parser are research tools.
 
 Interested in trying a repair? Send a short description to [hello@manusignal.com](mailto:hello@manusignal.com). Keep board files and confidential details out of email and public issues.
