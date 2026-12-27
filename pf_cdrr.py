@@ -1106,12 +1106,17 @@ def solve_standalone(
     tune_skew: bool = True,
     routing_goal: str = "balanced",
     pour_net_names: list[str] | None = None,
+    inherit_violations: bool = False,
 ) -> dict:
     """Run full standalone PF-CDRR v3 (Stages 1-3 with Closed-Loop Multi-Restart -> Stage 4 Polish).
 
     ``pour_net_names`` lists nets joined by copper pours whose fills were cleared
     for routing. Their open connections and dangling copper are left to the
     caller, who must refill the pours and verify the result.
+
+    ``inherit_violations`` accepts the DRC violations already present between
+    the same items when routing starts, such as pad spacing on an existing
+    board. Only violations that appear during routing count against a result.
     """
     started = time.monotonic()
     deadline = started + time_budget_s
@@ -1129,10 +1134,15 @@ def solve_standalone(
             name_to_code[nm] for nm in (lock_net_names or []) if nm in name_to_code
         )
         poured = frozenset(pour_net_names or [])
-        if poured:
+        inherited: Counter = Counter()
+        # Names unique to this block. The stages below rebind common ones such as ratsnest.
+        raw_ratsnest, raw_drc, raw_quick_drc = engine.get_ratsnest, engine.run_drc, engine.run_drc_incremental
+
+        def violation_key(v):
+            return int(v.error_code), frozenset((str(v.item_a), str(v.item_b)))
+
+        if poured or inherit_violations:
             held = frozenset(name_to_code[nm] for nm in poured if nm in name_to_code)
-            # Names unique to this block. The stages below rebind common ones such as ratsnest.
-            raw_ratsnest, raw_drc, raw_quick_drc = engine.get_ratsnest, engine.run_drc, engine.run_drc_incremental
 
             def pending():
                 return [e for e in raw_ratsnest() if e.net_code not in held]
@@ -1142,10 +1152,22 @@ def solve_standalone(
                 return bool(nets) and nets <= poured and (
                     cs._is_unconnected_violation(v) or int(v.error_code) in (12, 13))
 
+            def counted(found):
+                left, kept = Counter(inherited), []
+                for v in found:
+                    if on_pour(v):
+                        continue
+                    key = violation_key(v)
+                    if left[key] > 0:
+                        left[key] -= 1
+                    else:
+                        kept.append(v)
+                return kept
+
             engine.get_ratsnest = pending
             engine.get_unrouted_count = lambda: len(pending())
-            engine.run_drc = lambda *a, **k: [v for v in raw_drc(*a, **k) if not on_pour(v)]
-            engine.run_drc_incremental = lambda *a, **k: [v for v in raw_quick_drc(*a, **k) if not on_pour(v)]
+            engine.run_drc = lambda *a, **k: counted(raw_drc(*a, **k))
+            engine.run_drc_incremental = lambda *a, **k: counted(raw_quick_drc(*a, **k))
         if strip_existing:
             all_nets = sorted(
                 (
@@ -1168,6 +1190,12 @@ def solve_standalone(
         for nc in locked_nets:
             engine.lock_net(nc, True)
 
+        if inherit_violations:
+            # Open connections are never inherited. Every net left open must still be routed.
+            engine.build_connectivity()
+            # Dangling copper (codes 12 and 13) reads "unconnected end" and is a violation, not an open.
+            inherited.update(violation_key(v) for v in raw_drc()
+                             if int(v.error_code) in (12, 13) or not cs._is_unconnected_violation(v))
         initial = cs.measure(engine, incremental=False)
         baseline_non_unconn = initial["non_unconnected_errors"]
         bare_cp = engine.checkpoint()

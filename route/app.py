@@ -255,9 +255,9 @@ class Workspace:
                         # Proposed before native checks existed. Verify the stored bytes now.
                         data["native"] = board.native_check(pending["pcb"], p["pro"], p["dru"])
                         db.execute("UPDATE revision SET scene=? WHERE id=?", (json.dumps(data), rid))
-                    if not board.verified(data, report["audit"]):
-                        raise ValueError("The candidate failed verification.")
                     base = json.loads(head["scene"])
+                    if not board.verified(data, report["audit"], base, report.get("requested", report["selected"])):
+                        raise ValueError("The candidate failed verification.")
                     diff = board.compare(base, data, report["selected"])
                     if "metrics" in report and (
                         report["metrics"] != search.metrics(diff) or report["baseline"] != search.totals(base)
@@ -474,7 +474,8 @@ def main():
             target = board.stage(args.workspace / "project", Path(args.name or args.sample.name).stem, pcb, project, rules)
             pid = store.open(str(target))
             layout = store.state(pid)["layout"]
-            args.net = sorted(set(layout["open_nets"]) | set(layout["native"]["nets"]))
+            found = layout["native"]
+            args.net = sorted(set(layout["open_nets"]) | set(found["nets"]) | set(found["suggested"]))
         else:
             pcb = board.demo_gap(args.sample) if args.demo_gap else args.sample.read_bytes()
             pid = store.add(args.name or args.sample.name, pcb, project)

@@ -51,7 +51,10 @@ for f in board.GetFootprints():
                      *xy(p.GetPosition()), ids, int(shape)])
 names = sorted(set(n.GetNetname() for n in board.GetNetsByName().values() if n.GetNetname()))
 locked = sorted(set(t.GetNetname() for t in board.GetTracks() if t.IsLocked()))
+setup = board.GetDesignSettings()
+mask = int(setup.m_SolderMaskExpansion) + int(setup.m_SolderMaskToCopperClearance)
 owners = {{t.m_Uuid.AsString(): t.GetNetname() for t in board.GetTracks()}}
+routable = sorted(owners)
 for f in board.GetFootprints():
     for p in f.Pads():
         owners[p.m_Uuid.AsString()] = p.GetNetname()
@@ -76,7 +79,7 @@ for z in board.Zones():
                 done = z.GetFilledPolysList(l)
                 fills.append([uid, l, int(round(done.Area())), done.OutlineCount(), rings(done)])
 print(json.dumps(dict(outlines=outlines, parts=sorted(parts), pads=sorted(pads), nets=names, locked=locked,
-                      zones=sorted(zones), fills=sorted(fills), owners=owners)))
+                      zones=sorted(zones), fills=sorted(fills), owners=owners, routable=routable, mask=mask)))
 """)
     if not layout["zones"]:
         # Boards without zones keep the scene shape used by earlier revisions.
@@ -159,11 +162,16 @@ print(json.dumps(dict(spokes=len(stubs))))
 def inspect(path):
     """Snapshot one board file with its sibling project and optional rule file."""
     scene = snapshot(path)
-    owners = scene.pop("owners")
+    owners, routable = scene.pop("owners"), set(scene.pop("routable"))
     scene["drc"] = evaluate(path, path.with_suffix(".kicad_pro"))
-    scene["native"] = native.check(path)
-    flagged = scene["native"].pop("uuids")
-    scene["native"]["nets"] = sorted({owners[u] for u in flagged if owners.get(u)})
+    found = scene["native"] = native.check(path)
+    # Opens and shorts must be repaired, so their nets are required. Other violations on
+    # tracks and vias are offered for repair and may be left as they are.
+    found["nets"] = sorted({owners[u] for u in found.pop("electrical") if owners.get(u)})
+    found["suggested"] = sorted({owners[u] for u in found.pop("other") if u in routable and owners.get(u)}
+                                - set(found["nets"]))
+    # For each violation, the nets whose tracks or vias take part in it.
+    found["key_nets"] = [sorted({owners[u] for u in key[1:] if u in routable and owners.get(u)}) for key in found["keys"]]
     return scene
 
 
@@ -184,7 +192,7 @@ def native_check(pcb, pro, dru=None):
         if b"(zone" in pcb:
             refill(path, path)
         result = native.check(path)
-        del result["uuids"]
+        del result["electrical"], result["other"]
         return result
 
 
@@ -284,10 +292,54 @@ print(json.dumps(sorted(names[k] for k, n in e.get_pad_groups().items() if n > 1
         return scene
 
 
-def verified(scene, audit):
+class Rejected(ValueError):
+    """KiCad or the router's evaluator refused the finished board. ``kinds`` counts what was new."""
+
+    def __init__(self, kinds):
+        super().__init__("KiCad checks failed. The working board has not changed.")
+        self.kinds = kinds
+
+
+def objections(before, after):
+    """Count what a finished board adds to its input, by kind."""
+    found, known = after["native"], (before.get("native") or {})
+    new = Counter(map(tuple, found["keys"])) - Counter(map(tuple, known.get("keys", [])))
+    kinds = Counter(key[0] for key in new.elements())
+    if found["unconnected"]:
+        kinds["unconnected_items"] = found["unconnected"]
+    extra = after["drc"]["errors"] - before["drc"]["errors"]
+    if extra > 0 or after["drc"]["connectivity"] != 1:
+        kinds["router_evaluator"] = max(extra, 1)
+    return dict(kinds)
+
+
+def verified(scene, audit, before=None, names=()):
     flags = ("clean_pass_ep", "import_ses_ok", "native_0nm_lock_preservation",
              "ses_0p1um_lock_preservation")
-    return all(audit.get(key) is True for key in flags) and clean(scene)
+    return all(audit.get(key) is True for key in flags) and acceptable(before, scene, names)
+
+
+def acceptable(before, after, names=()):
+    """A repair may carry over violations the input already had on the same items. Nothing else.
+
+    New copper has new identifiers, so any violation touching it is new by construction.
+    Open connections and shorts are never carried over, and neither is a violation on a
+    track or via of a net named in ``names``, the nets the reviewer asked to have repaired.
+    With a clean input this is the same test as clean().
+    """
+    found = after.get("native") or {}
+    if found.get("unconnected") != 0 or after["drc"]["connectivity"] != 1:
+        return False
+    if clean(after):
+        return True
+    known = (before or {}).get("native") or {}
+    if "keys" not in known or "keys" not in found or found.get("shorts") != 0:
+        return False
+    if after["drc"]["errors"] > before["drc"]["errors"]:
+        return False
+    if any(set(nets) & set(names) for nets in found.get("key_nets", [[None]] if names else [])):
+        return False
+    return not Counter(map(tuple, found["keys"])) - Counter(map(tuple, known["keys"]))
 
 
 def clean(scene):
@@ -296,7 +348,7 @@ def clean(scene):
     return scene["drc"] == CLEAN and result.get("errors") == 0 and result.get("unconnected") == 0
 
 
-def repair(pcb, pro, before, names, goal="balanced", dru=None, spokes=False):
+def repair(pcb, pro, before, names, goal="balanced", dru=None, spokes=False, mask=False):
     if not names or not set(names) <= set(before["nets"]) - set(before["locked"]):
         raise ValueError("Choose editable nets present on this board.")
     with tempfile.TemporaryDirectory() as d:
@@ -309,8 +361,13 @@ def repair(pcb, pro, before, names, goal="balanced", dru=None, spokes=False):
         # nets alone and KiCad judges them after the refill.
         pours = sorted({z[2] for z in before.get("zones", []) if not z[4] and z[2]} - set(names))
         hinted = pro
-        if zoned or dru is not None:
+        opening = before.get("mask", 0) / NM if mask else 0
+        if zoned or dru is not None or opening:
             hinted, passed = hints.project(pro, dru.decode()) if dru is not None else (pro, None)
+            if opening:
+                # A track inside a pad's solder mask opening would be exposed next to that pad.
+                # Keep the router one micrometer beyond the opening.
+                hinted = hints.widen(hinted, opening + 0.001)
             work = stage(root, "solve", pcb, hinted)
             if zoned and spokes and pours:
                 classes = json.loads(hinted).get("net_settings", {}).get("classes", [])
@@ -321,6 +378,7 @@ def repair(pcb, pro, before, names, goal="balanced", dru=None, spokes=False):
             work, root/"proposal.ses", project_path=work.with_suffix(".kicad_pro"), out_pcb_path=dst,
             engine="pns", lock_existing=True, eco_rip_nets=names,
             enable_highspeed=False, verify_roundtrip=True, time_budget_s=45, routing_goal=goal,
+            inherit_violations=True, allowed_errors=before["drc"]["errors"], eval_project_path=src.with_suffix(".kicad_pro"),
             **({"pour_nets": pours} if pours else {}),
         )
         # PNS sets temporary item locks. Transplant only the permitted copper
@@ -377,16 +435,20 @@ print(json.dumps(dict(saved=True)))
         if eco._copper_signature(proposal, set(names)) != eco._copper_signature(after, set(names)):
             raise ValueError("Exported geometry differs from the checked session.")
         audit = result["roundtrip_audit"]
-        if not verified(after, audit):
-            raise ValueError("KiCad checks failed. The working board has not changed.")
+        if not verified(after, audit, before, names):
+            raise Rejected(objections(before, after) or {"left_on_selected_nets": 1})
         comparison = compare(before, after, names)
         if not comparison["changes"]:
             raise ValueError("The solver reproduced the existing copper. Try a different selection.")
         report = {**comparison, "selected": names, "audit": audit, "seconds": result["total_elapsed_s"]}
+        if after["native"]["errors"]:
+            report["carried"] = after["native"]["errors"]
         if passed:
             report["rules"] = passed
         if guarded:
             report["spokes"] = guarded
+        if opening:
+            report["mask_opening"] = opening
         return dst.read_bytes(), after, report
 
 
@@ -406,6 +468,26 @@ removed = len(held)
 if not removed or not k.SaveBoard({str(path)!r}, b):
     raise ValueError("Could not generate a test gap on the sample.")
 print(json.dumps(dict(removed=removed)))
+""")
+        return path.read_bytes()
+
+
+def move_part(pcb, pro, part, shift, dru=None):
+    """Return the board with one uniquely named component shifted by (dx, dy) mm and pours refilled."""
+    with tempfile.TemporaryDirectory() as d:
+        path = stage(d, "move", pcb, pro, dru)
+        eco._run_py_isolated(f"""
+import json, pcbnew as k
+b = k.LoadBoard({str(path)!r})
+moved = [f for f in b.GetFootprints() if f.GetReference() == {part!r}]
+if len(moved) != 1 or moved[0].IsLocked():
+    raise ValueError("Choose one unlocked component.")
+moved[0].Move(k.VECTOR2I(int({float(shift[0])!r} * 1e6), int({float(shift[1])!r} * 1e6)))
+if b.GetAreaCount() and not k.ZONE_FILLER(b).Fill(b.Zones()):
+    raise ValueError("KiCad could not refill the zones.")
+if not k.SaveBoard({str(path)!r}, b):
+    raise ValueError("Could not save the moved board.")
+print(json.dumps(dict(saved=True)))
 """)
         return path.read_bytes()
 

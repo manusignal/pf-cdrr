@@ -109,6 +109,57 @@ class ZoneTest(unittest.TestCase):
         self.assertNotIn("zones", board.compare(scene(track(0, 2)), scene(track(0, 3)), ["A"]))
 
 
+class CarryOverTest(unittest.TestCase):
+    """Existing boards carry violations. A repair may keep those and add none."""
+
+    def board(self, keys=(), nets=(), unconnected=0, shorts=0, router=0):
+        return dict(scene(track(0, 2)), drc=dict(errors=router, connectivity=1),
+                    native=dict(errors=len(keys), unconnected=unconnected, shorts=shorts,
+                                keys=[list(k) for k in keys], key_nets=[list(n) for n in nets]))
+
+    def test_same_items_only(self):
+        mask, edge = ("solder_mask_bridge", "pad1", "pad2"), ("copper_edge_clearance", "edge", "trackB")
+        before = self.board([mask, mask, edge], [[], [], ["B"]], router=2)
+        self.assertTrue(board.acceptable(before, self.board([mask, edge], [[], ["B"]], router=2)))
+        self.assertTrue(board.acceptable(before, self.board()))
+        # A third bridge on the same pads, another item, or another kind is new.
+        for keys in ([mask, mask, mask], [("solder_mask_bridge", "pad1", "new")], [("clearance", "pad1", "pad2")]):
+            self.assertFalse(board.acceptable(before, self.board(keys, [[]] * len(keys), router=2)))
+            self.assertEqual(sum(board.objections(before, self.board(keys, [[]] * len(keys), router=2)).values()), 1)
+
+    def test_never_carried(self):
+        short = ("shorting_items", "pad1", "trackB")
+        before = self.board([short], [["B"]], unconnected=1, shorts=1, router=3)
+        self.assertFalse(board.acceptable(before, self.board([short], [["B"]], shorts=1, router=1)))
+        self.assertFalse(board.acceptable(before, self.board(unconnected=1)))
+        self.assertFalse(board.acceptable(before, self.board([], [], router=4)))
+        loose = self.board()
+        loose["drc"]["connectivity"] = 0.9
+        self.assertFalse(board.acceptable(before, loose))
+
+    def test_selected_nets_must_come_out_clean(self):
+        edge = ("copper_edge_clearance", "edge", "trackB")
+        before = self.board([edge], [["B"]], router=1)
+        after = self.board([edge], [["B"]], router=1)
+        self.assertTrue(board.acceptable(before, after, ["A"]))
+        self.assertFalse(board.acceptable(before, after, ["A", "B"]))
+
+    def test_without_item_records_only_a_clean_board_passes(self):
+        old = scene(track(0, 2))
+        dirty = self.board([("clearance", "a", "b")], [[]])
+        self.assertFalse(board.acceptable(old, dirty))
+        self.assertFalse(board.acceptable(None, dirty))
+        self.assertTrue(board.acceptable(None, scene(track(0, 2))))
+        del dirty["native"]["keys"]
+        self.assertFalse(board.acceptable(self.board([("clearance", "a", "b")], [[]]), dirty))
+
+    def test_selected_nets_with_track_violations_join_every_search(self):
+        flagged = scene(track(0, 2))
+        flagged["native"].update(nets=[], suggested=["B"])
+        self.assertEqual({scope for scope, _ in search.plan(flagged, ["A", "B"])}, {("B",), ("A", "B")})
+        self.assertEqual({scope for scope, _ in search.plan(flagged, ["A"])}, {("A",)})
+
+
 class ProjectTest(unittest.TestCase):
     def setUp(self):
         d = tempfile.TemporaryDirectory()
@@ -321,7 +372,12 @@ class NativeProject(unittest.TestCase):
             self.assertEqual(found["rules"]["rules"], ["photo sense clearance"])
             self.assertGreater(found["errors"], 0)
             self.assertGreater(found["unconnected"], 0)
-            self.assertTrue({"+5V", "/PHOTO"} <= set(found["nets"]))
+            # The moved part leaves opens and shorts, which must be repaired. Tracks that only
+            # break the new clearance rule are offered and may be left alone.
+            self.assertIn("+5V", found["nets"])
+            self.assertIn("/PHOTO", found["suggested"])
+            self.assertFalse(set(found["nets"]) & set(found["suggested"]))
+            affected = sorted(set(found["nets"]) | set(found["suggested"]) | set(start["layout"]["open_nets"]))
             self.assertEqual([z[1] for z in start["layout"]["zones"]], ["Ground pour"])
 
             # The pour and rule file alone make the unmoved sample invalid. It passes without the rules.
@@ -335,12 +391,12 @@ class NativeProject(unittest.TestCase):
             self.assertFalse(board.verified(invalid, audit))
             with patch.object(board, "repair", return_value=(still, invalid, dict(audit=audit))):
                 with self.assertRaisesRegex(ValueError, "No distinct verified"):
-                    store.propose(pid, 1, found["nets"])
+                    store.propose(pid, 1, affected)
             with self.assertRaises(native.RuleError):
                 board.prepare(pcb, project, b"(version 1)\n(rule broken (condition")
             self.assertEqual(store.state(pid), start)
 
-            store.propose(pid, 1, sorted(set(found["nets"]) | set(start["layout"]["open_nets"])))
+            store.propose(pid, 1, affected)
             review = store.state(pid)
             for choice in review["choices"]:
                 checks, report = choice["checks"], choice["report"]
@@ -373,7 +429,7 @@ class NativeProject(unittest.TestCase):
         project = sample.with_suffix(".kicad_pro").read_bytes()
         pcb, rules = board.demo_eco(sample, "Q1", (-2.0, 1.2))
         before = board.prepare(pcb, project, rules)
-        names = sorted(set(before["native"]["nets"]) | set(before["open_nets"]))
+        names = sorted(set(before["native"]["nets"]) | set(before["native"]["suggested"]) | set(before["open_nets"]))
         with self.assertRaisesRegex(ValueError, "KiCad checks failed"):
             board.repair(pcb, project, before, names, dru=rules)
         pool = search.generate(pcb, project, before, names, rules)

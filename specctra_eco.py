@@ -139,7 +139,8 @@ def _copper_signature(copper_data: dict, target_nets: set[str], *, quant_nm: int
     for nm, x, y, dia, drill, top, bottom in copper_data["vias"]:
         if nm not in target_nets:
             continue
-        vias_sig[nm].append((q(x), q(y), q(dia), q(drill), top, bottom))
+        # A session names the drill in whole micrometers, so compare it at that precision there.
+        vias_sig[nm].append((q(x), q(y), q(dia), int(round(drill / 1000)) if quant_nm > 1 else int(drill), top, bottom))
     return {
         nm: {"tracks": sorted(tracks_sig[nm]), "vias": sorted(vias_sig[nm])}
         for nm in sorted(target_nets)
@@ -272,6 +273,9 @@ def run_specctra_eco(
     allow_hdi_blind_vias: bool = False,
     routing_goal: str = "balanced",
     pour_nets: list[str] | None = None,
+    inherit_violations: bool = False,
+    allowed_errors: int = 0,
+    eval_project_path: Path | None = None,
 ) -> dict:
     """Execute end-to-end Specctra DSN/SES ECO routing/repair + optional DRC & lock verification.
 
@@ -453,6 +457,7 @@ res = pf_cdrr.solve_standalone(
     enable_highspeed={bool(enable_highspeed)!r},
     routing_goal={routing_goal!r},
     pour_net_names={sorted(pour_nets or [])!r},
+    inherit_violations={bool(inherit_violations)!r},
 )
 print(json.dumps({{"clean_pass": res["clean_pass"], "elapsed_seconds": res["elapsed_seconds"], "final": res["final"]}}))
 """, timeout=int(time_budget_s + 120))
@@ -505,7 +510,7 @@ import json
 from eval import metrics as eval_metrics
 ev = eval_metrics.evaluate_one(
     {str(rt_pcb)!r},
-    {str(eff_project_path) if eff_project_path else None!r},
+    {str(eval_project_path or eff_project_path) if (eval_project_path or eff_project_path) else None!r},
     reward_config_name="pcbworld_reward",
     check_angle=45,
 )
@@ -519,7 +524,8 @@ print(json.dumps({{
 """)
             roundtrip_audit = {
                 "import_ses_ok": imp_res["import_ses_ok"],
-                "clean_pass_ep": bool(ev["routability"] >= 1.0 and ev["drv_errors_and_promoted"] == 0),
+                # allowed_errors is the count on the input. The caller compares violations item by item.
+                "clean_pass_ep": bool(ev["routability"] >= 1.0 and ev["drv_errors_and_promoted"] <= int(allowed_errors)),
                 **ev,
                 "locked_nets_checked": len(locked_set),
                 "locked_tracks_preserved": locked_tracks_total if not native_mismatch else -1,
@@ -530,7 +536,8 @@ print(json.dumps({{
             }
 
         if verify_roundtrip and not solve_res["clean_pass"]:
-            raise RuntimeError("PNS could not complete the native board. No candidate exported.")
+            raise RuntimeError("PNS could not complete the native board. No candidate exported. "
+                               + json.dumps(solve_res["final"]))
         _publish_candidate(session, out_ses_path, work_out, out_pcb_path, roundtrip_audit)
         ses_stats["ses_path"] = str(out_ses_path)
         return {

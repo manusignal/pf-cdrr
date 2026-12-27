@@ -31,7 +31,7 @@ function compareRepairs(){
       </div></article>`;
   }).join('');
   const passed=choices.length, attempted=r.attempts.length;
-  const attempts=r.attempts.map((a,i)=>'<li>Run '+(i+1)+' · '+esc(a.guide)+(a.spokes?' with pour connections protected':'')+' · '+a.scope.map(esc).join(', ')+' · '+esc(a.result==='native'?'rejected by KiCad DRC':a.result)+'</li>').join('');
+  const attempts=r.attempts.map((a,i)=>'<li>Run '+(i+1)+' · '+esc(a.guide)+(a.spokes?' with pour connections protected':'')+(a.mask?' clear of solder mask openings':'')+' · '+a.scope.map(esc).join(', ')+' · '+esc(a.result==='native'?'rejected by KiCad DRC':a.result)+'</li>').join('');
   const caption=winner?'Review '+ref(winner.rid)+' first':'Keep '+ref(board.head);
   const m=winner?.report.metrics;
   const reason=winner?
@@ -46,7 +46,7 @@ function compareRepairs(){
         <button id="syncFit" title="Fit all boards" aria-label="Fit all boards">${icon('fit')}</button>
       </div>
     </div>
-    <div class="compareSummary"><div>${icon('pass')} ${passed} verified · 0 DRC errors · 100% connected</div>
+    <div class="compareSummary"><div>${icon('pass')} ${passed} verified · ${r.carried?'0 new DRC errors · '+r.carried+' carried over':'0 DRC errors'} · 100% connected</div>
       <div class="key"><span>Added</span><span>Removed</span><span>Unchanged</span></div>
     </div>
     <div class="candidates" style="--count:${passed}">${cards}</div>

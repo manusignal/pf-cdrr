@@ -59,6 +59,14 @@ def clearances(text):
     return hinted, other
 
 
+def widen(pro, clearance):
+    """Raise every net class to at least this clearance in mm, for the router's copy only."""
+    data = json.loads(pro)
+    for item in data.setdefault("net_settings", {}).setdefault("classes", []):
+        item["clearance"] = max(item.get("clearance", 0), clearance)
+    return json.dumps(data, indent=2).encode()
+
+
 def project(pro, rules):
     """Return the solver project bytes and a summary of which rules were passed on."""
     hinted, other = clearances(rules)

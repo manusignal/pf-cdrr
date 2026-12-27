@@ -275,7 +275,7 @@ function render(next,overview=true){
   const change=(a,b)=>original?String(b):a+' → '+b;
   const kicad=layout.native,was=board.prior.native;
   if(kicad){
-    html+=check('KiCad DRC errors',change(was?was.errors:'·',kicad.errors),!kicad.errors);
+    html+=check('KiCad DRC errors',change(was?was.errors:'·',kicad.errors)+(kicad.errors&&!original?' · all carried over':''),!kicad.errors);
     html+=check('Open connections',change(was?was.unconnected:'·',kicad.unconnected),!kicad.unconnected);
     html+=check('Custom rules',kicad.rules?kicad.rules.rules.length+' loaded by KiCad':'No rule file');
   }
@@ -355,6 +355,7 @@ function details(){
     html+='<h3>KiCad '+esc(k.kicad)+' command line DRC</h3>'+check('Errors',String(k.errors),!k.errors)+check('Open connections',String(k.unconnected),!k.unconnected)+
       (k.rules?'<p>Custom rules loaded: '+k.rules.rules.map(esc).join(' · ')+'. A probe rule confirmed that KiCad accepted the file. A condition that never matches is not detected.</p>':'<p>The project has no custom rule file.</p>');
     if(r.rules)html+='<p>The router honored '+(r.rules.solver.map(esc).join(' · ')||'no custom rule')+'.'+(r.rules.verifier_only.length?' Checked after routing only: '+r.rules.verifier_only.map(esc).join(' · ')+'.':'')+'</p>';
+    if(r.carried)html+='<p>'+r.carried+' violations were already present on the same items before this repair and are carried over unchanged. No violation involves new copper, and no open connection or short remains.</p>';
     if(k.shown.length)html+='<ul class="violations">'+k.shown.map(v=>'<li>'+esc(v.text)+'<br><small>'+v.items.map(esc).join(' · ')+'</small></li>').join('')+'</ul>'+
       (k.errors+k.unconnected>k.shown.length?'<p>Showing the first '+k.shown.length+'.</p>':'');
   }
@@ -385,8 +386,8 @@ const file64=f=>new Promise((resolve,reject)=>{
 function chooseNets(){
   const locked=board.layout.locked;
   const names=board.layout.nets;
-  const needed=[...(board.layout.open_nets||[]),...(board.layout.native?.nets||[])];
-  modal('New repair','<p>Choose the nets Route may edit. Each search can leave some untouched. Nets with an open connection or a KiCad DRC error are preselected.</p><input aria-label="Find nets" id="search" type="search" placeholder="Filter by exact name or pattern text"><div id="picklist">'+names.map((n,i)=>
+  const needed=[...(board.layout.open_nets||[]),...(board.layout.native?.nets||[]),...(board.layout.native?.suggested||[])];
+  modal('New repair','<p>Choose the nets Route may edit. Each search can leave some untouched. Nets with an open connection, a short or a track in a KiCad DRC error are preselected. Opens and shorts must be included. Violations on copper you leave unselected are carried over unchanged.</p><input aria-label="Find nets" id="search" type="search" placeholder="Filter by exact name or pattern text"><div id="picklist">'+names.map((n,i)=>
     '<label class="picker"><input type="checkbox" value="'+i+'" '+(locked.includes(n)?'disabled':needed.includes(n)?'checked':'')+'>'+esc(n)+(locked.includes(n)?icon('lock'):'')+'</label>').join('')+'</div>',button('Compare repairs','run','primary'));
   const submit=dialog.querySelector('[data-act=run]');
   submit.disabled=true;

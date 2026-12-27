@@ -12,6 +12,8 @@ import specctra_eco as eco
 APP = eco.PCBWORLD_ROOT / "build_rl/kicad/KiCad.app/Contents"
 CANARY = "1987.6543"
 SHOWN = 40
+# Faults that make a board non-functional. They are never carried over from the input.
+ELECTRICAL = {"unconnected_items", "shorting_items", "tracks_crossing"}
 
 
 class RuleError(ValueError):
@@ -71,10 +73,16 @@ def check(board):
         loaded = dict(sha256=digest(rules.read_bytes()), rules=rule_names(text))
     result = run(board)
     items = result["violations"] + result["unconnected_items"]
+    ids = lambda v: sorted(i["uuid"] for i in v["items"])
+    broken = [v for v in items if v["type"] in ELECTRICAL]
     shown = [dict(type=v["type"], text=v["description"],
                   items=[i["description"] for i in v["items"]],
                   at=[v["items"][0]["pos"]["x"], v["items"][0]["pos"]["y"]] if v["items"] else None)
              for v in items[:SHOWN]]
     return dict(errors=len(result["violations"]), unconnected=len(result["unconnected_items"]),
                 rules=loaded, kicad=result["kicad_version"], shown=shown,
-                uuids=sorted({i["uuid"] for v in items for i in v["items"]}))
+                shorts=sum(1 for v in result["violations"] if v["type"] in ELECTRICAL),
+                # One entry per violation, naming its kind and the items involved.
+                keys=sorted([v["type"], *ids(v)] for v in result["violations"]),
+                electrical=sorted({u for v in broken for u in ids(v)}),
+                other=sorted({u for v in items if v["type"] not in ELECTRICAL for u in ids(v)}))

@@ -40,10 +40,13 @@ def plan(scene, names):
     selected = set(names)
     if not selected or not selected <= set(scene["nets"]) - set(scene["locked"]):
         raise ValueError("Choose unlocked nets present on this board.")
-    required = set(scene.get("open_nets", [])) | set((scene.get("native") or {}).get("nets", []))
+    found = scene.get("native") or {}
+    required = set(scene.get("open_nets", [])) | set(found.get("nets", []))
     if required - selected:
-        raise ValueError("Include every net with an open connection or DRC error. Missing " +
+        raise ValueError("Include every net with an open connection or a short. Missing " +
                          ", ".join(sorted(required - selected)))
+    # A selected net whose tracks take part in a violation is rerouted in every search.
+    required |= set(found.get("suggested", [])) & selected
     lengths = Counter()
     vias = Counter(t[0] for t in scene["vias"])
     for t in scene["tracks"]:
@@ -60,20 +63,20 @@ def plan(scene, names):
 
 def generate(pcb, project, before, names, dru=None):
     pool, attempts = [], []
-    queue = [(scope, goal, False) for scope, goal in plan(before, names)]
-    protect = False
+    queue = [(scope, goal, frozenset()) for scope, goal in plan(before, names)]
+    protect = frozenset()
     while queue and len(pool) < 3 and len(attempts) < LIMIT:
-        scope, goal, spokes = queue.pop(0)
-        spokes = spokes or protect
+        scope, goal, aids = queue.pop(0)
+        aids = aids | protect
         record = dict(scope=list(scope), guide=goal)
         attempts.append(record)
         started = monotonic()
         try:
             extra = {} if dru is None else {"dru": dru}
-            if spokes:
-                extra["spokes"] = record["spokes"] = True
+            for aid in sorted(aids):
+                extra[aid] = record[aid] = True
             data, scene, report = board.repair(pcb, project, before, list(scope), goal, **extra)
-            if not board.verified(scene, report["audit"]):
+            if not board.verified(scene, report["audit"], before, names):
                 raise ValueError("Unverified repair")
             diff = board.compare(before, scene, scope)
             if any(report.get(k) != v for k, v in diff.items()) or not diff["changes"]:
@@ -83,10 +86,19 @@ def generate(pcb, project, before, names, dru=None):
             record["result"] = ("unchanged" if "reproduced the existing" in str(exc)
                                 else "timeout" if isinstance(exc, TimeoutExpired)
                                 else "native" if "KiCad checks failed" in str(exc) else "failed")
-            if record["result"] == "native" and not spokes and before.get("fills"):
-                # KiCad rejected the board after the refill. Try the same search once more
-                # with the pour connections protected, before moving to other scopes.
-                queue.insert(0, (scope, goal, True))
+            if isinstance(exc, board.Rejected):
+                record["rejected"] = exc.kinds
+            if record["result"] == "native":
+                # KiCad rejected the finished board. Repeat this search once with the router
+                # steered away from what KiCad objected to, before moving to other scopes.
+                kinds = set(getattr(exc, "kinds", {}))
+                wanted = set()
+                if "solder_mask_bridge" in kinds and before.get("mask"):
+                    wanted.add("mask")
+                if before.get("fills") and kinds != {"solder_mask_bridge"}:
+                    wanted.add("spokes")
+                if wanted - aids:
+                    queue.insert(0, (scope, goal, aids | wanted))
             continue
         record["seconds"] = round(monotonic() - started, 1)
         # Compare spans directly so a split, reordered or reversed trace is a duplicate.
@@ -94,8 +106,8 @@ def generate(pcb, project, before, names, dru=None):
             record["result"] = "duplicate"
             continue
         record["result"] = "verified"
-        # Once protection rescued a search on this board, later searches start with it.
-        protect = spokes
+        # Once an aid rescued a search on this board, later searches start with it.
+        protect = aids
         report.update(guide=goal, metrics=metrics(report), goals=[], attempt=len(attempts))
         pool.append((data, scene, report))
     if not pool:
