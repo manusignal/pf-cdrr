@@ -43,7 +43,7 @@ A median repair took 15 seconds of search and rerouted 2 nets. In 373 of the 694
 
 **Most real boards do not pass DRC to begin with.** 898 of the 1,056 boards we could open reported errors before we touched them, most often edge clearance, courtyard overlap, pad clearance and solder mask bridges. A tool that demands a spotless board refuses nearly all of them. Ours now compares the board before and after, violation by violation, and accepts a repair only when it adds nothing. 567 of the 694 repairs carried over violations the designer had already accepted.
 
-**KiCad's check catches what a router misses.** In 65 repairs the first route was rejected by KiCad and a second attempt passed, usually because new tracks ran through a pad's solder mask opening.
+**KiCad's check catches what a router misses.** In 65 repairs KiCad rejected a route and a later attempt passed. One cause we traced is new track running through a pad's solder mask opening, which many older boards make wider than their track clearance.
 
 **We checked our own checker.** We drew 12 repaired boards at random, ran them again and tested all 24 resulting routes with a separate script. All 24 had no open connection, no new violation and byte-identical protected copper.
 
