@@ -13,7 +13,7 @@ from urllib.error import HTTPError, URLError
 
 GOALS = ("minimal", "length", "vias")
 # Words that must appear in a request before a preference is taken from it.
-SIGNS = dict(minimal=r"minim|disrupt|disturb|least|little|few\w* (net|change)|touch",
+SIGNS = dict(minimal=r"minim|disrupt|disturb|least|little|few\w* (net|change)",
              length=r"short|length", vias=r"\bvias?\b")
 COUNTS = "zero one two three four five six seven eight nine ten eleven twelve".split()
 TEXT_LIMIT = 2000

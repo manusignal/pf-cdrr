@@ -72,6 +72,7 @@ class ResolveTest(unittest.TestCase):
                 ("Reroute SIG with as little disruption as possible.", "objective", "minimal", "minimal"),
                 ("Reroute SIG, shortest routing.", "objective", "length", "length"),
                 ("Reroute SIG with the fewest vias.", "objective", "vias", "vias"),
+                ("Reroute SIG. Don't touch GND.", "objective", "minimal", None),
                 ("Reroute SIG with the fewest vias.", "objective", "length", None)):
             self.assertEqual(self.check(text, editable=["SIG"], **{field: value})["objective"], kept, text)
         for text, fields, kept in (

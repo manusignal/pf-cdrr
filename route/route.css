@@ -238,3 +238,6 @@ input[type=text]{width:100%;background:#101419;border:1px solid #3a424d;padding:
 textarea{width:100%;background:#101419;border:1px solid #3a424d;padding:10px 12px;border-radius:7px;font:13px/1.45 inherit;color:inherit;margin:5px 0 8px;resize:vertical}
 #drafted{margin:8px 0 14px}
 #drafted .file small{text-align:right}
+.draftRow{display:flex;gap:14px;align-items:center;margin-bottom:6px}
+.draftRow button{flex:none}
+.violations{padding-left:0}

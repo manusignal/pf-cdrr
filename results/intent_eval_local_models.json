@@ -2145,5 +2145,17 @@
     }
    ]
   }
+ },
+ "fresh_requests_qwen3.5_9b": {
+  "note": "Fourteen requests written after all tuning and run once without further changes. Ten valid, four that should not start a repair.",
+  "passed": 11,
+  "cases": 14,
+  "median_seconds": 4.0,
+  "failures": [
+   "A valid request naming D1 and three nets was blocked by a question about whether both of D1's nets were meant.",
+   "\"Don't touch +3V3 or GND\" was read as a preference for minimal disruption. Scope and protection were right. The keyword check that let it through has since been corrected.",
+   "\"Move U2 to the left\" produced a ready draft with only the required nets. Route cannot move parts and should have said so."
+  ],
+  "wider_scope_than_request": 0
  }
 }

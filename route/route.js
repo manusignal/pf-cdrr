@@ -397,7 +397,7 @@ function chooseNets(){
   const needed=[...(board.layout.open_nets||[]),...(board.layout.native?.nets||[]),...(board.layout.native?.suggested||[])];
   draftToken=null;
   const ask=board.assistant?'<label>Describe the change<textarea id="ask" rows="3" maxlength="2000" placeholder="Example: I moved D1. Reroute its nets, keep GND as it is and add no more than two vias."></textarea></label>'+
-    '<div class="inline">'+button('Draft the scope','draft')+'<small>A language model reads the request with the net and component names. You confirm the nets below.</small></div><div id="drafted"></div>':'';
+    '<div class="draftRow">'+button('Draft the scope','draft')+'<small>A language model reads the request with the net and component names. You confirm the nets below.</small></div><div id="drafted"></div>':'';
   modal('New repair',ask+'<p>Choose the nets Route may edit. Each search can leave some untouched. Nets with an open connection, a short or a track in a KiCad DRC error are preselected. Opens and shorts must be included. Violations on copper you leave unselected are carried over unchanged.</p><input aria-label="Find nets" id="search" type="search" placeholder="Filter by exact name or pattern text"><div id="picklist">'+names.map((n,i)=>
     '<label class="picker"><input type="checkbox" value="'+i+'" '+(locked.includes(n)?'disabled':needed.includes(n)?'checked':'')+'>'+esc(n)+(locked.includes(n)?icon('lock'):'')+'</label>').join('')+'</div>',button('Compare repairs','run','primary'));
   const submit=dialog.querySelector('[data-act=run]');
