@@ -44,17 +44,20 @@ The [pilot protocol](PILOT.md) holds the qualification criteria, the agreement, 
 
 **Exit check** — No candidate outside the approved scope reaches review. No agent can approve its own changes.
 
-## 6 · LLM interface — built ahead of order, not yet run with a model
+## 6 · LLM interface — built ahead of order
 
 - [x] Translate a change request into a structured draft of editable nets, exclusions, objectives and limits. Resolve exact board names and flag ambiguity.
 - [x] Show the draft for confirmation before routing. Keep approval of the actual repair separate.
 - [x] Test unknown nets, conflicting constraints, ambiguous instructions and attempted scope expansion. Covered with stand-in model answers.
-- [ ] Score a real model on `experiments/eval_intent.py` and record the result here.
+- [x] Score a real model on `experiments/eval_intent.py`. A local Qwen 35B passed 16 of 17 at a median of 42 seconds per draft. The cases were also used to adjust the prompt.
+- [ ] Bring a draft under ten seconds, and score a model on requests it was not tuned on.
 
 **Exit check** — Ambiguous requests cannot modify copper. A reviewer can trace each approved constraint to the original request. Both hold in the tests. Group names such as "the JTAG signals" are not resolved to nets.
 
 ## Evidence on boards that are not ours
 
-- [ ] Finish the engineering change benchmark on the 1,182 human-routed PCBench boards and on the 677 D3 boards routed by PF-CDRR. Publish every status, including refusals.
+- [x] Run the engineering change benchmark on the 1,182 human-routed PCBench boards and on the 677 D3 boards routed by PF-CDRR. 694 of 973 and 425 of 608 attempted changes were repaired. Every status is in `results/`.
+- [ ] Find out why 279 PCBench changes got no repair. The run kept only the final message for those.
+- [ ] Add a corpus with pours. PCBench keeps the original files with zones as `raw.kicad_pcb` in older KiCad formats.
 - [ ] Build a benchmark from recorded changes. Use two tagged revisions of an open hardware board, with the earlier copper and the later placement as input and the designer's reroute as the reference.
 - [ ] Run projects that ship a `.kicad_dru` file. None of the local corpora has one.

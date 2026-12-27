@@ -98,11 +98,18 @@ The model only drafts. Code then checks the draft against the board and the word
 - A ready draft preselects the nets with the reason for each. You can change the selection. The repair report keeps the request, the reasons, the model name and what you added or removed.
 - A stated preference picks which candidate is recommended. Stated limits on added vias or added length withhold candidates that exceed them.
 
-No model has been run against this feature yet. The tests use stand-in answers, including hostile ones. `experiments/eval_intent.py` holds 16 labeled requests for the demo board to score a real model.
+The tests use stand-in answers, including hostile ones. `experiments/eval_intent.py` scores a real model on 17 labeled requests for the demo board. A local Qwen 35B model on an M4 Pro passed 16 of 17 with a median of 42 seconds per draft and one answer cut off after 115 seconds. No request produced a scope wider than its words. The labels and one prompt line were adjusted while looking at these same cases, so the score is not a held-out measurement. See [the runs](../results/intent_eval_qwen_local.json). A name in the wrong letter case blocks the draft.
 
 ## Engineering change benchmark
 
 `experiments/benchmark_eco.py` replays one synthetic change per board through the same code path as the product. It moves one small component by 1 to 2 mm, chosen by a seed derived from the board name so that it stays clear of other parts, selects the nets the move broke and asks for repairs. Every board is counted, including boards outside the scope and searches that find nothing. The move is synthetic. It is not a recorded engineering change, and no engineer judged the results.
+
+| Corpus | Boards | Out of scope | Move broke nothing | Attempted | Repaired |
+|---|---:|---:|---:|---:|---:|
+| PCBench, routed by their designers | 1,182 | 126 | 83 | 973 | 694 (71.3%) |
+| D3, routed by PF-CDRR | 677 | 4 | 65 | 608 | 425 (69.9%) |
+
+On PCBench the rate falls with size, from 301 of 344 under 100 pads to 88 of 203 between 300 and 999 and 2 of 17 above that. Four-layer boards reached 41 of 100. 373 of the 694 repairs offered a single candidate. Neither corpus contains a pour or a custom rule file, so those paths remain tested on the D3 0520 sample only. Per-board records are in [the PCBench results](../results/eco_pcbench_v1.json) and [the D3 results](../results/eco_d3_routed_v1.json). Both ran at commit `bab27a8`. A [separate check](../results/eco_pcbench_v1_audit.json) of 12 repaired boards drawn at random confirmed all 24 candidates.
 
 ## Pilot records
 

@@ -6,6 +6,7 @@ selects copper to change. A draft with any open question cannot start a repair.
 """
 from difflib import get_close_matches
 import json
+import os
 import re
 from urllib import request as http
 from urllib.error import URLError
@@ -31,6 +32,7 @@ Rules:
 - "objective" is "minimal" for least disruption, "length" for shortest routing, "vias" for fewest vias. Use null when the request states no preference.
 - When a name in the request matches no net or several nets, do not guess. Ask in "questions".
 - When the request contradicts itself, ask in "questions".
+- Ask only about which nets or components are meant, or about a contradiction. Never ask about objectives, limits, rule values or reasons. Leave those null when the request does not state them.
 - Leave limits null unless the request gives a number."""
 
 
@@ -48,13 +50,19 @@ def facts(scene):
         components={ref: sorted(nets) for ref, nets in sorted(parts.items())})
 
 
-def ask(text, scene, endpoint, model=None, key=None, timeout=120):
-    """One chat completion against an OpenAI-compatible endpoint. Returns the model's JSON object."""
+def ask(text, scene, endpoint, model=None, key=None, timeout=None):
+    """One chat completion against an OpenAI-compatible endpoint. Returns the model's JSON object.
+
+    ROUTE_LLM_TIMEOUT sets the wait in seconds. ROUTE_LLM_EXTRA holds a JSON object merged into
+    the request, for server options such as llama.cpp's chat_template_kwargs.
+    """
+    timeout = timeout or float(os.environ.get("ROUTE_LLM_TIMEOUT", 300))
     body = dict(temperature=0, max_tokens=1200, messages=[
         dict(role="system", content=SYSTEM),
         dict(role="user", content="Board facts:\n" + json.dumps(facts(scene)) + "\n\nRequest:\n" + text)])
     if model:
         body["model"] = model
+    body.update(json.loads(os.environ.get("ROUTE_LLM_EXTRA", "{}")))
     headers = {"Content-Type": "application/json"}
     if key:
         headers["Authorization"] = "Bearer " + key
@@ -119,6 +127,11 @@ def resolve(text, draft, scene):
         if counts.get(ref) != 1:
             problems.append(f"There is no single component named {ref}.")
     named = [ref for ref in named if counts.get(ref) == 1 and mentions(text, ref)]
+    # A name spelled in another case is a different name to KiCad. Never correct it silently.
+    for name in sorted(nets):
+        loose = re.search(rf"(?<![{WORD}/+\-]){re.escape(name)}(?![{WORD}+\-])", text, re.I)
+        if loose and loose[0] != name and loose[0] not in nets and not mentions(text, name):
+            problems.append(f"The request says {loose[0]}. The board has {name}. Use the exact name.")
     for name in sorted(set(editable) & set(protected)):
         problems.append(f"{name} is listed both as editable and as protected.")
 

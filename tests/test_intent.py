@@ -57,6 +57,14 @@ class ResolveTest(unittest.TestCase):
         self.assertFalse(intent.mentions("fix /A-10 now", "/A-1"))
         self.assertFalse(intent.mentions("fix X/A now", "/A"))
 
+    def test_wrong_case_is_never_corrected_silently(self):
+        got = self.check("Reroute sig.", editable=["SIG"])
+        self.assertEqual(got["problems"], ["The request says sig. The board has SIG. Use the exact name."])
+        self.assertTrue(self.check("Reroute SIG.", editable=["SIG"])["ready"])
+        mixed = layout()
+        mixed["nets"] = mixed["nets"] + ["sig"]
+        self.assertTrue(intent.resolve("Reroute sig.", model(editable=["sig"]), mixed)["ready"])
+
     def test_unknown_names_block(self):
         got = self.check("Reroute SGI near R9.", editable=["SGI"], parts=["R9"])
         self.assertFalse(got["ready"])
