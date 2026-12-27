@@ -44,10 +44,17 @@ The [pilot protocol](PILOT.md) holds the qualification criteria, the agreement, 
 
 **Exit check** — No candidate outside the approved scope reaches review. No agent can approve its own changes.
 
-## 6 · LLM interface
+## 6 · LLM interface — built ahead of order, not yet run with a model
 
-- [ ] Translate a change request into a structured draft of editable nets, exclusions, objectives and limits. Resolve exact board names and flag ambiguity.
-- [ ] Show the draft for confirmation before routing. Keep approval of the actual repair separate.
-- [ ] Test unknown nets, conflicting constraints, ambiguous instructions and attempted scope expansion.
+- [x] Translate a change request into a structured draft of editable nets, exclusions, objectives and limits. Resolve exact board names and flag ambiguity.
+- [x] Show the draft for confirmation before routing. Keep approval of the actual repair separate.
+- [x] Test unknown nets, conflicting constraints, ambiguous instructions and attempted scope expansion. Covered with stand-in model answers.
+- [ ] Score a real model on `experiments/eval_intent.py` and record the result here.
 
-**Exit check** — Ambiguous requests cannot modify copper. A reviewer can trace each approved constraint to the original request.
+**Exit check** — Ambiguous requests cannot modify copper. A reviewer can trace each approved constraint to the original request. Both hold in the tests. Group names such as "the JTAG signals" are not resolved to nets.
+
+## Evidence on boards that are not ours
+
+- [ ] Finish the engineering change benchmark on the 1,182 human-routed PCBench boards and on the 677 D3 boards routed by PF-CDRR. Publish every status, including refusals.
+- [ ] Build a benchmark from recorded changes. Use two tagged revisions of an open hardware board, with the earlier copper and the later placement as input and the designer's reroute as the reference.
+- [ ] Run projects that ship a `.kicad_dru` file. None of the local corpora has one.

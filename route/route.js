@@ -22,7 +22,7 @@ const button=(text,act,cls='')=>'<button data-act="'+act+'" class="'+cls+'">'+te
 const actionLabel={apply:'Written to KiCad project',import:'Original imported',propose:'Repair proposed',approve:'Repair approved',reject:'Proposal rejected',not_selected:'Not selected',rollback:'Repair rolled back'};
 const palette={added:'#46f5cc',removed:'#ff8468',same:'#72849c'};
 const canvas=$('pcb'),ctx=canvas.getContext('2d'),dialog=$('dialog'),pop=$('popover');
-let board=null,projects=[],mode='diff',layer=null,selected='',nets=[],busy=false,timer;
+let board=null,projects=[],mode='diff',layer=null,selected='',nets=[],busy=false,timer,draftToken=null;
 let W=0,H=0,scale=1,base=1,ox=0,oy=0,drag=null,hits=[],bounds;
 const mm=n=>n/1e6, length=n=>n.toFixed(1), signed=(n,d=1)=>(n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(d);
 function toast(text) {
@@ -364,6 +364,14 @@ function details(){
     const name=l.cu_layers.find(c=>c[0]===z.layer)?.[1]||z.layer;
     return '<div class="file">'+esc(z.name)+' · '+esc(z.net)+' · '+esc(name)+'<span class="spacer"></span><code>'+z.before.toFixed(1)+' → '+z.after.toFixed(1)+' mm² · '+z.islands[0]+' → '+z.islands[1]+' islands</code></div>';
   }).join('')+'<p>Zone outlines, nets and settings are unchanged. '+(r.keepouts?r.keepouts+' keepout areas are unchanged and enforced by KiCad DRC.':'')+'</p>';
+  if(r.request){
+    const q=r.request;
+    html+='<h3>Written request</h3><p>“'+esc(q.text)+'”</p>'+q.editable.map(e=>'<div class="file">'+esc(e.net)+'<span class="spacer"></span><small>'+esc(e.because)+'</small></div>').join('')+
+      '<p>Drafted by '+esc(q.model)+' and checked against the board.'+(q.protected.length?' Protected: '+q.protected.map(esc).join(' · ')+'.':'')+
+      (q.added_by_reviewer.length?' Added by the reviewer: '+q.added_by_reviewer.map(esc).join(' · ')+'.':'')+
+      (q.removed_by_reviewer.length?' Removed by the reviewer: '+q.removed_by_reviewer.map(esc).join(' · ')+'.':'')+
+      (r.limits?' Limits: '+esc(JSON.stringify(r.limits))+'.':'')+'</p>';
+  }
   if(r.audit){
     html+=check('Session reimport','Passed')+check('Native geometry','1 nm comparison')+check('Session geometry','100 nm grid')+
       '<p>Protected copper includes '+r.audit.locked_tracks_preserved+' tracks and '+r.audit.locked_vias_preserved+' through vias. Selected nets may be unchanged.</p><h3>Editable scope</h3><p>'+r.selected.map(esc).join(' · ')+'</p><h3>Protected routed nets</h3><p>'+r.protected.map(esc).join(' · ')+'</p>';
@@ -387,7 +395,10 @@ function chooseNets(){
   const locked=board.layout.locked;
   const names=board.layout.nets;
   const needed=[...(board.layout.open_nets||[]),...(board.layout.native?.nets||[]),...(board.layout.native?.suggested||[])];
-  modal('New repair','<p>Choose the nets Route may edit. Each search can leave some untouched. Nets with an open connection, a short or a track in a KiCad DRC error are preselected. Opens and shorts must be included. Violations on copper you leave unselected are carried over unchanged.</p><input aria-label="Find nets" id="search" type="search" placeholder="Filter by exact name or pattern text"><div id="picklist">'+names.map((n,i)=>
+  draftToken=null;
+  const ask=board.assistant?'<label>Describe the change<textarea id="ask" rows="3" maxlength="2000" placeholder="Example: I moved D1. Reroute its nets, keep GND as it is and add no more than two vias."></textarea></label>'+
+    '<div class="inline">'+button('Draft the scope','draft')+'<small>A language model reads the request with the net and component names. You confirm the nets below.</small></div><div id="drafted"></div>':'';
+  modal('New repair',ask+'<p>Choose the nets Route may edit. Each search can leave some untouched. Nets with an open connection, a short or a track in a KiCad DRC error are preselected. Opens and shorts must be included. Violations on copper you leave unselected are carried over unchanged.</p><input aria-label="Find nets" id="search" type="search" placeholder="Filter by exact name or pattern text"><div id="picklist">'+names.map((n,i)=>
     '<label class="picker"><input type="checkbox" value="'+i+'" '+(locked.includes(n)?'disabled':needed.includes(n)?'checked':'')+'>'+esc(n)+(locked.includes(n)?icon('lock'):'')+'</label>').join('')+'</div>',button('Compare repairs','run','primary'));
   const submit=dialog.querySelector('[data-act=run]');
   submit.disabled=true;
@@ -397,7 +408,31 @@ function chooseNets(){
   };
   $('picklist').onchange();
   $('search').oninput=()=>dialog.querySelectorAll('.picker').forEach((label,i)=>label.hidden=!names[i].toLowerCase().includes($('search').value.toLowerCase()));
-  $('search').focus();
+  (board.assistant?$('ask'):$('search')).focus();
+}
+async function draftScope(){
+  const out=$('drafted'),names=board.layout.nets;
+  out.innerHTML='<div class="loading"></div>';draftToken=null;
+  let d;
+  try{d=await api('draft',{id:board.id,version:board.version,text:$('ask').value})}
+  catch(e){out.innerHTML='<p class="error">'+esc(e.message)+'</p>';return}
+  const list=(items,cls)=>items.length?'<ul class="'+cls+'">'+items.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'';
+  if(!d.ready){
+    out.innerHTML='<p class="error">This request cannot start a repair yet.</p>'+list(d.problems,'violations')+'<p>Reword the request, or select the nets by hand below.</p>';
+    return;
+  }
+  draftToken=d.token;
+  const limit=[d.objective?'Prefer '+({minimal:'minimal disruption',length:'shortest routing',vias:'fewest vias'})[d.objective]:'',
+    d.limits.vias!==undefined?'at most '+d.limits.vias+' added vias':'',d.limits.length_mm!==undefined?'at most '+d.limits.length_mm+' mm added':''].filter(Boolean).join(' · ');
+  out.innerHTML='<h3>Drafted scope</h3>'+d.editable.map(e=>'<div class="file">'+esc(e.net)+'<span class="spacer"></span><small>'+esc(e.because)+'</small></div>').join('')+
+    (d.protected.length?'<p>Protected: '+d.protected.map(esc).join(' · ')+'</p>':'')+(limit?'<p>'+esc(limit)+'</p>':'')+list(d.notes,'violations');
+  const chosen=new Set(d.editable.map(e=>e.net)),kept=new Set(d.protected);
+  dialog.querySelectorAll('#picklist input').forEach(el=>{
+    const n=names[el.value];
+    if(el.disabled&&!kept.has(n))return;
+    el.checked=chosen.has(n);el.disabled=kept.has(n)||board.layout.locked.includes(n);
+  });
+  $('picklist').onchange();
 }
 function confirmAction(action){
   const {head,parent,rid}=board;
@@ -427,6 +462,7 @@ async function perform(action){
   if(action==='close')return dialog.close();
   if(action==='open')return openBoard();
   if(action==='new')return chooseNets();
+  if(action==='draft')return draftScope();
   if(action==='details')return details();
   if(action==='compare')return compareRepairs();
   if(action==='focus')return fit(true);
@@ -450,7 +486,7 @@ async function perform(action){
       call=api('apply',{id,version,rid:target});message=ref(target)+' written to the KiCad project';
     }else if(action==='run'){
       const names=Array.from(dialog.querySelectorAll(':checked'),el=>board.layout.nets[el.value]);
-      call=api('repair',{id,version,nets:names});message='Comparison ready';
+      call=api('repair',draftToken?{id,version,nets:names,draft:draftToken}:{id,version,nets:names});message='Comparison ready';
     }else if(action.startsWith('confirm-')){
       const decision=action.slice(8);
       call=api('decision',{id,version,rid,action:decision});message={approve:'Repair approved · Working copy updated',reject:'Proposal rejected · Working copy unchanged',rollback:'Previous revision restored'}[decision];

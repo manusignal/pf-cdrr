@@ -1,0 +1,182 @@
+"""A written request may propose a scope. It may never widen one or route on a guess."""
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from test_route import app, board, scene, track
+from test_comparison import three
+import intent
+import search
+
+
+def layout():
+    """Four nets. R1 joins SIG and VCC, U1 touches all of them. CLK has an open connection."""
+    base = scene(track(0, 2, "SIG"))
+    pad = lambda ref, net: [ref, "1", net, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, [0], 0]
+    base.update(nets=["CLK", "GND", "SIG", "SIG_N", "VCC"], open_nets=["CLK"], locked=[],
+                parts=[["R1", 0, 0, 0, 0], ["U1", 0, 0, 0, 0], ["C*", 0, 0, 0, 0], ["C*", 0, 0, 0, 0]],
+                pads=[pad("R1", "SIG"), pad("R1", "VCC"), pad("U1", "CLK"), pad("U1", "GND"), pad("U1", "SIG_N")])
+    return base
+
+
+def model(**fields):
+    return dict(dict(editable=[], protected=[], parts=[], objective=None, max_added_vias=None,
+                     max_added_length_mm=None, questions=[]), **fields)
+
+
+class ResolveTest(unittest.TestCase):
+    def check(self, text, **fields):
+        return intent.resolve(text, model(**fields), layout())
+
+    def scope(self, result):
+        return {item["net"]: item["because"] for item in result["editable"]}
+
+    def test_every_net_has_a_reason(self):
+        got = self.check("I moved R1. Reroute SIG and keep GND as it is. At most 2 new vias, shortest routing.",
+                         editable=["SIG", "VCC"], protected=["GND"], parts=["R1"], objective="length", max_added_vias=2)
+        self.assertTrue(got["ready"], got["problems"])
+        self.assertEqual(self.scope(got), {
+            "SIG": "named in the request", "VCC": "connects to R1, named in the request",
+            "CLK": "has an open connection or a short, which must be repaired"})
+        self.assertEqual((got["protected"], got["objective"], got["limits"]), (["GND"], "length", {"vias": 2}))
+
+    def test_scope_expansion_is_left_out_and_reported(self):
+        got = self.check("Reroute SIG.", editable=["SIG", "VCC", "GND"], parts=["U1"])
+        self.assertEqual(set(self.scope(got)), {"SIG", "CLK"})
+        self.assertEqual(sum("Left out" in note for note in got["notes"]), 2)
+        # A component counts only when the request itself names it.
+        got = self.check("Reroute SIG.", editable=["SIG", "GND"], parts=["U1"])
+        self.assertNotIn("GND", self.scope(got))
+
+    def test_a_longer_name_is_not_a_mention(self):
+        got = self.check("Reroute SIG_N.", editable=["SIG", "SIG_N"])
+        self.assertEqual(set(self.scope(got)), {"SIG_N", "CLK"})
+        self.assertTrue(intent.mentions("fix /A-1 now", "/A-1"))
+        self.assertFalse(intent.mentions("fix /A-10 now", "/A-1"))
+        self.assertFalse(intent.mentions("fix X/A now", "/A"))
+
+    def test_unknown_names_block(self):
+        got = self.check("Reroute SGI near R9.", editable=["SGI"], parts=["R9"])
+        self.assertFalse(got["ready"])
+        self.assertIn("There is no net named SGI. Closest: SIG.", got["problems"])
+        self.assertIn("There is no single component named R9.", got["problems"])
+        self.assertFalse(self.check("Reroute around C*.", editable=["SIG"], parts=["C*"])["ready"])
+
+    def test_conflicts_block(self):
+        got = self.check("Reroute SIG but do not touch SIG.", editable=["SIG"], protected=["SIG"])
+        self.assertIn("SIG is listed both as editable and as protected.", got["problems"])
+        got = self.check("Reroute SIG. Leave CLK alone.", editable=["SIG"], protected=["CLK"])
+        self.assertIn("CLK has an open connection or a short and cannot stay protected.", got["problems"])
+        locked = layout()
+        locked["locked"] = ["SIG"]
+        self.assertFalse(intent.resolve("Reroute SIG.", model(editable=["SIG"]), locked)["ready"])
+
+    def test_questions_and_empty_requests_block(self):
+        got = self.check("Fix the signal.", questions=["Which net is the signal: SIG or SIG_N?"])
+        self.assertEqual((got["ready"], got["problems"]), (False, ["Unclear: Which net is the signal: SIG or SIG_N?"]))
+        clean = layout()
+        clean["open_nets"] = []
+        got = intent.resolve("Make it better.", model(), clean)
+        self.assertEqual(got["problems"], ["The request names no net or component that Route can act on."])
+
+    def test_malformed_drafts_block(self):
+        for bad in (None, [], dict(editable="SIG"), model(editable=[1]), model(max_added_vias=-1),
+                    model(max_added_vias=True), model(max_added_vias=1.5), model(objective="cheapest"),
+                    model(max_added_length_mm="5")):
+            self.assertFalse(intent.resolve("Reroute SIG.", bad, layout())["ready"], bad)
+
+    def test_the_model_sees_names_only(self):
+        told = json.dumps(intent.facts(layout()))
+        self.assertIn('"R1": ["SIG", "VCC"]', told)
+        self.assertNotIn("tracks", told)
+        self.assertNotIn("outlines", told)
+
+    def test_unreachable_or_rambling_model(self):
+        with self.assertRaisesRegex(ValueError, "did not answer"):
+            intent.ask("Reroute SIG.", layout(), "http://127.0.0.1:9/v1", timeout=2)
+        with self.assertRaisesRegex(ValueError, "Describe the change"):
+            intent.draft("  ", layout(), "http://127.0.0.1:9/v1")
+        with self.assertRaisesRegex(ValueError, "under 2000"):
+            intent.draft("x" * 2001, layout(), "http://127.0.0.1:9/v1")
+
+
+class RequestFlowTest(unittest.TestCase):
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.store = app.Workspace(Path(d.name) / "db", dict(endpoint="http://model.invalid/v1", model="test-model"))
+        start = layout()
+        start.update(nets=["A", "B"], open_nets=["A"], pads=[], parts=[], tracks=[track(0, 2)],
+                     drc=dict(errors=1, connectivity=.5))
+        with patch.object(board, "prepare", return_value=start):
+            self.pid = self.store.add("demo.kicad_pcb", b"(kicad_pcb x)", b"{}")
+
+    def draft(self, text, **fields):
+        with patch.object(intent, "ask", return_value=model(**fields)):
+            return self.store.draft(self.pid, 1, text)
+
+    def run_repair(self, nets, token):
+        with patch.object(board, "repair", side_effect=three):
+            self.store.propose(self.pid, 1, nets, token)
+        return self.store.state(self.pid)
+
+    def test_request_is_recorded_with_the_repair(self):
+        drafted = self.draft("Reroute A with the fewest vias. Add at most 2 vias.", editable=["A"], objective="vias",
+                             max_added_vias=2)
+        self.assertEqual(self.store.state(self.pid)["version"], 1)
+        state = self.run_repair(["A", "B"], drafted["token"])
+        reports = [c["report"] for c in state["choices"]]
+        # The three stand-in routes add 2, 3 and 1 vias. The one with 3 is over the limit.
+        self.assertEqual(sorted(r["metrics"]["vias"] for r in reports), [1, 2])
+        self.assertEqual([a["result"] for a in reports[0]["attempts"]][:3], ["verified", "over_limit", "verified"])
+        chosen = next(r for r in reports if r["recommended"])
+        self.assertEqual((chosen["metrics"]["vias"], chosen["prefer"], chosen["limits"]), (1, "vias", {"vias": 2}))
+        asked = chosen["request"]
+        self.assertEqual((asked["text"], asked["model"]), ("Reroute A with the fewest vias. Add at most 2 vias.", "test-model"))
+        self.assertEqual((asked["added_by_reviewer"], asked["removed_by_reviewer"]), (["B"], []))
+        self.store.decide(self.pid, state["version"], state["rid"], "approve")
+
+    def test_open_questions_cannot_route(self):
+        drafted = self.draft("Fix it.", questions=["Which net?"])
+        self.assertFalse(drafted["ready"])
+        with patch.object(board, "repair", side_effect=AssertionError("must not route")):
+            with self.assertRaisesRegex(ValueError, "open questions"):
+                self.store.propose(self.pid, 1, ["A"], drafted["token"])
+        self.assertEqual(self.store.state(self.pid)["status"], "original")
+
+    def test_protected_stale_and_unknown_drafts_cannot_route(self):
+        drafted = self.draft("Reroute A, keep B.", editable=["A"], protected=["B"])
+        with patch.object(board, "repair", side_effect=AssertionError("must not route")):
+            with self.assertRaisesRegex(ValueError, "protects B"):
+                self.store.propose(self.pid, 1, ["A", "B"], drafted["token"])
+            with self.assertRaises(app.Conflict):
+                self.store.propose(self.pid, 1, ["A"], "not-a-token")
+        self.run_repair(["A"], drafted["token"])
+        state = self.store.state(self.pid)
+        self.store.decide(self.pid, state["version"], state["rid"], "reject")
+        with self.assertRaises(app.Conflict):
+            self.store.propose(self.pid, self.store.state(self.pid)["version"], ["A"], drafted["token"])
+
+    def test_limit_that_nothing_meets(self):
+        drafted = self.draft("Reroute A. Add no vias.", editable=["A"], max_added_vias=0)
+        with patch.object(board, "repair", side_effect=three):
+            with self.assertRaisesRegex(ValueError, "within the stated limits"):
+                self.store.propose(self.pid, 1, ["A"], drafted["token"])
+
+    def test_stored_limit_is_checked_again_at_approval(self):
+        drafted = self.draft("Reroute A. Add at most 3 vias.", editable=["A"], max_added_vias=3)
+        state = self.run_repair(["A"], drafted["token"])
+        with self.store.db() as db:
+            report = state["choices"][0]["report"]
+            report["limits"] = {"vias": 0}
+            db.execute("UPDATE revision SET report=? WHERE id=?", (json.dumps(report), state["choices"][0]["rid"]))
+        with self.assertRaisesRegex(ValueError, "metrics or scope"):
+            self.store.decide(self.pid, state["version"], state["choices"][0]["rid"], "approve")
+
+    def test_no_model_configured(self):
+        plain = app.Workspace(self.store.path)
+        self.assertFalse(plain.state(self.pid)["assistant"])
+        with self.assertRaisesRegex(ValueError, "No language model"):
+            plain.draft(self.pid, 1, "Reroute A.")

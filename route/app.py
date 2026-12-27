@@ -21,6 +21,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
 import board
+import intent
 import native
 import search
 
@@ -36,8 +37,11 @@ def now():
 
 
 class Workspace:
-    def __init__(self, path):
+    def __init__(self, path, assistant=None):
         self.path = path
+        # Endpoint of the language model that drafts a scope from a written request. Optional.
+        self.assistant = assistant
+        self.drafts = {}
         with self.db() as db:
             db.executescript("""
                 CREATE TABLE IF NOT EXISTS project(
@@ -207,22 +211,54 @@ class Workspace:
                 source = dict(path=source["path"], written=source["written"], changed=self._drift(source))
         del scene["tracks"], scene["vias"]
         return dict(id=pid, name=p["name"], version=p["version"], head=head["id"], rid=current["id"],
-                    source=source, rules=p["dru"] is not None,
+                    source=source, rules=p["dru"] is not None, assistant=bool(self.assistant),
                     original=original, status=current["status"], parent=current["parent"],
                     history=history, layout=scene, report=report, prior=prior, choices=choices)
 
-    def propose(self, pid, version, nets):
+    def draft(self, pid, version, text):
+        """Ask the language model for a scope and check it. Changes nothing on the board."""
+        if not self.assistant:
+            raise ValueError("No language model is configured. Select the nets by hand.")
+        with self.db() as db:
+            _, base, pending = self._current(db, pid, version)
+            if pending:
+                raise Conflict("Resolve the pending proposal first.")
+        result = intent.draft(text, json.loads(base["scene"]), **self.assistant)
+        result["model"] = self.assistant.get("model") or self.assistant["endpoint"]
+        token = native.digest(json.dumps([pid, version, result], sort_keys=True).encode())[:24]
+        self.drafts[token] = dict(result, pid=pid, version=version)
+        return dict(result, token=token)
+
+    def propose(self, pid, version, nets, token=None):
         if type(version) is not int or not isinstance(nets, list) or not all(isinstance(n, str) for n in nets):
             raise ValueError("Supply exact net names and a current version.")
         with self.db() as db:
             p, base, pending = self._current(db, pid, version)
             if pending:
                 raise Conflict("Resolve the pending proposal first.")
+        extra, origin = {}, None
+        if token is not None:
+            asked = self.drafts.get(token)
+            if not asked or (asked["pid"], asked["version"]) != (pid, version):
+                raise Conflict("The drafted request is no longer current. Draft it again.")
+            if not asked["ready"]:
+                raise ValueError("The request still has open questions. Resolve them before routing.")
+            kept = sorted(set(nets) & set(asked["protected"]))
+            if kept:
+                raise ValueError("The request protects " + ", ".join(kept) + ". Remove them or draft again.")
+            drafted = {item["net"] for item in asked["editable"]}
+            # The report keeps the request, the reason for each net and what the reviewer changed.
+            origin = dict({key: asked[key] for key in ("text", "editable", "protected", "objective", "limits",
+                                                       "notes", "model")},
+                          added_by_reviewer=sorted(set(nets) - drafted), removed_by_reviewer=sorted(drafted - set(nets)))
+            extra = dict(limits=asked["limits"] or None, prefer=asked["objective"])
         # No lock while PNS runs. Check the base version again before recording a result.
-        pool = search.generate(base["pcb"], p["pro"], json.loads(base["scene"]), sorted(set(nets)), p["dru"])
+        pool = search.generate(base["pcb"], p["pro"], json.loads(base["scene"]), sorted(set(nets)), p["dru"], **extra)
         with self.db() as db:
             self._current(db, pid, version)
             for index, (candidate, scene, report) in enumerate(pool):
+                if origin:
+                    report["request"] = origin
                 status = "alternative" if index else "pending"
                 rid = db.execute("INSERT INTO revision VALUES(NULL,?,?,?,?,?,?,?)",
                                  (pid, base["id"], status, candidate, json.dumps(scene),
@@ -261,6 +297,8 @@ class Workspace:
                     diff = board.compare(base, data, report["selected"])
                     if "metrics" in report and (
                         report["metrics"] != search.metrics(diff) or report["baseline"] != search.totals(base)
+                        or search.over(report["metrics"], report.get("limits"))
+                        or set(report["selected"]) & set(report.get("request", {}).get("protected", []))
                         or not set(report["selected"]) <= set(report["requested"])
                     ):
                         raise ValueError("The candidate metrics or scope no longer match.")
@@ -400,9 +438,11 @@ class Handler(BaseHTTPRequestHandler):
                 if not self.server.job.acquire(blocking=False):
                     raise Conflict("Another repair is running. Try again shortly.")
                 try:
-                    store.propose(pid, data["version"], data["nets"])
+                    store.propose(pid, data["version"], data["nets"], data.get("draft"))
                 finally:
                     self.server.job.release()
+            elif path == "/api/draft":
+                return self.send_data(store.draft(data["id"], data["version"], data.get("text")))
             elif path == "/api/decision":
                 pid = data["id"]
                 store.decide(pid, data["version"], data["rid"], data["action"])
@@ -457,12 +497,18 @@ def main():
                     help="Build a project copy with a ground pour, a moved component and a clearance rule")
     ap.add_argument("--name", help="Display name for the sample")
     ap.add_argument("--net", action="append", default=[])
+    ap.add_argument("--llm-url", default=os.environ.get("ROUTE_LLM_URL"),
+                    help="OpenAI-compatible base URL, such as http://127.0.0.1:8080/v1, for drafting a scope "
+                         "from a written request. Net and component names are sent there. "
+                         "Set ROUTE_LLM_KEY in the environment when the endpoint needs a key")
+    ap.add_argument("--llm-model", default=os.environ.get("ROUTE_LLM_MODEL"))
     ap.add_argument("--pilot-report", action="store_true",
                     help="Print counts and times for every review in the workspace, then exit")
     args = ap.parse_args()
     os.umask(0o077)
     args.workspace.mkdir(parents=True, exist_ok=True)
-    store = Workspace(args.workspace/"route.sqlite3")
+    store = Workspace(args.workspace/"route.sqlite3", args.llm_url and dict(
+        endpoint=args.llm_url, model=args.llm_model, key=os.environ.get("ROUTE_LLM_KEY")))
     if args.pilot_report:
         print(json.dumps(store.pilot(), indent=2))
         return

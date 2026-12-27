@@ -1,0 +1,167 @@
+"""Turn a written change request into a draft repair scope that a person confirms.
+
+A language model proposes. Everything it proposes is then checked against the
+board and against the words of the request by plain code. The model never
+selects copper to change. A draft with any open question cannot start a repair.
+"""
+from difflib import get_close_matches
+import json
+import re
+from urllib import request as http
+from urllib.error import URLError
+
+GOALS = ("minimal", "length", "vias")
+TEXT_LIMIT = 2000
+WORD = r"A-Za-z0-9_"
+
+SYSTEM = """You prepare a routing repair request for a PCB review tool. You never route anything.
+Read the engineer's request and the board facts, then answer with one JSON object and nothing else:
+{
+  "editable": [exact net names the engineer allows to be rerouted],
+  "protected": [exact net names the engineer says must not change],
+  "parts": [reference designators the request is about],
+  "objective": "minimal" | "length" | "vias" | null,
+  "max_added_vias": integer or null,
+  "max_added_length_mm": number or null,
+  "questions": [one short question for each thing that is unclear]
+}
+Rules:
+- Use only net names and reference designators that appear in the board facts, spelled exactly.
+- Include a net in "editable" only when the request names it or names a component it connects to.
+- "objective" is "minimal" for least disruption, "length" for shortest routing, "vias" for fewest vias. Use null when the request states no preference.
+- When a name in the request matches no net or several nets, do not guess. Ask in "questions".
+- When the request contradicts itself, ask in "questions".
+- Leave limits null unless the request gives a number."""
+
+
+def facts(scene):
+    """What the model is told about the board. Names only, no geometry."""
+    parts = {}
+    for pad in scene["pads"]:
+        if pad[0] and pad[2]:
+            parts.setdefault(pad[0], set()).add(pad[2])
+    found = scene.get("native") or {}
+    return dict(
+        nets=scene["nets"], locked_nets=scene["locked"],
+        nets_with_open_connection_or_short=sorted(set(scene.get("open_nets", [])) | set(found.get("nets", []))),
+        nets_with_track_in_drc_violation=found.get("suggested", []),
+        components={ref: sorted(nets) for ref, nets in sorted(parts.items())})
+
+
+def ask(text, scene, endpoint, model=None, key=None, timeout=120):
+    """One chat completion against an OpenAI-compatible endpoint. Returns the model's JSON object."""
+    body = dict(temperature=0, max_tokens=1200, messages=[
+        dict(role="system", content=SYSTEM),
+        dict(role="user", content="Board facts:\n" + json.dumps(facts(scene)) + "\n\nRequest:\n" + text)])
+    if model:
+        body["model"] = model
+    headers = {"Content-Type": "application/json"}
+    if key:
+        headers["Authorization"] = "Bearer " + key
+    call = http.Request(endpoint.rstrip("/") + "/chat/completions", json.dumps(body).encode(), headers)
+    try:
+        with http.urlopen(call, timeout=timeout) as reply:
+            answer = json.load(reply)["choices"][0]["message"]["content"]
+    except (URLError, OSError, KeyError, IndexError, TypeError, ValueError) as exc:
+        raise ValueError("The language model did not answer. Select the nets by hand. " + str(exc)[:120]) from None
+    match = re.search(r"\{.*\}", answer or "", re.S)
+    try:
+        return json.loads(match[0])
+    except (TypeError, ValueError):
+        raise ValueError("The language model answered without a usable draft. Select the nets by hand.") from None
+
+
+def mentions(text, name):
+    """True when the request contains this exact name, not as part of a longer one."""
+    return re.search(rf"(?<![{WORD}/+\-]){re.escape(name)}(?![{WORD}+\-])", text) is not None
+
+
+def resolve(text, draft, scene):
+    """Check a model draft. Keep only what the board and the request text support."""
+    problems, notes = [], []
+    nets, locked = set(scene["nets"]), set(scene["locked"])
+    found = scene.get("native") or {}
+    required = set(scene.get("open_nets", [])) | set(found.get("nets", []))
+    parts = {}
+    for pad in scene["pads"]:
+        parts.setdefault(pad[0], set()).add(pad[2])
+    counts = {}
+    for part in scene["parts"]:
+        counts[part[0]] = counts.get(part[0], 0) + 1
+
+    def names(field):
+        value = draft.get(field, []) if isinstance(draft, dict) else None
+        if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
+            problems.append(f"The draft has no usable list of {field}.")
+            return []
+        return list(dict.fromkeys(value))
+
+    def number(field, whole):
+        value = draft.get(field) if isinstance(draft, dict) else None
+        if value is None:
+            return None
+        if isinstance(value, bool) or not isinstance(value, int if whole else (int, float)) or value < 0:
+            problems.append(f"The limit {field} is not a usable number.")
+            return None
+        return value
+
+    if not isinstance(draft, dict):
+        draft = {}
+        problems.append("The language model returned no draft.")
+    editable, protected, named = names("editable"), names("protected"), names("parts")
+    for question in names("questions"):
+        problems.append("Unclear: " + question[:200])
+    for name in editable + protected:
+        if name not in nets:
+            close = get_close_matches(name, sorted(nets), 3, 0.6)
+            problems.append(f"There is no net named {name}." + (" Closest: " + ", ".join(close) + "." if close else ""))
+    for ref in named:
+        if counts.get(ref) != 1:
+            problems.append(f"There is no single component named {ref}.")
+    named = [ref for ref in named if counts.get(ref) == 1 and mentions(text, ref)]
+    for name in sorted(set(editable) & set(protected)):
+        problems.append(f"{name} is listed both as editable and as protected.")
+
+    scope = []
+    for name in editable:
+        if name not in nets or name in protected:
+            continue
+        if name in locked:
+            problems.append(f"{name} has locked copper and cannot be rerouted.")
+        elif mentions(text, name):
+            scope.append(dict(net=name, because="named in the request"))
+        elif any(name in parts[ref] for ref in named):
+            ref = next(ref for ref in named if name in parts[ref])
+            scope.append(dict(net=name, because=f"connects to {ref}, named in the request"))
+        else:
+            # The model reached beyond the words of the request. Leave it out and say so.
+            notes.append(f"Left out {name}. The request names neither it nor a component on it.")
+    for name in sorted(required - {item["net"] for item in scope}):
+        if name in protected:
+            problems.append(f"{name} has an open connection or a short and cannot stay protected.")
+        elif name in locked:
+            problems.append(f"{name} has an open connection or a short and locked copper.")
+        else:
+            scope.append(dict(net=name, because="has an open connection or a short, which must be repaired"))
+    for name in protected:
+        if name in nets and not mentions(text, name):
+            notes.append(f"{name} is marked protected by the model. The request does not name it.")
+    objective = draft.get("objective")
+    if objective is not None and objective not in GOALS:
+        problems.append("The stated objective is not one Route offers.")
+        objective = None
+    limits = {key: value for key, value in (("vias", number("max_added_vias", True)),
+                                            ("length_mm", number("max_added_length_mm", False))) if value is not None}
+    if not scope and not problems:
+        problems.append("The request names no net or component that Route can act on.")
+    return dict(text=text, editable=scope, protected=[n for n in protected if n in nets],
+                objective=objective, limits=limits, problems=problems, notes=notes, ready=not problems)
+
+
+def draft(text, scene, endpoint, model=None, key=None):
+    if not isinstance(text, str) or not text.strip():
+        raise ValueError("Describe the change first.")
+    if len(text) > TEXT_LIMIT:
+        raise ValueError(f"Keep the request under {TEXT_LIMIT} characters.")
+    text = text.strip()
+    return resolve(text, ask(text, scene, endpoint, model, key), scene)

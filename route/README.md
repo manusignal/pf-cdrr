@@ -53,7 +53,7 @@ The router reads net classes and never reads the rule file. Rules with the singl
 
 ## How ranking works
 
-Each comparison starts with the disconnected nets or a small editable net on a connected board. Additional searches can reroute another editable net for shortening or a via-heavy net, then try the full selection if needed. PathFinder uses lower via penalties to explore shorter paths and higher penalties to discourage layer changes. When KiCad rejects a result on a board with pours, the same search runs once more with pour connections protected, and later searches on that board start protected. The search stops at three distinct verified solutions or six attempts. Failed, identical and unchanged results never count as alternatives.
+Each comparison starts with the disconnected nets or a small editable net on a connected board. Additional searches can reroute another editable net for shortening or a via-heavy net, then try the full selection if needed. PathFinder uses lower via penalties to explore shorter paths and higher penalties to discourage layer changes. When KiCad rejects a result, the same search runs once more with the router steered away from the objection, and later searches on that board start that way. For a board with pours the pour connections are protected. For new solder mask bridges every net class clearance in the router's copy is raised just past the board's solder mask opening, because many older boards open the mask wider than their track clearance. The search stops at three distinct verified solutions or six attempts. Failed, identical and unchanged results never count as alternatives.
 
 Labels reflect measured outcomes. Minimal disruption prioritizes changed net count, then removed track and removed vias. The other objectives minimize total track length or total vias. Equal primary values use the other measurements to break ties. One route can win several goals. These are the best results found within the search budget.
 
@@ -61,7 +61,16 @@ The default cost is **length change in mm + 10 × via count change + 0.25 × rem
 
 ## What gets checked
 
-Route runs PF-CDRR with KiCad PNS, existing copper locked outside the selection, high-speed routing disabled and a 45-second solver budget per attempt. Setup and verification take additional time. The session must reimport successfully with full connectivity, zero counted errors including promoted violations, and preserved protected copper on the native and 100 nm session grids. The final file must also pass KiCad command line DRC with zero errors and zero open connections under the project severities.
+Route runs PF-CDRR with KiCad PNS, existing copper locked outside the selection, high-speed routing disabled and a 45-second solver budget per attempt. Setup and verification take additional time. The session must reimport successfully with full connectivity and preserved protected copper on the native and 100 nm session grids. A session names via drills in whole micrometers, so drills are compared at that precision there and at 1 nm on the native board.
+
+**Existing violations.** Boards in use carry DRC violations their designers accept. Of the first 24 PCBench boards, 21 reported KiCad errors before any change, mostly solder mask bridges, edge clearance and annular width. Requiring a spotless board would refuse them all. Route instead compares the finished board with its input, violation by violation, using KiCad's item identifiers.
+
+- A repair may keep a violation only when the input had the same kind of violation on the same items. New copper has new identifiers, so any violation touching it is rejected.
+- No open connection and no short may remain. Nets that have one must be in the selection.
+- No violation may remain on a track or via of a selected net. Selecting a net means it comes out clean.
+- With a clean input these rules reduce to zero errors, as before.
+
+The comparison and **Details** state how many violations were carried over. The router's own evaluator applies the same idea by count.
 
 Only selected copper is copied from the solver result onto a fresh copy of the input. This avoids persisting the solver's temporary locks. Route checks the final native file again, matches selected copper to the solver output, and compares protected tracks and through vias at integer nanometer precision. It checks placement, the recorded pad geometry, net names, locked net names, layers and outline polygons. The displayed diff compares the actual board pair. Reversed segments and equivalent splits on selected nets contribute no spurious length.
 
@@ -77,6 +86,23 @@ Known limits of the KiCad integration, all measured on D3 0520 variants.
 - **Each selected net is rerouted whole.** The D1 change removed 167 mm of track across five nets to follow a 2 mm move.
 - **Keepouts are enforced by KiCad DRC.** In one run with a keepout beside the moved part, one of three attempts passed with no new copper inside it. Router behavior around keepouts is otherwise unmeasured.
 - The change has been verified by KiCad command line DRC and by reopening the written file through Route. Nobody has reviewed it in the KiCad editor yet.
+
+## Start from a written request
+
+Start Route with `--llm-url` pointing at an OpenAI-compatible endpoint, such as a local llama.cpp or Ollama server, and optionally `--llm-model`. Put a key in `ROUTE_LLM_KEY` when the endpoint needs one. **New repair** then accepts a sentence such as "I moved D1. Reroute its nets, keep GND as it is and add at most two vias." The net names and component names of the board are sent to that endpoint, without geometry. With a local endpoint nothing leaves the machine.
+
+The model only drafts. Code then checks the draft against the board and the words of the request.
+
+- A net stays in the draft only when the request spells its exact name, or names a component it connects to, or the net has an open connection or short. Anything else the model adds is left out and listed.
+- An unknown name, a net both editable and protected, a protected net that must be repaired, a malformed answer or any question from the model blocks the draft. A blocked draft cannot start a repair.
+- A ready draft preselects the nets with the reason for each. You can change the selection. The repair report keeps the request, the reasons, the model name and what you added or removed.
+- A stated preference picks which candidate is recommended. Stated limits on added vias or added length withhold candidates that exceed them.
+
+No model has been run against this feature yet. The tests use stand-in answers, including hostile ones. `experiments/eval_intent.py` holds 16 labeled requests for the demo board to score a real model.
+
+## Engineering change benchmark
+
+`experiments/benchmark_eco.py` replays one synthetic change per board through the same code path as the product. It moves one small component by 1 to 2 mm, chosen by a seed derived from the board name so that it stays clear of other parts, selects the nets the move broke and asks for repairs. Every board is counted, including boards outside the scope and searches that find nothing. The move is synthetic. It is not a recorded engineering change, and no engineer judged the results.
 
 ## Pilot records
 

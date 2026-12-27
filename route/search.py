@@ -61,7 +61,15 @@ def plan(scene, names):
     return list(dict.fromkeys((tuple(sorted(scope)), goal) for scope, goal in attempts))
 
 
-def generate(pcb, project, before, names, dru=None):
+def over(m, limits):
+    """Name the first reviewer limit a measured repair exceeds."""
+    for key, field in (("vias", "vias"), ("length_mm", "delta")):
+        if key in (limits or {}) and m[field] > limits[key] + 1e-9:
+            return key
+    return None
+
+
+def generate(pcb, project, before, names, dru=None, limits=None, prefer=None):
     pool, attempts = [], []
     queue = [(scope, goal, frozenset()) for scope, goal in plan(before, names)]
     protect = frozenset()
@@ -105,22 +113,31 @@ def generate(pcb, project, before, names, dru=None):
         if any(not board.compare(existing, scene, names)["changes"] for _, existing, _ in pool):
             record["result"] = "duplicate"
             continue
-        record["result"] = "verified"
         # Once an aid rescued a search on this board, later searches start with it.
         protect = aids
+        if over(metrics(report), limits):
+            record["result"] = "over_limit"
+            continue
+        record["result"] = "verified"
         report.update(guide=goal, metrics=metrics(report), goals=[], attempt=len(attempts))
         pool.append((data, scene, report))
     if not pool:
         if all(a["result"] == "unchanged" for a in attempts):
             raise ValueError("All searches reproduced the working board. No changes needed.")
+        if any(a["result"] == "over_limit" for a in attempts):
+            raise ValueError(f"No verified repair within the stated limits in {len(attempts)} attempts.")
         raise ValueError(f"No distinct verified repair in {len(attempts)} attempts. Check the editable nets and design rules.")
     for goal in ("minimal", "length", "vias"):
         winner = min(pool, key=lambda c: order(c[2]["metrics"], goal))
         winner[2]["goals"].append(goal)
-    best = min(pool, key=lambda c: order(c[2]["metrics"], "balanced"))
+    best = min(pool, key=lambda c: order(c[2]["metrics"], prefer or "balanced"))
     clean = board.clean(before)
     keep = clean and best[2]["metrics"]["score"] >= 0
     for item in pool:
         item[2].update(requested=names, attempts=attempts, baseline=totals(before),
                        recommended=item is best and not keep, keep=keep)
+        if limits:
+            item[2]["limits"] = limits
+        if prefer:
+            item[2]["prefer"] = prefer
     return pool
