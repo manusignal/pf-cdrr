@@ -98,7 +98,7 @@ The model only drafts. Code then checks the draft against the board and the word
 - A ready draft preselects the nets with the reason for each. You can change the selection. The repair report keeps the request, the reasons, the model name and what you added or removed.
 - A stated preference picks which candidate is recommended. Stated limits on added vias or added length withhold candidates that exceed them.
 
-The tests use stand-in answers, including hostile ones. `experiments/eval_intent.py` scores a real model on 17 labeled requests for the demo board. A local Qwen 35B model on an M4 Pro passed 16 of 17 with a median of 42 seconds per draft and one answer cut off after 115 seconds. No request produced a scope wider than its words. The labels and one prompt line were adjusted while looking at these same cases, so the score is not a held-out measurement. See [the runs](../results/intent_eval_qwen_local.json). A name in the wrong letter case blocks the draft.
+The tests use stand-in answers, including hostile ones. `experiments/eval_intent.py` scores a real model on 17 labeled requests for the demo board. A local Qwen 35B model on an M4 Pro passed 16 of 17 with a median of 42 seconds per draft and one answer cut off after 115 seconds. No request produced a scope wider than its words. The labels and one prompt line were adjusted while looking at these same cases, so the score is not a held-out measurement. A second local model, Muse-Glimmer 30B, passed 15 of 17 at a median of 66 seconds. See [the runs](../results/intent_eval_local_models.json). A name in the wrong letter case blocks the draft.
 
 ## Engineering change benchmark
 
