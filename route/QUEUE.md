@@ -14,7 +14,9 @@ Carried forward, in order of impact on real projects. See the [measured limits](
 
 - [x] Repair boards where a pour is the only connection for some pads. Tested on one board with one signal net.
 - [x] Give the router pour integrity, starting with thermal spokes. Existing spokes along the pad axes are protected on a retry. Tested on two moves of one part.
-- [ ] Reroute only the connections affected by a move instead of the whole net.
+- [x] Reroute only the connections affected by a move instead of the whole net. Median removed track on PCBench fell from 136 mm to 9.7 mm and repairs rose from 694 to 818 of 973.
+- [ ] Offer nets where a move left a loose end although the net is still connected.
+- [ ] Accept shorts drawn into a footprint, such as solder jumpers, if the reviewer agrees. Today they block every repair.
 - [ ] Detect rule conditions that KiCad accepts and never matches.
 - [ ] Measure router behavior around keepouts on more than one case.
 
@@ -59,7 +61,7 @@ The [pilot protocol](PILOT.md) holds the qualification criteria, the agreement, 
 ## Evidence on boards that are not ours
 
 - [x] Run the engineering change benchmark on the 1,182 human-routed PCBench boards and on the 677 D3 boards routed by PF-CDRR. 694 of 973 and 425 of 608 attempted changes were repaired. Every status is in `results/`.
-- [ ] Find out why 279 PCBench changes got no repair. The run kept only the final message for those.
+- [x] Find out why PCBench changes get no repair. Every attempt is now recorded. About half of the remaining failures are nets the router cannot complete.
 - [ ] Add a corpus with pours. PCBench keeps the original files with zones as `raw.kicad_pcb` in older KiCad formats.
 - [ ] Build a benchmark from recorded changes. Use two tagged revisions of an open hardware board, with the earlier copper and the later placement as input and the designer's reroute as the reference.
 - [ ] Run projects that ship a `.kicad_dru` file. None of the local corpora has one.

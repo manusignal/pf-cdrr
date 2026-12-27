@@ -51,9 +51,16 @@ The router reads net classes and never reads the rule file. Rules with the singl
 5. **Approve** promotes the selected revision and records its siblings as unselected. **Reject all** keeps the current board and records explicit rejections. Each action requires confirmation. Pending boards cannot be exported. The latest working board and original are available under **Export** with their matching project files. Download both into a clean directory and review the pair in KiCad.
 6. **Roll back** restores the previous working file byte for byte. Repeat to step through earlier approvals. Resolve any pending proposal first. Files already downloaded remain as they were. **History** retains decisions and JSON reports, including rejected proposals.
 
+## How a broken net is repaired
+
+When the board has an open connection, a short or a violation on a selected net, the first search removes only the tracks and vias that take part in a violation. The router then connects the gaps from whatever copper remains and removes ends that are no longer used. Items it leaves alone keep their KiCad identifiers. Line optimization and via trimming are skipped, because they would redraw finished track. Later searches reroute whole nets, as alternatives or as a fallback. A short between two pads with no track involved is reported at once, since no routing can remove it.
+
 ## How ranking works
 
-Each comparison starts with the disconnected nets or a small editable net on a connected board. Additional searches can reroute another editable net for shortening or a via-heavy net, then try the full selection if needed. PathFinder uses lower via penalties to explore shorter paths and higher penalties to discourage layer changes. When KiCad rejects a result, the same search runs once more with the router steered away from the objection, and later searches on that board start that way. For a board with pours the pour connections are protected. For new solder mask bridges every net class clearance in the router's copy is raised just past the board's solder mask opening, because many older boards open the mask wider than their track clearance. The search stops at three distinct verified solutions or six attempts. Failed, identical and unchanged results never count as alternatives.
+When a repair could keep the good copper, Route recommends the smallest change: fewest changed nets, then least removed track. A preference in a written request takes precedence. In other cases the balanced cost below decides.
+
+
+Each comparison starts with the disconnected nets or a small editable net on a connected board. Additional searches can reroute another editable net for shortening or a via-heavy net, then try the full selection if needed. PathFinder uses lower via penalties to explore shorter paths and higher penalties to discourage layer changes. When KiCad rejects a result, the same search runs once more with the router steered away from the objection, and later searches on that board start that way. For a board with pours the pour connections are protected. For new solder mask bridges every net class clearance in the router's copy is raised just past the board's solder mask opening, because many older boards open the mask wider than their track clearance. The search stops at three distinct verified solutions or eight attempts. Failed, identical and unchanged results never count as alternatives.
 
 Labels reflect measured outcomes. Minimal disruption prioritizes changed net count, then removed track and removed vias. The other objectives minimize total track length or total vias. Equal primary values use the other measurements to break ties. One route can win several goals. These are the best results found within the search budget.
 
@@ -61,7 +68,7 @@ The default cost is **length change in mm + 10 × via count change + 0.25 × rem
 
 ## What gets checked
 
-Route runs PF-CDRR with KiCad PNS, existing copper locked outside the selection, high-speed routing disabled and a 45-second solver budget per attempt. Setup and verification take additional time. The session must reimport successfully with full connectivity and preserved protected copper on the native and 100 nm session grids. A session names via drills in whole micrometers, so drills are compared at that precision there and at 1 nm on the native board.
+Route runs PF-CDRR with KiCad PNS, existing copper locked outside the selection, high-speed routing disabled and a 45-second solver budget per attempt. Setup and verification take additional time. The session must reimport successfully with full connectivity and preserved protected copper on the native and 100 nm session grids.
 
 **Existing violations.** Boards in use carry DRC violations their designers accept. Of the first 24 PCBench boards, 21 reported KiCad errors before any change, mostly solder mask bridges, edge clearance and annular width. Requiring a spotless board would refuse them all. Route instead compares the finished board with its input, violation by violation, using KiCad's item identifiers.
 
@@ -83,7 +90,8 @@ Use two- or four-layer boards with a closed outline, assigned straight tracks an
 Known limits of the KiCad integration, all measured on D3 0520 variants.
 
 - **Pour integrity is protected on a second try.** Moving Q1 instead of D1 leads the plain search through a ground pad's thermal spokes, and KiCad rejects the result. Route then repeats that search with a locked stand-in track over each of the 16 spokes it can place inside the current fill, which produced one verified candidate for each of two Q1 moves. The stand-ins exist only in the router's copy. Spokes at other angles than the pad axes, and pours cut into islands, are still found only by KiCad afterwards.
-- **Each selected net is rerouted whole.** The D1 change removed 167 mm of track across five nets to follow a 2 mm move.
+- **Whole nets are a fallback.** The first search keeps the good copper. On the D1 change it removes 28 mm across five nets, against 167 mm when they are rerouted whole. When it fails, or when a request prefers the shortest routing or fewest vias, the recommended repair can still redraw entire nets.
+- **Loose ends on connected nets go unmentioned.** A move can leave a stub on a net that remains connected elsewhere. KiCad lists it as a warning. Select that net by hand.
 - **Keepouts are enforced by KiCad DRC.** In one run with a keepout beside the moved part, one of three attempts passed with no new copper inside it. Router behavior around keepouts is otherwise unmeasured.
 - The change has been verified by KiCad command line DRC and by reopening the written file through Route. Nobody has reviewed it in the KiCad editor yet.
 
@@ -91,7 +99,7 @@ Known limits of the KiCad integration, all measured on D3 0520 variants.
 
 Start Route with `--llm-url` pointing at an OpenAI-compatible endpoint, such as a local llama.cpp or Ollama server, and optionally `--llm-model`. Put a key in `ROUTE_LLM_KEY` when the endpoint needs one. **New repair** then accepts a sentence such as "I moved D1. Reroute its nets, keep GND as it is and add at most two vias." The net names and component names of the board are sent to that endpoint, without geometry. With a local endpoint nothing leaves the machine.
 
-[A 67-second recording](../visuals/route_request_to_repair.mp4) shows the whole flow in real time on the demo board. The draft appears after 3 seconds and two verified repairs after a 22-second search.
+[A 65-second recording](../visuals/route_request_to_repair.mp4) shows the whole flow in real time on the demo board. The draft appears after about 4 seconds and the verified repairs after a 20-second search.
 
 The model only drafts. Code then checks the draft against the board and the words of the request. Use a small instruct model.
 
@@ -120,12 +128,16 @@ The third batch was written before the last two checks were added, with its cont
 
 `experiments/benchmark_eco.py` replays one synthetic change per board through the same code path as the product. It moves one small component by 1 to 2 mm, chosen by a seed derived from the board name so that it stays clear of other parts, selects the nets the move broke and asks for repairs. Every board is counted, including boards outside the scope and searches that find nothing. The move is synthetic. It is not a recorded engineering change, and no engineer judged the results.
 
-| Corpus | Boards | Out of scope | Move broke nothing | Attempted | Repaired |
-|---|---:|---:|---:|---:|---:|
-| PCBench, routed by their designers | 1,182 | 126 | 83 | 973 | 694 (71.3%) |
-| D3, routed by PF-CDRR | 677 | 4 | 65 | 608 | 425 (69.9%) |
+| Corpus | Boards | Out of scope | Move broke nothing | Attempted | Repaired, whole nets | Repaired, now |
+|---|---:|---:|---:|---:|---:|---:|
+| PCBench, routed by their designers | 1,182 | 126 | 83 | 973 | 694 (71.3%) | 818 (84.1%) |
+| D3, routed by PF-CDRR | 677 | 4 | 65 | 608 | 425 (69.9%) | 524 (86.2%) |
 
-On PCBench the rate falls with size, from 301 of 344 under 100 pads to 88 of 203 between 300 and 999 and 2 of 17 above that. Four-layer boards reached 41 of 100. 373 of the 694 repairs offered a single candidate. Neither corpus contains a pour or a custom rule file, so those paths remain tested on the D3 0520 sample only. Per-board records are in [the PCBench results](../results/eco_pcbench_v1.json) and [the D3 results](../results/eco_d3_routed_v1.json). Both ran at commit `bab27a8`. A [separate check](../results/eco_pcbench_v1_audit.json) of 12 repaired boards drawn at random confirmed all 24 candidates.
+Both columns use the same moves. "Whole nets" ran at `bab27a8`, "now" at `d2d6138`. Among PCBench boards repaired both times the median removed track fell from 136 mm to 9.7 mm. One PCBench board that passed before no longer does. The gain combines reconnecting from good copper, two more search attempts, exact via sizes in the session file and accepting boards with zero-length segments. Their shares were not measured separately. The median search took 32 seconds on PCBench with nine boards running at once.
+
+On PCBench the result by size is 332 of 344 under 100 pads, 356 of 409 from 100 to 299, 121 of 203 from 300 to 999 and 9 of 17 above that. Four-layer boards reached 63 of 100. 48 boards were run again at `8c1cb09` after a check of ours proved too broad, which changed two results. Neither corpus contains a pour or a custom rule file. Per-board records are in [the PCBench results](../results/eco_pcbench_v2.json) and [the D3 results](../results/eco_d3_routed_v2.json).
+
+A [separate check](../results/eco_pcbench_v2_audit.json) of 20 repaired boards drawn at random found no open connection, no new violation and identical protected copper in all 47 candidates. On three of the boards the move had left a loose track end on a net that stayed connected. Route neither selected that net nor mentioned it.
 
 ## Pilot records
 

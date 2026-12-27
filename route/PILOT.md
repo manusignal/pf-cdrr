@@ -17,7 +17,7 @@ Three teams count as independent when they work at different organizations on un
 
 State the measured limits plainly. All were measured on variants of one sample board.
 
-- Route reroutes each selected net as a whole. A 2 mm move of one part removed 167 mm of track across five nets.
+- Route first reconnects broken nets from the copper that is still good. When that fails it reroutes whole nets. Median removed track was 10 mm for moves of 1 to 2 mm on open-source boards.
 - Simple net-name and net-class clearance rules guide the router. Every other custom rule is checked by KiCad after routing, and candidates that fail are withheld.
 - A rule condition that KiCad accepts and that never matches goes undetected.
 - Pours are refilled and checked by KiCad. The router protects existing thermal spokes on a second try. It does not otherwise reason about pour shape.
@@ -103,7 +103,7 @@ A draft for a founder to send from their own address to someone they know. Edit 
 >
 > [Name], you mentioned rerouting after [the kind of change]. We have built a local tool that takes a KiCad 9 project after an engineering change, proposes up to three repairs and shows the copper diff. Each proposal is checked by KiCad's own DRC with your custom rules and refilled pours before you see it. Nothing is written to your project unless you approve it, and the original can be restored exactly.
 >
-> It is early. It handles two- and four-layer boards with straight tracks and through vias, it reroutes whole nets, and so far it has only been measured on our own sample board. I would like to find out whether it saves time on yours.
+> It is early. It handles two- and four-layer boards with straight tracks and through vias, and so far it has been measured on synthetic part moves on open-source boards, not on real engineering changes. I would like to find out whether it saves time on yours.
 >
 > Could one of your engineers spend about two hours replaying two past changes on their own machine? Your files stay there. Afterwards we would share a short record of times and outcomes that the engineer reads first, and ask 20 minutes of whoever owns the tooling budget.
 >

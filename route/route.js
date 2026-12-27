@@ -493,7 +493,7 @@ async function perform(action){
       call=api('decision',{id,version,rid,action:decision});message={approve:'Repair approved · Working copy updated',reject:'Proposal rejected · Working copy unchanged',rollback:'Previous revision restored'}[decision];
     }else return;
     modal(action==='run'?'Searching for repairs…':action==='import'?'Reading board…':'Saving decision…',
-      '<p>'+(action==='run'?'Testing up to six routes from the same working board. Only distinct candidates that pass KiCad DRC with the project rules enter the comparison. This may take several minutes.':action==='import'?'Refilling zones and running KiCad DRC with the project rules.':'Updating your local workspace.')+'</p><div class="loading"></div>');
+      '<p>'+(action==='run'?'Testing up to eight routes from the same working board. Only distinct candidates that pass KiCad DRC with the project rules enter the comparison. This may take several minutes.':action==='import'?'Refilling zones and running KiCad DRC with the project rules.':'Updating your local workspace.')+'</p><div class="loading"></div>');
     dialog.querySelector('button').disabled=true;
     render(await call);dialog.close();toast(message);
   }catch(e){
