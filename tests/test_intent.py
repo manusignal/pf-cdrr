@@ -102,10 +102,40 @@ class ResolveTest(unittest.TestCase):
     def test_questions_and_empty_requests_block(self):
         got = self.check("Fix the signal.", questions=["Which net is the signal: SIG or SIG_N?"])
         self.assertEqual((got["ready"], got["problems"]), (False, ["Unclear: Which net is the signal: SIG or SIG_N?"]))
-        clean = layout()
-        clean["open_nets"] = []
-        got = intent.resolve("Make it better.", model(), clean)
-        self.assertEqual(got["problems"], ["The request names no net or component that Route can act on."])
+        for text, reason in (("Fix it.", "names no net to reroute"), ("Make it better.", "does not ask for rerouting")):
+            got = self.check(text)
+            self.assertFalse(got["ready"])
+            self.assertIn(reason, got["problems"][0])
+            self.assertEqual(set(self.scope(got)), {"CLK"})
+
+    def test_requests_for_other_work_and_whole_large_parts_block(self):
+        got = self.check("Move R1 to the left.", editable=["SIG", "VCC"], parts=["R1"])
+        self.assertIn("does not ask for rerouting", got["problems"][0])
+        self.assertTrue(self.check("R1 moved. Please fix the routing.", editable=["SIG", "VCC"], parts=["R1"])["ready"])
+        big = layout()
+        pad = lambda net: ["U1", "1", net, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, [0], 0]
+        more = [f"N{i}" for i in range(9)]
+        big.update(nets=sorted(big["nets"] + more), pads=big["pads"] + [pad(n) for n in more])
+        got = intent.resolve("Reroute the nets on U1.", model(editable=more, parts=["U1"]), big)
+        self.assertEqual(got["problems"], ["U1 connects 12 nets. Name the nets to reroute."])
+        got = intent.resolve("Reroute N1 and N2 on U1.", model(editable=["N1", "N2"], parts=["U1"]), big)
+        self.assertEqual(set(self.scope(got)), {"N1", "N2", "CLK"})
+
+    def test_only_questions_about_words_in_the_request_hold_a_draft(self):
+        ask = lambda kind, term: dict(kind=kind, term=term, question=f"What about {term}?")
+        fine = dict(editable=["SIG", "VCC"], parts=["R1"])
+        text = "I moved R1. Reroute its nets."
+        # R1 matches the board exactly, and "the stackup" is not in the request.
+        got = self.check(text, questions=[ask("ambiguous_name", "R1"), ask("unknown_name", "the stackup")], **fine)
+        self.assertTrue(got["ready"], got["problems"])
+        self.assertEqual(sum("Set aside a question" in note for note in got["notes"]), 2)
+        for kind, term, request in (("ambiguous_name", "the clock", "I moved R1. Reroute its nets and the clock."),
+                                    ("unknown_name", "SGI", "I moved R1. Reroute its nets and SGI."),
+                                    ("contradiction", "SIG", "I moved R1. Reroute SIG but leave SIG.")):
+            got = intent.resolve(request, model(questions=[ask(kind, term)], **fine), layout())
+            self.assertEqual(got["problems"], [f"Unclear: What about {term}?"], request)
+        for bad in ([dict(kind="other", term="R1", question="?")], [dict(kind="unknown_name")], [7], "why"):
+            self.assertFalse(self.check(text, questions=bad, **fine)["ready"], bad)
 
     def test_malformed_drafts_block(self):
         for bad in (None, [], dict(editable="SIG"), model(editable=[1]), model(max_added_vias=-1),

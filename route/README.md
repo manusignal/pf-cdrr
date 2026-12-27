@@ -91,24 +91,30 @@ Known limits of the KiCad integration, all measured on D3 0520 variants.
 
 Start Route with `--llm-url` pointing at an OpenAI-compatible endpoint, such as a local llama.cpp or Ollama server, and optionally `--llm-model`. Put a key in `ROUTE_LLM_KEY` when the endpoint needs one. **New repair** then accepts a sentence such as "I moved D1. Reroute its nets, keep GND as it is and add at most two vias." The net names and component names of the board are sent to that endpoint, without geometry. With a local endpoint nothing leaves the machine.
 
-The model only drafts. Code then checks the draft against the board and the words of the request.
+[A 67-second recording](../visuals/route_request_to_repair.mp4) shows the whole flow in real time on the demo board. The draft appears after 3 seconds and two verified repairs after a 22-second search.
 
-- Use a small instruct model. A net stays in the draft only when the request spells its exact name, or names a component it connects to, or the net has an open connection or short. Anything else the model adds is left out and listed.
-- An unknown name, a net both editable and protected, a protected net that must be repaired, a malformed answer or any question from the model blocks the draft. A blocked draft cannot start a repair.
+The model only drafts. Code then checks the draft against the board and the words of the request. Use a small instruct model.
+
+- A net stays in the draft only when the request spells its exact name, or names a component it connects to, or the net has an open connection or short. Anything else the model adds is left out and listed.
+- Naming a component brings in its nets only when it has at most 8. For a larger part the nets must be named.
+- The request must ask for routing work in words such as reroute, redo or fix. "Move U2" or "add a capacitor" is refused with the reason.
+- An unknown name, a name in the wrong letter case, a net both editable and protected, a protected net that must be repaired or a malformed answer blocks the draft.
+- The model may hold a draft with a question only about an unknown name, an ambiguous name or a contradiction, and only when the question quotes words the request uses. A question about a name that matches the board exactly is set aside and listed.
+- A preference or a limit is kept only when the request states it in words or as that number.
 - A ready draft preselects the nets with the reason for each. You can change the selection. The repair report keeps the request, the reasons, the model name and what you added or removed.
 - A stated preference picks which candidate is recommended. Stated limits on added vias or added length withhold candidates that exceed them.
 
-The tests use stand-in answers, including hostile ones. `experiments/eval_intent.py` scores a real model on 17 labeled requests for the demo board. Measured on an M4 Pro with 24 GB through llama.cpp:
+Route asks the server to hold the answer to the draft's JSON shape and to skip the model's reasoning pass, and falls back to a plain request when the server rejects those options.
 
-| Model | Passed | Median per draft | Slowest |
+The tests use stand-in answers, including hostile ones. `experiments/eval_intent.py` scores a real model on three batches of labeled requests for the demo board. Qwen3.5 9B at UD-Q4_K_XL through llama.cpp on an M4 Pro with 24 GB:
+
+| Batch | Passed | Wider scope than asked | Median per draft |
 |---|---:|---:|---:|
-| Qwen3.5 9B, UD-Q4_K_XL, answer held to a schema, thinking off | 16 of 17 | 3.0 s | 4.9 s |
-| Qwen4 35B A3B, UD-Q3_K_XL, thinking on | 16 of 17 | 42 s | 115 s |
-| Muse-Glimmer 1.5 30B, IQ2_S, thinking on | 15 of 17 | 66 s | 115 s |
+| First, 17 requests, used while building | 17 of 17 | 0 | 3.3 s |
+| Second, 14 requests, used for the last fixes | 14 of 14 | 0 | 2.6 s |
+| Third, 16 requests, run once | 15 of 16 | 0 | 3.6 s |
 
-No request produced a scope wider than its words. The one request the 9B model fails is valid. It asks what value a "new clearance rule" should have and so blocks the draft. The labels, one prompt line and three checks were adjusted while looking at these same cases, so the scores are not held-out measurements. See [the runs](../results/intent_eval_local_models.json).
-
-Route asks the server to hold the answer to the draft's JSON shape and to skip the model's reasoning pass, and falls back to a plain request when the server rejects those options. A name in the wrong letter case blocks the draft. A preference or a limit is kept only when the request states it in words or as that number.
+The third batch was written before the last two checks were added, with its contents known, and nothing was changed after its result. Its one miss read "keep the disruption small" as a wish for short tracks, which the stated-preference check dropped, leaving no preference. All requests were written by the developer for one board. Two larger models, Qwen4 35B and Muse-Glimmer 30B, took 42 and 66 seconds per draft on the first batch. See [the runs](../results/intent_eval_local_models.json).
 
 ## Engineering change benchmark
 

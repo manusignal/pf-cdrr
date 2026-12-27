@@ -49,10 +49,10 @@ The [pilot protocol](PILOT.md) holds the qualification criteria, the agreement, 
 - [x] Translate a change request into a structured draft of editable nets, exclusions, objectives and limits. Resolve exact board names and flag ambiguity.
 - [x] Show the draft for confirmation before routing. Keep approval of the actual repair separate.
 - [x] Test unknown nets, conflicting constraints, ambiguous instructions and attempted scope expansion. Covered with stand-in model answers.
-- [x] Score a real model on `experiments/eval_intent.py`. A local Qwen3.5 9B passed 16 of 17 at a median of 3 seconds per draft. The cases were also used to adjust the prompt and checks.
+- [x] Score a real model on `experiments/eval_intent.py`. A local Qwen3.5 9B passed 15 of 16 requests it was run on once, at a median of 3.6 seconds per draft, and all 31 of the requests used while building.
 - [x] Bring a draft under ten seconds.
 - [ ] Score a model on requests written by someone else, and on more than one board.
-- [ ] Stop a small model from blocking a valid request with a question about something Route does not need.
+- [x] Stop a small model from blocking a valid request with a question about something Route does not need. Questions are typed and checked against the request.
 
 **Exit check** — Ambiguous requests cannot modify copper. A reviewer can trace each approved constraint to the original request. Both hold in the tests. Group names such as "the JTAG signals" are not resolved to nets.
 
