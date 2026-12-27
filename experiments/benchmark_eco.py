@@ -155,8 +155,8 @@ def summarize(rows):
         median_search_s=middle([r["search_s"] for r in eligible if "search_s" in r]),
         median_changed_nets=middle([r["best"]["changed_nets"] for r in done]),
         median_removed_mm=middle([r["best"]["removed_mm"] for r in done]),
-        clean_input=part([r for r in eligible if r["input"]["errors"] == 0]),
-        input_with_violations=part([r for r in eligible if r["input"]["errors"] > 0]),
+        clean_input=part([r for r in eligible if "input" in r and r["input"]["errors"] == 0]),
+        input_with_violations=part([r for r in eligible if "input" in r and r["input"]["errors"] > 0]),
         input_error_kinds=dict(Counter(k for r in rows if "input" in r for k in r["input"]["kinds"]).most_common(8)))
 
 
