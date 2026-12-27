@@ -5,7 +5,7 @@ from subprocess import TimeoutExpired
 from time import monotonic
 import board
 
-LIMIT = 6
+LIMIT = 8
 
 
 def metrics(report):
@@ -61,6 +61,14 @@ def plan(scene, names):
     return list(dict.fromkeys((tuple(sorted(scope)), goal) for scope, goal in attempts))
 
 
+class NoRepair(ValueError):
+    """Nothing passed. ``attempts`` holds the outcome of every search."""
+
+    def __init__(self, message, attempts):
+        super().__init__(message)
+        self.attempts = attempts
+
+
 def over(m, limits):
     """Name the first reviewer limit a measured repair exceeds."""
     for key, field in (("vias", "vias"), ("length_mm", "delta")):
@@ -72,6 +80,10 @@ def over(m, limits):
 def generate(pcb, project, before, names, dru=None, limits=None, prefer=None):
     pool, attempts = [], []
     queue = [(scope, goal, frozenset()) for scope, goal in plan(before, names)]
+    found = before.get("native") or {}
+    if "keys" in found and (before.get("open_nets") or found.get("nets") or set(found.get("suggested", [])) & set(names)):
+        # Something is broken. First reconnect it from the copper that is still good.
+        queue.insert(0, (*queue[0][:2], frozenset({"keep"})))
     protect = frozenset()
     while queue and len(pool) < 3 and len(attempts) < LIMIT:
         scope, goal, aids = queue.pop(0)
@@ -96,6 +108,9 @@ def generate(pcb, project, before, names, dru=None, limits=None, prefer=None):
                                 else "native" if "KiCad checks failed" in str(exc) else "failed")
             if isinstance(exc, board.Rejected):
                 record["rejected"] = exc.kinds
+            elif record["result"] == "failed":
+                record["why"] = ("unrouted" if "PNS could not" in str(exc) else
+                                 "session" if "Candidate failed" in str(exc) else str(exc).strip().splitlines()[-1][:120])
             if record["result"] == "native":
                 # KiCad rejected the finished board. Repeat this search once with the router
                 # steered away from what KiCad objected to, before moving to other scopes.
@@ -114,7 +129,7 @@ def generate(pcb, project, before, names, dru=None, limits=None, prefer=None):
             record["result"] = "duplicate"
             continue
         # Once an aid rescued a search on this board, later searches start with it.
-        protect = aids
+        protect = aids - {"keep"}
         if over(metrics(report), limits):
             record["result"] = "over_limit"
             continue
@@ -123,10 +138,11 @@ def generate(pcb, project, before, names, dru=None, limits=None, prefer=None):
         pool.append((data, scene, report))
     if not pool:
         if all(a["result"] == "unchanged" for a in attempts):
-            raise ValueError("All searches reproduced the working board. No changes needed.")
+            raise NoRepair("All searches reproduced the working board. No changes needed.", attempts)
         if any(a["result"] == "over_limit" for a in attempts):
-            raise ValueError(f"No verified repair within the stated limits in {len(attempts)} attempts.")
-        raise ValueError(f"No distinct verified repair in {len(attempts)} attempts. Check the editable nets and design rules.")
+            raise NoRepair(f"No verified repair within the stated limits in {len(attempts)} attempts.", attempts)
+        raise NoRepair(f"No distinct verified repair in {len(attempts)} attempts. Check the editable nets and design rules.",
+                       attempts)
     for goal in ("minimal", "length", "vias"):
         winner = min(pool, key=lambda c: order(c[2]["metrics"], goal))
         winner[2]["goals"].append(goal)

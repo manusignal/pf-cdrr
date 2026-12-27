@@ -276,6 +276,7 @@ def run_specctra_eco(
     inherit_violations: bool = False,
     allowed_errors: int = 0,
     eval_project_path: Path | None = None,
+    eco_rip_items: list[str] | None = None,
 ) -> dict:
     """Execute end-to-end Specctra DSN/SES ECO routing/repair + optional DRC & lock verification.
 
@@ -423,7 +424,10 @@ original_tracks = len(list(board.GetTracks()))
 
 # Keep the removed items referenced until exit. Freeing them early corrupts
 # memory on boards with zones.
-ripped = [x for x in board.GetTracks() if x.GetNetname() in rip_set]
+# With eco_rip_items only those tracks and vias go. The rest of the net stays for the router to extend.
+rip_items = {None if eco_rip_items is None else sorted(eco_rip_items)!r}
+ripped = [x for x in board.GetTracks() if x.GetNetname() in rip_set
+          and (rip_items is None or x.m_Uuid.AsString() in rip_items)]
 for it in ripped:
     board.Remove(it)
 pcbnew.SaveBoard({str(work_in)!r}, board)
@@ -458,6 +462,7 @@ res = pf_cdrr.solve_standalone(
     routing_goal={routing_goal!r},
     pour_net_names={sorted(pour_nets or [])!r},
     inherit_violations={bool(inherit_violations)!r},
+    keep_routing={eco_rip_items is not None!r},
 )
 print(json.dumps({{"clean_pass": res["clean_pass"], "elapsed_seconds": res["elapsed_seconds"], "final": res["final"]}}))
 """, timeout=int(time_budget_s + 120))

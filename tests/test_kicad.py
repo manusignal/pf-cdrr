@@ -306,6 +306,35 @@ class ProjectTest(unittest.TestCase):
         self.assertGreaterEqual(review["proposal_to_decision_s"], 0)
         self.assertEqual(review["chosen"], dict(review["chosen"], changed_nets=1, rolled_back=True, written_to_project=1))
 
+    def test_broken_nets_are_first_reconnected_from_good_copper(self):
+        calls = []
+
+        def candidate(pcb, pro, before, names, goal, dru=None, **aids):
+            calls.append((goal, sorted(aids)))
+            if aids.get("keep") and not aids.get("mask"):
+                raise board.Rejected({"solder_mask_bridge": 1})
+            after = scene(track(0, 3 + len(calls)))
+            return pcb + goal.encode(), after, result(before, after, names)
+
+        broken = dict(scene(track(0, 2)), open_nets=["A"], mask=200000)
+        broken["native"].update(keys=[], unconnected=1)
+        with patch.object(board, "repair", side_effect=candidate):
+            search.generate(self.pcb, b"{}", broken, ["A"])
+            # The aid that rescued the first search carries over. Keeping the copper does not.
+            self.assertEqual(calls, [("balanced", ["keep"]), ("balanced", ["keep", "mask"]),
+                                     ("balanced", ["mask"]), ("length", ["mask"])])
+            calls.clear()
+            clean = scene(track(0, 2))
+            clean["native"]["keys"] = []
+            search.generate(self.pcb, b"{}", clean, ["A"])
+            self.assertEqual(calls[0], ("balanced", []))
+
+    def test_failed_search_reports_every_attempt(self):
+        with patch.object(board, "repair", side_effect=RuntimeError("PNS could not complete the native board.")):
+            with self.assertRaises(search.NoRepair) as caught:
+                search.generate(self.pcb, b"{}", scene(track(0, 2)), ["A"])
+        self.assertEqual([a["why"] for a in caught.exception.attempts], ["unrouted"] * 3)
+
     def test_uploaded_board_cannot_be_written(self):
         with patch.object(board, "prepare", return_value=scene(track(0, 2))):
             pid = self.store.add("upload.kicad_pcb", self.pcb, b"{}", RULES)
@@ -434,9 +463,15 @@ class NativeProject(unittest.TestCase):
             board.repair(pcb, project, before, names, dru=rules)
         pool = search.generate(pcb, project, before, names, rules)
         attempts = pool[0][2]["attempts"]
-        self.assertEqual((attempts[0]["result"], attempts[1]["result"], attempts[1]["spokes"]), ("native", "verified", True))
+        # Reconnecting from the good copper avoids the spokes altogether. Whole nets need the protection.
+        self.assertEqual((attempts[0]["result"], attempts[0]["keep"]), ("verified", True))
+        self.assertIn(("native", False), [(a["result"], a.get("spokes", False)) for a in attempts])
+        self.assertIn(("verified", True), [(a["result"], a.get("spokes", False)) for a in attempts])
+        kept, whole = pool[0][2], pool[1][2]
+        self.assertTrue(kept["kept"] and kept["recommended"])
+        self.assertLess(kept["metrics"]["removed"], whole["metrics"]["removed"] / 2)
+        self.assertGreater(whole["spokes"], 0)
         for data, after, report in pool:
-            self.assertGreater(report["spokes"], 0)
             self.assertEqual(sorted(report["changes"]), names)
             again = board.prepare(data, project, rules)
             self.assertEqual((again["native"]["errors"], again["native"]["unconnected"]), (0, 0))

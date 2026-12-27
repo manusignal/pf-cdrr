@@ -124,16 +124,17 @@ def one(name, path):
         try:
             pool = search.generate(changed, pro, before, names)
         except ValueError as exc:
-            # search.generate keeps its attempt log private on failure. Count attempts from the message.
             return dict(record, status="no_candidate", reason=str(exc)[:160],
+                        attempts=[{k: v for k, v in a.items() if k != "scope"} for a in getattr(exc, "attempts", [])],
                         search_s=round(time.monotonic() - searching, 1))
         best = next((report for _, _, report in pool if report["recommended"]), pool[0][2])
         m = best["metrics"]
         return dict(record, status="repaired", candidates=len(pool), search_s=round(time.monotonic() - searching, 1),
                     carried=best.get("carried", 0),
-                    attempts=[dict(result=a["result"], seconds=a.get("seconds"), pour_protected=a.get("spokes", False))
+                    attempts=[dict(result=a["result"], seconds=a.get("seconds"), pour_protected=a.get("spokes", False),
+                                   kept=a.get("keep", False))
                               for a in best["attempts"]],
-                    best=dict(changed_nets=m["nets"], removed_mm=round(m["removed"], 1),
+                    best=dict(kept=best.get("kept", False), added_mm=round(m["added"], 1), changed_nets=m["nets"], removed_mm=round(m["removed"], 1),
                               length_change_mm=round(m["delta"], 1), via_change=m["vias"]))
     return dict(record, status="no_effective_move")
 

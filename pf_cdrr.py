@@ -1107,6 +1107,7 @@ def solve_standalone(
     routing_goal: str = "balanced",
     pour_net_names: list[str] | None = None,
     inherit_violations: bool = False,
+    keep_routing: bool = False,
 ) -> dict:
     """Run full standalone PF-CDRR v3 (Stages 1-3 with Closed-Loop Multi-Restart -> Stage 4 Polish).
 
@@ -1117,6 +1118,10 @@ def solve_standalone(
     ``inherit_violations`` accepts the DRC violations already present between
     the same items when routing starts, such as pad spacing on an existing
     board. Only violations that appear during routing count against a result.
+
+    ``keep_routing`` extends the copper already on the unlocked nets and skips the
+    passes that would redraw finished lines. Loose ends on those nets are not
+    inherited, so an unused tail has to be connected or removed.
     """
     started = time.monotonic()
     deadline = started + time_budget_s
@@ -1195,7 +1200,9 @@ def solve_standalone(
             engine.build_connectivity()
             # Dangling copper (codes 12 and 13) reads "unconnected end" and is a violation, not an open.
             inherited.update(violation_key(v) for v in raw_drc()
-                             if int(v.error_code) in (12, 13) or not cs._is_unconnected_violation(v))
+                             if (int(v.error_code) in (12, 13) and not (keep_routing and any(
+                                 name_to_code.get(nm) not in locked_nets for nm in v.net_names)))
+                             or (int(v.error_code) not in (12, 13) and not cs._is_unconnected_violation(v)))
         initial = cs.measure(engine, incremental=False)
         baseline_non_unconn = initial["non_unconnected_errors"]
         bare_cp = engine.checkpoint()
@@ -1548,7 +1555,7 @@ def solve_standalone(
             decisions.extend(rep)
         cs._try_cleanup(engine)
 
-        if time.monotonic() < deadline:
+        if time.monotonic() < deadline and not keep_routing:
             cp_opt = engine.checkpoint()
             try:
                 b_opt = cs.measure(engine, incremental=False)
@@ -1608,7 +1615,7 @@ def solve_standalone(
                 engine.release_checkpoint(cp_d)
 
         # Optional via trimming once Clean Pass is reached
-        if cs.is_clean(final) and time.monotonic() + 5.0 < deadline:
+        if cs.is_clean(final) and not keep_routing and time.monotonic() + 5.0 < deadline:
             syncer.invalidate()
             trimmed = _polish_vias(
                 engine, cache, syncer, net_memo, locked_nets, min(deadline, time.monotonic() + 8.0)

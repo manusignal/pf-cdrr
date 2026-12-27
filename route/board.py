@@ -348,9 +348,15 @@ def clean(scene):
     return scene["drc"] == CLEAN and result.get("errors") == 0 and result.get("unconnected") == 0
 
 
-def repair(pcb, pro, before, names, goal="balanced", dru=None, spokes=False, mask=False):
+def repair(pcb, pro, before, names, goal="balanced", dru=None, spokes=False, mask=False, keep=False):
     if not names or not set(names) <= set(before["nets"]) - set(before["locked"]):
         raise ValueError("Choose editable nets present on this board.")
+    # Keep mode removes only the items that take part in a violation and reconnects the rest.
+    rip = None
+    if keep:
+        if "keys" not in (before.get("native") or {}):
+            raise ValueError("This board has no item records. Reroute the whole net.")
+        rip = sorted({uid for key in before["native"]["keys"] for uid in key[1:]})
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
         src, dst = stage(root, "source", pcb, pro, dru), root/"proposal.kicad_pcb"
@@ -379,7 +385,7 @@ def repair(pcb, pro, before, names, goal="balanced", dru=None, spokes=False, mas
             engine="pns", lock_existing=True, eco_rip_nets=names,
             enable_highspeed=False, verify_roundtrip=True, time_budget_s=45, routing_goal=goal,
             inherit_violations=True, allowed_errors=before["drc"]["errors"], eval_project_path=src.with_suffix(".kicad_pro"),
-            **({"pour_nets": pours} if pours else {}),
+            **({"pour_nets": pours} if pours else {}), eco_rip_items=rip,
         )
         # PNS sets temporary item locks. Transplant only the permitted copper
         # onto the original, then verify the actual board the user will export.
@@ -392,7 +398,7 @@ def repair(pcb, pro, before, names, goal="balanced", dru=None, spokes=False, mas
             for key in ("tracks", "vias")
         }))
         eco._run_py_isolated(f"""
-import json, pcbnew as k
+import collections, json, pcbnew as k
 with open({str(transfer)!r}) as stream:
     selected = json.load(stream)
 original = k.LoadBoard({str(src)!r})
@@ -402,12 +408,33 @@ nets = {{n.GetNetname(): n for n in original.GetNetsByName().values()}}
 # Keep the removed items referenced until exit. Freeing them early corrupts
 # memory on boards with zones.
 held = [t for t in original.GetTracks() if t.GetNetname() in allowed]
-for t in held:
-    if t.IsLocked():
-        raise ValueError("Cannot change locked copper.")
-    original.Remove(t)
+if any(t.IsLocked() for t in held):
+    raise ValueError("Cannot change locked copper.")
+# Items the router left alone stay as they are, with their identifiers.
+wanted = collections.Counter()
 for net, layer, _, width, x, y, u, v in selected["tracks"]:
-    if net in allowed:
+    wanted[(net, layer, width, *sorted(((x, y), (u, v))))] += 1
+for net, x, y, width, drill, top, bottom in selected["vias"]:
+    wanted[(net, x, y, width, drill, top, bottom)] += 1
+present = collections.Counter()
+for t in held:
+    if isinstance(t, k.PCB_VIA):
+        at = t.GetPosition()
+        key = (t.GetNetname(), at.x, at.y, t.GetWidth(k.F_Cu), t.GetDrill(), int(t.TopLayer()), int(t.BottomLayer()))
+    else:
+        a, b = t.GetStart(), t.GetEnd()
+        key = (t.GetNetname(), int(t.GetLayer()), t.GetWidth(), *sorted(((a.x, a.y), (b.x, b.y))))
+    if present[key] < wanted[key]:
+        present[key] += 1
+    else:
+        original.Remove(t)
+def is_new(key):
+    if present[key] > 0:
+        present[key] -= 1
+        return False
+    return True
+for net, layer, _, width, x, y, u, v in selected["tracks"]:
+    if net in allowed and is_new((net, layer, width, *sorted(((x, y), (u, v))))):
         t = k.PCB_TRACK(original)
         t.SetStart(k.VECTOR2I(x, y))
         t.SetEnd(k.VECTOR2I(u, v))
@@ -416,7 +443,7 @@ for net, layer, _, width, x, y, u, v in selected["tracks"]:
         t.SetNet(nets[net])
         original.Add(t)
 for net, x, y, width, drill, top, bottom in selected["vias"]:
-    if net in allowed:
+    if net in allowed and is_new((net, x, y, width, drill, top, bottom)):
         t = k.PCB_VIA(original)
         t.SetPosition(k.VECTOR2I(x, y))
         t.SetWidth(width)
@@ -445,6 +472,8 @@ print(json.dumps(dict(saved=True)))
             report["carried"] = after["native"]["errors"]
         if passed:
             report["rules"] = passed
+        if keep:
+            report["kept"] = True
         if guarded:
             report["spokes"] = guarded
         if opening:

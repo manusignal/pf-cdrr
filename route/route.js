@@ -359,6 +359,7 @@ function details(){
     if(k.shown.length)html+='<ul class="violations">'+k.shown.map(v=>'<li>'+esc(v.text)+'<br><small>'+v.items.map(esc).join(' · ')+'</small></li>').join('')+'</ul>'+
       (k.errors+k.unconnected>k.shown.length?'<p>Showing the first '+k.shown.length+'.</p>':'');
   }
+  if(r.kept)html+='<p>This repair removed only the tracks and vias that took part in a violation or were left unused, and reconnected the nets from the track that remained.</p>';
   if(r.spokes)html+='<p>An earlier search on this board was rejected by KiCad after the refill. This one kept the router clear of '+r.spokes+' thermal spokes.</p>';
   if(r.zones?.length)html+='<h3>Refilled zones</h3>'+r.zones.map(z=>{
     const name=l.cu_layers.find(c=>c[0]===z.layer)?.[1]||z.layer;
