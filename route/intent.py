@@ -9,9 +9,13 @@ import json
 import os
 import re
 from urllib import request as http
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 
 GOALS = ("minimal", "length", "vias")
+# Words that must appear in a request before a preference is taken from it.
+SIGNS = dict(minimal=r"minim|disrupt|disturb|least|little|few\w* (net|change)|touch",
+             length=r"short|length", vias=r"\bvias?\b")
+COUNTS = "zero one two three four five six seven eight nine ten eleven twelve".split()
 TEXT_LIMIT = 2000
 WORD = r"A-Za-z0-9_"
 
@@ -50,28 +54,51 @@ def facts(scene):
         components={ref: sorted(nets) for ref, nets in sorted(parts.items())})
 
 
+SHAPE = dict(type="object", additionalProperties=False,
+             required=["editable", "protected", "parts", "objective", "max_added_vias", "max_added_length_mm", "questions"],
+             properties=dict(
+                 editable=dict(type="array", items=dict(type="string")),
+                 protected=dict(type="array", items=dict(type="string")),
+                 parts=dict(type="array", items=dict(type="string")),
+                 objective=dict(enum=[*GOALS, None]),
+                 max_added_vias=dict(type=["integer", "null"]),
+                 max_added_length_mm=dict(type=["number", "null"]),
+                 questions=dict(type="array", items=dict(type="string"))))
+# Sent first. The answer is held to the draft shape and the model skips its reasoning pass.
+# A server that rejects these options gets the plain request instead.
+STRICT = dict(response_format=dict(type="json_schema", json_schema=dict(name="draft", strict=True, schema=SHAPE)),
+              chat_template_kwargs=dict(enable_thinking=False))
+
+
 def ask(text, scene, endpoint, model=None, key=None, timeout=None):
     """One chat completion against an OpenAI-compatible endpoint. Returns the model's JSON object.
 
     ROUTE_LLM_TIMEOUT sets the wait in seconds. ROUTE_LLM_EXTRA holds a JSON object merged into
-    the request, for server options such as llama.cpp's chat_template_kwargs.
+    the request and replaces the default options above.
     """
     timeout = timeout or float(os.environ.get("ROUTE_LLM_TIMEOUT", 300))
-    body = dict(temperature=0, max_tokens=1200, messages=[
+    body = dict(temperature=0, max_tokens=600, messages=[
         dict(role="system", content=SYSTEM),
         dict(role="user", content="Board facts:\n" + json.dumps(facts(scene)) + "\n\nRequest:\n" + text)])
     if model:
         body["model"] = model
-    body.update(json.loads(os.environ.get("ROUTE_LLM_EXTRA", "{}")))
+    chosen = os.environ.get("ROUTE_LLM_EXTRA")
     headers = {"Content-Type": "application/json"}
     if key:
         headers["Authorization"] = "Bearer " + key
-    call = http.Request(endpoint.rstrip("/") + "/chat/completions", json.dumps(body).encode(), headers)
-    try:
-        with http.urlopen(call, timeout=timeout) as reply:
-            answer = json.load(reply)["choices"][0]["message"]["content"]
-    except (URLError, OSError, KeyError, IndexError, TypeError, ValueError) as exc:
-        raise ValueError("The language model did not answer. Select the nets by hand. " + str(exc)[:120]) from None
+    answer = None
+    for extra in ([json.loads(chosen)] if chosen else [STRICT, {}]):
+        call = http.Request(endpoint.rstrip("/") + "/chat/completions", json.dumps({**body, **extra}).encode(), headers)
+        try:
+            with http.urlopen(call, timeout=timeout) as reply:
+                answer = json.load(reply)["choices"][0]["message"]["content"]
+            break
+        except HTTPError as exc:
+            if exc.code == 400 and extra and not chosen:
+                continue
+            raise ValueError(f"The language model did not answer. Select the nets by hand. HTTP {exc.code}") from None
+        except (URLError, OSError, KeyError, IndexError, TypeError, ValueError) as exc:
+            raise ValueError("The language model did not answer. Select the nets by hand. " + str(exc)[:120]) from None
     match = re.search(r"\{.*\}", answer or "", re.S)
     try:
         return json.loads(match[0])
@@ -163,8 +190,21 @@ def resolve(text, draft, scene):
     if objective is not None and objective not in GOALS:
         problems.append("The stated objective is not one Route offers.")
         objective = None
-    limits = {key: value for key, value in (("vias", number("max_added_vias", True)),
-                                            ("length_mm", number("max_added_length_mm", False))) if value is not None}
+    elif objective and not re.search(SIGNS[objective], text, re.I):
+        # Models tend to fill in a preference. Keep one only when the request words support it.
+        notes.append(f"Dropped the preference for {objective}. The request states none.")
+        objective = None
+    limits = {}
+    for key, value in (("vias", number("max_added_vias", True)), ("length_mm", number("max_added_length_mm", False))):
+        if value is None:
+            continue
+        spelled = [f"{value:g}"] + ([COUNTS[int(value)]] if value == int(value) and value < len(COUNTS) else [])
+        if value == 0:
+            spelled.append("no")
+        if any(re.search(rf"(?<![\w.]){re.escape(word)}(?![\w]|\.\d)", text, re.I) for word in spelled):
+            limits[key] = value
+        else:
+            notes.append(f"Dropped a limit of {value:g}. The request does not state that number.")
     if not scope and not problems:
         problems.append("The request names no net or component that Route can act on.")
     return dict(text=text, editable=scope, protected=[n for n in protected if n in nets],

@@ -65,6 +65,23 @@ class ResolveTest(unittest.TestCase):
         mixed["nets"] = mixed["nets"] + ["sig"]
         self.assertTrue(intent.resolve("Reroute sig.", model(editable=["sig"]), mixed)["ready"])
 
+    def test_preferences_and_limits_must_be_stated(self):
+        got = self.check("Reroute SIG.", editable=["SIG"], objective="minimal", max_added_vias=2, max_added_length_mm=5)
+        self.assertEqual((got["ready"], got["objective"], got["limits"], len(got["notes"])), (True, None, {}, 3))
+        for text, field, value, kept in (
+                ("Reroute SIG with as little disruption as possible.", "objective", "minimal", "minimal"),
+                ("Reroute SIG, shortest routing.", "objective", "length", "length"),
+                ("Reroute SIG with the fewest vias.", "objective", "vias", "vias"),
+                ("Reroute SIG with the fewest vias.", "objective", "length", None)):
+            self.assertEqual(self.check(text, editable=["SIG"], **{field: value})["objective"], kept, text)
+        for text, fields, kept in (
+                ("Reroute SIG. At most two new vias.", dict(max_added_vias=2), {"vias": 2}),
+                ("Reroute SIG. Add no vias.", dict(max_added_vias=0), {"vias": 0}),
+                ("Reroute SIG. Up to 2.5 mm more track.", dict(max_added_length_mm=2.5), {"length_mm": 2.5}),
+                ("Reroute SIG. Up to 2.5 mm more track.", dict(max_added_length_mm=2), {}),
+                ("Reroute SIG on layer 2.", dict(max_added_vias=12), {})):
+            self.assertEqual(self.check(text, editable=["SIG"], **fields)["limits"], kept, text)
+
     def test_unknown_names_block(self):
         got = self.check("Reroute SGI near R9.", editable=["SGI"], parts=["R9"])
         self.assertFalse(got["ready"])
