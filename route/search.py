@@ -81,6 +81,9 @@ def generate(pcb, project, before, names, dru=None, limits=None, prefer=None):
     pool, attempts = [], []
     queue = [(scope, goal, frozenset()) for scope, goal in plan(before, names)]
     found = before.get("native") or {}
+    if found.get("pad_shorts"):
+        raise NoRepair(f"KiCad reports {found['pad_shorts']} short(s) between pads, with no track involved. Routing cannot "
+                       "remove them. Correct the footprint or mark it as a net tie in KiCad first.", [])
     if "keys" in found and (before.get("open_nets") or found.get("nets") or set(found.get("suggested", [])) & set(names)):
         # Something is broken. First reconnect it from the copper that is still good.
         queue.insert(0, (*queue[0][:2], frozenset({"keep"})))
@@ -146,12 +149,14 @@ def generate(pcb, project, before, names, dru=None, limits=None, prefer=None):
     for goal in ("minimal", "length", "vias"):
         winner = min(pool, key=lambda c: order(c[2]["metrics"], goal))
         winner[2]["goals"].append(goal)
-    best = min(pool, key=lambda c: order(c[2]["metrics"], prefer or "balanced"))
+    # When a repair could keep the good copper, the smallest change is the default choice.
+    rule = prefer or ("minimal" if any(c[2].get("kept") for c in pool) else "balanced")
+    best = min(pool, key=lambda c: order(c[2]["metrics"], rule))
     clean = board.clean(before)
     keep = clean and best[2]["metrics"]["score"] >= 0
     for item in pool:
         item[2].update(requested=names, attempts=attempts, baseline=totals(before),
-                       recommended=item is best and not keep, keep=keep)
+                       recommended=item is best and not keep, keep=keep, ranked_by=rule)
         if limits:
             item[2]["limits"] = limits
         if prefer:

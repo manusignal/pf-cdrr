@@ -35,7 +35,7 @@ function compareRepairs(){
   const caption=winner?'Review '+ref(winner.rid)+' first':'Keep '+ref(board.head);
   const m=winner?.report.metrics;
   const reason=winner?
-    'Lowest balanced cost. Changes '+m.nets+(m.nets===1?' net':' nets')+' and '+(m.removed?'removes '+num(m.removed)+' mm of track.':'preserves every existing track.'):
+    ({minimal:'Smallest change to existing track.',length:'Shortest routing.',vias:'Fewest vias.'}[r.ranked_by]||'Lowest balanced cost.')+' Changes '+m.nets+(m.nets===1?' net':' nets')+' and '+(m.removed?'removes '+num(m.removed)+' mm of track.':'preserves every existing track.'):
     'The working board passes the checks. No repair improves its balanced cost.';
   section.innerHTML=`<div class="comparisonBody">
     <div class="compareHeader">
@@ -54,6 +54,7 @@ function compareRepairs(){
       <button id="explain">How we ranked</button><button data-act="reject">${r.keep?'Keep working board':'Reject all'}</button>
     </div></div>`;
   $('explain').onclick=()=>modal('How we ranked',
+    (r.ranked_by&&r.ranked_by!=='balanced'?'<p>The recommendation is the '+({minimal:'smallest change: fewest changed nets, then least removed track',length:'shortest routing',vias:'fewest vias'})[r.ranked_by]+(r.prefer?', as the request asked.':'. This is the default when a broken net can be reconnected from its remaining track.')+' The balanced cost below is for comparison.</p>':'')+
     '<p>Lower is better. The balanced cost adds track length change in mm, 10 points per net increase in via count and 0.25 points per mm of removed track. These weights express a design preference. Check electrical constraints separately.</p>'+
     choices.map(c=>metric(ref(c.rid)+' · '+esc(choiceName(c.report)),num(c.report.metrics.score),c.report.recommended)).join('')+
     '<p>A verified working board scores zero. An input with DRC errors or disconnected pads cannot win.</p>'+

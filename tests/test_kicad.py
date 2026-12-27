@@ -94,6 +94,20 @@ class RuleLoadTest(unittest.TestCase):
                 native.check(path)
 
 
+class GeometryTest(unittest.TestCase):
+    def test_via_sizes_survive_the_session_name(self):
+        for nm in (330200, 355600, 609600, 300000, 400000, 381000, 330201, 1, 999):
+            self.assertEqual(int(float(board.eco._micrometers(nm)) * 1000), nm)
+        self.assertEqual((board.eco._micrometers(300000), board.eco._micrometers(355600)), ("300", "355.6"))
+
+    def test_zero_length_segments_do_not_stop_a_comparison(self):
+        dot = track(1, 1)
+        report = board.compare(scene(track(0, 2), dot), scene(track(0, 3), dot), ["A"])
+        self.assertEqual(report["changes"]["A"]["added"], 1)
+        with self.assertRaisesRegex(ValueError, "protected net changed"):
+            board.compare(scene(track(0, 2), track(1, 1, "B")), scene(track(0, 3)), ["A"])
+
+
 class ZoneTest(unittest.TestCase):
     def test_refill_is_reported_and_definitions_are_protected(self):
         before, after = zoned(10), dict(zoned(8), tracks=[track(0, 3)])
@@ -328,6 +342,27 @@ class ProjectTest(unittest.TestCase):
             clean["native"]["keys"] = []
             search.generate(self.pcb, b"{}", clean, ["A"])
             self.assertEqual(calls[0], ("balanced", []))
+
+    def test_smallest_repair_is_recommended_unless_the_request_says_otherwise(self):
+        def candidate(pcb, pro, before, names, goal, dru=None, keep=False):
+            # Keeping copper changes 1 mm. Rerouting shortens the net by 1.5 mm but redraws it elsewhere.
+            after = scene(track(0, 3)) if keep else scene([*track(0, 0.5)[:6], board.NM // 2, 0])
+            return pcb + goal.encode(), after, dict(result(before, after, names), **({"kept": True} if keep else {}))
+
+        broken = dict(scene(track(0, 2)), open_nets=["A"], drc=dict(errors=1, connectivity=.5))
+        broken["native"].update(keys=[], unconnected=1)
+        with patch.object(board, "repair", side_effect=candidate):
+            for prefer, kept in ((None, True), ("length", False)):
+                pool = search.generate(self.pcb, b"{}", broken, ["A"], prefer=prefer)
+                (best,) = [r for _, _, r in pool if r["recommended"]]
+                self.assertEqual((best.get("kept", False), best["ranked_by"]), (kept, prefer or "minimal"))
+
+    def test_short_between_pads_is_reported_without_searching(self):
+        shorted = scene(track(0, 2))
+        shorted["native"].update(keys=[["shorting_items", "p1", "p2"]], shorts=1, pad_shorts=1)
+        with patch.object(board, "repair", side_effect=AssertionError("must not route")):
+            with self.assertRaisesRegex(search.NoRepair, "between pads"):
+                search.generate(self.pcb, b"{}", shorted, ["A"])
 
     def test_failed_search_reports_every_attempt(self):
         with patch.object(board, "repair", side_effect=RuntimeError("PNS could not complete the native board.")):

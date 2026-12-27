@@ -139,12 +139,17 @@ def _copper_signature(copper_data: dict, target_nets: set[str], *, quant_nm: int
     for nm, x, y, dia, drill, top, bottom in copper_data["vias"]:
         if nm not in target_nets:
             continue
-        # A session names the drill in whole micrometers, so compare it at that precision there.
-        vias_sig[nm].append((q(x), q(y), q(dia), int(round(drill / 1000)) if quant_nm > 1 else int(drill), top, bottom))
+        vias_sig[nm].append((q(x), q(y), q(dia), q(drill), top, bottom))
     return {
         nm: {"tracks": sorted(tracks_sig[nm]), "vias": sorted(vias_sig[nm])}
         for nm in sorted(target_nets)
     }
+
+
+def _micrometers(nm: int) -> str:
+    """Exact text KiCad reads back to the same nanometers. Its importer truncates after scaling."""
+    text = f"{max(nm, 1) / 1000:.3f}".rstrip("0").rstrip(".")
+    return text if int(float(text) * 1000) == nm else f"{nm / 1000:.3f}1"
 
 
 def export_copper_to_specctra_ses(
@@ -177,8 +182,7 @@ def export_copper_to_specctra_ses(
         tracks_by_net[nm].append((out_lname, u(w), u(x1), -u(y1), u(x2), -u(y2)))
 
     for nm, x, y, dia, drill, _top, _bottom in copper_data["vias"]:
-        dia_um = max(1, int(round(dia / 1000.0)))
-        drill_um = max(1, int(round(drill / 1000.0)))
+        dia_um, drill_um = _micrometers(dia), _micrometers(drill)
         ps_name = f"Via[0-{max(n_cu - 1, 1)}]_{dia_um}:{drill_um}_um"
         via_padstacks[ps_name] = (u(dia), u(drill))
         vias_by_net[nm].append((ps_name, u(x), -u(y)))

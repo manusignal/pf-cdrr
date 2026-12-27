@@ -170,6 +170,8 @@ def inspect(path):
     found["nets"] = sorted({owners[u] for u in found.pop("electrical") if owners.get(u)})
     found["suggested"] = sorted({owners[u] for u in found.pop("other") if u in routable and owners.get(u)}
                                 - set(found["nets"]))
+    # A short between pads alone, as in a solder jumper or a printed antenna, is beyond any router.
+    found["pad_shorts"] = sum(1 for key in found["keys"] if key[0] in native.ELECTRICAL and not routable & set(key[1:]))
     # For each violation, the nets whose tracks or vias take part in it.
     found["key_nets"] = [sorted({owners[u] for u in key[1:] if u in routable and owners.get(u)}) for key in found["keys"]]
     return scene
@@ -211,7 +213,8 @@ def tracks(rows):
         (x, y), (u, v) = sorted(((x, y), (u, v)))
         g = gcd(u-x, v-y)
         if not g:
-            raise ValueError("Remove zero-length segments before repair.")
+            # A zero-length segment has no span to compare. Protected nets still match it exactly.
+            continue
         dx, dy = (u-x)//g, (v-y)//g
         yield (name, layer, w, dx, dy, dy*x-dx*y), (x, y), (u, v)
 
@@ -307,6 +310,8 @@ def objections(before, after):
     kinds = Counter(key[0] for key in new.elements())
     if found["unconnected"]:
         kinds["unconnected_items"] = found["unconnected"]
+    if found.get("shorts"):
+        kinds["shorts_remaining"] = found["shorts"]
     extra = after["drc"]["errors"] - before["drc"]["errors"]
     if extra > 0 or after["drc"]["connectivity"] != 1:
         kinds["router_evaluator"] = max(extra, 1)
