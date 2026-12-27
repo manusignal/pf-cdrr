@@ -100,6 +100,18 @@ class GeometryTest(unittest.TestCase):
             self.assertEqual(int(float(board.eco._micrometers(nm)) * 1000), nm)
         self.assertEqual((board.eco._micrometers(300000), board.eco._micrometers(355600)), ("300", "355.6"))
 
+    def test_outline_may_start_at_another_corner(self):
+        square, hole = [[0, 0], [9, 0], [9, 9], [0, 9]], [[2, 2], [3, 2], [3, 3]]
+        before, after = scene(track(0, 2)), scene(track(0, 3))
+        before["outlines"] = [square, hole]
+        for same in ([square[2:] + square[:2], hole], [hole, square[::-1]]):
+            after["outlines"] = same
+            self.assertIn("A", board.compare(before, after, ["A"])["changes"])
+        for other in ([square], [[[0, 0], [9, 0], [9, 8], [0, 9]], hole], [[[0, 0], [9, 9], [9, 0], [0, 9]], hole]):
+            after["outlines"] = other
+            with self.assertRaisesRegex(ValueError, "outlines"):
+                board.compare(before, after, ["A"])
+
     def test_zero_length_segments_do_not_stop_a_comparison(self):
         dot = track(1, 1)
         report = board.compare(scene(track(0, 2), dot), scene(track(0, 3), dot), ["A"])

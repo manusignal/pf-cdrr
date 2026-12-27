@@ -171,7 +171,8 @@ def inspect(path):
     found["suggested"] = sorted({owners[u] for u in found.pop("other") if u in routable and owners.get(u)}
                                 - set(found["nets"]))
     # A short between pads alone, as in a solder jumper or a printed antenna, is beyond any router.
-    found["pad_shorts"] = sum(1 for key in found["keys"] if key[0] in native.ELECTRICAL and not routable & set(key[1:]))
+    found["pad_shorts"] = sum(1 for key in found["keys"] if key[0] in native.ELECTRICAL
+                              and all(uid in owners and uid not in routable for uid in key[1:]))
     # For each violation, the nets whose tracks or vias take part in it.
     found["key_nets"] = [sorted({owners[u] for u in key[1:] if u in routable and owners.get(u)}) for key in found["keys"]]
     return scene
@@ -219,9 +220,20 @@ def tracks(rows):
         yield (name, layer, w, dx, dy, dy*x-dx*y), (x, y), (u, v)
 
 
+def rings(outlines):
+    """Outline loops independent of start corner, direction and order. KiCad varies these between loads."""
+    result = []
+    for ring in outlines:
+        points = [tuple(p) for p in ring]
+        turns = [way[i:] + way[:i] for way in (points, points[::-1])
+                 for i, p in enumerate(way) if p == min(points)]
+        result.append(min(turns, default=[]))
+    return sorted(result)
+
+
 def compare(a, b, allowed):
     for field in ("cu_layers", "parts", "pads", "nets", "locked", "outlines"):
-        if a[field] != b[field]:
+        if a[field] != b[field] and not (field == "outlines" and rings(a[field]) == rings(b[field])):
             raise ValueError(f"Candidate changed {field}. Original preserved.")
     if a.get("zones", []) != b.get("zones", []):
         raise ValueError("Candidate changed a zone or keepout definition. Original preserved.")
