@@ -55,6 +55,7 @@ We drew 20 repaired boards at random, ran them again and tested all 47 resulting
 
 - The changes are synthetic. Nobody recorded these moves in a real project, and no engineer judged whether the new routes are good ones. KiCad says they are legal, which is a lower bar.
 - We improved the tool while looking at failures on these same boards, so this is not a score on unseen data.
+- Results vary a little between runs. When we repeated 90 of the repaired boards, 88 were repaired again.
 - This corpus has no copper pours and no custom rule files. Both work on our own sample board and are untested at scale.
 - The boards are two- and four-layer designs with straight tracks and through vias.
 - On 677 boards routed by our own router instead of a person, the same test repaired 524 of 608 changes, or 86%.

@@ -14,6 +14,7 @@ CANARY = "1987.6543"
 SHOWN = 40
 # Faults that make a board non-functional. They are never carried over from the input.
 ELECTRICAL = {"unconnected_items", "shorting_items", "tracks_crossing"}
+LOOSE = {"track_dangling", "via_dangling"}
 
 
 class RuleError(ValueError):
@@ -35,14 +36,19 @@ def run(board):
     env = dict(os.environ) if app else {**os.environ, "DYLD_LIBRARY_PATH": str(APP / "Frameworks")}
     out = board.with_suffix(".drc.json")
     proc = subprocess.run(
-        [str(cli), "pcb", "drc", "--format", "json", "--severity-error", "--all-track-errors",
+        [str(cli), "pcb", "drc", "--format", "json", "--severity-error", "--severity-warning", "--all-track-errors",
          "-o", str(out), str(board)], env=env, capture_output=True, text=True, timeout=240)
     if proc.returncode or not out.is_file():
         raise RuleError("KiCad DRC did not complete. " + (proc.stderr or proc.stdout)[-200:])
     try:
-        return json.loads(out.read_text())
+        result = json.loads(out.read_text())
     finally:
         out.unlink()
+    # Loose track ends and vias are warnings by default. Keep those, and drop every other warning.
+    found = result["violations"]
+    result["loose"] = [v for v in found if v["type"] in LOOSE and v["severity"] != "error"]
+    result["violations"] = [v for v in found if v["severity"] == "error"]
+    return result
 
 
 def rule_names(text):
@@ -87,5 +93,6 @@ def check(board):
                 shorts=sum(1 for v in result["violations"] if v["type"] in ELECTRICAL),
                 # One entry per violation, naming its kind and the items involved.
                 keys=sorted([v["type"], *ids(v)] for v in result["violations"]),
+                loose=sorted({u for v in result.get("loose", []) for u in ids(v)}),
                 electrical=sorted({u for v in broken for u in ids(v)}),
                 other=sorted({u for v in items if v["type"] not in ELECTRICAL for u in ids(v)}))

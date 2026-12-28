@@ -25,7 +25,7 @@ Writing a repair with KiCad 10 to a project last saved in KiCad 9 upgrades the b
 
 ## What was tested
 
-- All tests pass against the official KiCad 9.0.8 and 10.0.9 applications.
+- All tests pass against the official KiCad 9.0.8 and 10.0.9 applications. The last changes, to loose ends and outline comparison, were rerun on 10.0.9 and on the development build.
 - The packaged folder ran from another location with the development folders blocked from reading. It opened, repaired, approved and wrote the demo project on both versions.
 - The button was pressed through the menu of the real KiCad 10.0.9 PCB editor by a script, before and after an approval. The repair appeared on the open board. In KiCad 9 the same code was run through KiCad's Python, not the editor window.
 

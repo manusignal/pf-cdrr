@@ -101,13 +101,15 @@ class GeometryTest(unittest.TestCase):
         self.assertEqual((board.eco._micrometers(300000), board.eco._micrometers(355600)), ("300", "355.6"))
 
     def test_outline_may_start_at_another_corner(self):
-        square, hole = [[0, 0], [9, 0], [9, 9], [0, 9]], [[2, 2], [3, 2], [3, 3]]
+        mm = lambda *points: [[int(x * board.NM), int(y * board.NM)] for x, y in points]
+        square, hole = mm((0, 0), (9, 0), (9, 9), (0, 9)), mm((2, 2), (3, 2), (3, 3))
         before, after = scene(track(0, 2)), scene(track(0, 3))
         before["outlines"] = [square, hole]
-        for same in ([square[2:] + square[:2], hole], [hole, square[::-1]]):
+        for same in ([square[2:] + square[:2], hole], [hole, square[::-1]], [mm((0.002, 0), (9, 0), (9, 9), (0, 8.998)), hole]):
             after["outlines"] = same
             self.assertIn("A", board.compare(before, after, ["A"])["changes"])
-        for other in ([square], [[[0, 0], [9, 0], [9, 8], [0, 9]], hole], [[[0, 0], [9, 9], [9, 0], [0, 9]], hole]):
+        for other in ([square], [square, hole, hole], [mm((0, 0), (9, 0), (9, 8.98), (0, 9)), hole],
+                      [mm((0, 0), (9, 9), (9, 0), (0, 9)), hole]):
             after["outlines"] = other
             with self.assertRaisesRegex(ValueError, "outlines"):
                 board.compare(before, after, ["A"])
@@ -167,6 +169,12 @@ class CarryOverTest(unittest.TestCase):
         edge = ("copper_edge_clearance", "edge", "trackB")
         before = self.board([edge], [["B"]], router=1)
         after = self.board([edge], [["B"]], router=1)
+        self.assertTrue(board.acceptable(before, after, ["A"]))
+        self.assertFalse(board.acceptable(before, after, ["A", "B"]))
+
+    def test_loose_end_on_a_selected_net_is_unfinished(self):
+        before, after = self.board(unconnected=1, router=2), self.board()
+        after["native"]["loose_nets"] = ["B"]
         self.assertTrue(board.acceptable(before, after, ["A"]))
         self.assertFalse(board.acceptable(before, after, ["A", "B"]))
 

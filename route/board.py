@@ -190,6 +190,7 @@ def inspect(path):
     found["nets"] = sorted({owners[u] for u in found.pop("electrical") if owners.get(u)})
     found["suggested"] = sorted({owners[u] for u in found.pop("other") if u in routable and owners.get(u)}
                                 - set(found["nets"]))
+    found["loose_nets"] = sorted({owners[u] for u in found["loose"] if owners.get(u)})
     # A short between pads alone, as in a solder jumper or a printed antenna, is beyond any router.
     found["pad_shorts"] = sum(1 for key in found["keys"] if key[0] in native.ELECTRICAL
                               and all(uid in owners and uid not in routable for uid in key[1:]))
@@ -241,20 +242,31 @@ def tracks(rows):
         yield (name, layer, w, dx, dy, dy*x-dx*y), (x, y), (u, v)
 
 
-def rings(outlines):
-    """Outline loops independent of start corner, direction and order. KiCad varies these between loads."""
-    result = []
-    for ring in outlines:
-        points = [tuple(p) for p in ring]
-        turns = [way[i:] + way[:i] for way in (points, points[::-1])
-                 for i, p in enumerate(way) if p == min(points)]
-        result.append(min(turns, default=[]))
-    return sorted(result)
+def same_ring(a, b, slack=10_000):
+    """Same corners in the same sequence, from any start and in either direction.
+
+    Hand-drawn outlines have corners whose lines miss each other by a micrometer or two.
+    KiCad picks one of the two ends, and not always the same one, whenever it loads a board.
+    """
+    near = lambda p, q: abs(p[0] - q[0]) <= slack and abs(p[1] - q[1]) <= slack
+    return len(a) == len(b) and (not a or any(
+        near(a[0], way[i]) and all(near(p, way[(i + k) % len(way)]) for k, p in enumerate(a))
+        for way in (b, b[::-1]) for i in range(len(way))))
+
+
+def same_outline(a, b):
+    left = list(b)
+    for ring in a:
+        match = next((other for other in left if same_ring(ring, other)), None)
+        if match is None:
+            return False
+        left.remove(match)
+    return not left
 
 
 def compare(a, b, allowed):
     for field in ("cu_layers", "parts", "pads", "nets", "locked", "outlines"):
-        if a[field] != b[field] and not (field == "outlines" and rings(a[field]) == rings(b[field])):
+        if a[field] != b[field] and not (field == "outlines" and same_outline(a[field], b[field])):
             raise ValueError(f"Candidate changed {field}. Original preserved.")
     if a.get("zones", []) != b.get("zones", []):
         raise ValueError("Candidate changed a zone or keepout definition. Original preserved.")
@@ -394,6 +406,9 @@ def acceptable(before, after, names=()):
     found = after.get("native") or {}
     if found.get("unconnected") != 0 or after["drc"]["connectivity"] != 1:
         return False
+    # KiCad only warns about a loose track end. On a net the repair was allowed to edit it is unfinished work.
+    if set(found.get("loose_nets", [])) & set(names):
+        return False
     if clean(after):
         return True
     known = (before or {}).get("native") or {}
@@ -528,7 +543,9 @@ print(json.dumps(dict(saved=True)))
             raise ValueError("Exported geometry differs from the checked session.")
         audit = result["roundtrip_audit"]
         if not verified(after, audit, before, names):
-            raise Rejected(objections(before, after) or {"left_on_selected_nets": 1})
+            loose = len(set(after["native"].get("loose_nets", [])) & set(names))
+            raise Rejected({**objections(before, after), **({"loose_ends": loose} if loose else {})}
+                           or {"left_on_selected_nets": 1})
         comparison = compare(before, after, names)
         if not comparison["changes"]:
             raise ValueError("The solver reproduced the existing copper. Try a different selection.")

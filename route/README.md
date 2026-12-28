@@ -79,6 +79,7 @@ Route runs PF-CDRR with KiCad PNS, existing copper locked outside the selection,
 - A repair may keep a violation only when the input had the same kind of violation on the same items. New copper has new identifiers, so any violation touching it is rejected.
 - No open connection and no short may remain. Nets that have one must be in the selection.
 - No violation may remain on a track or via of a selected net. Selecting a net means it comes out clean.
+- No loose track end or via may remain on a selected net, although KiCad only lists it as a warning. The benchmark ran before this rule existed. In a rerun of 90 repaired boards no search was rejected for that reason alone, and 88 were repaired again. Routing results vary slightly between runs.
 - With a clean input these rules reduce to zero errors, as before.
 
 The comparison and **Details** state how many violations were carried over. The router's own evaluator applies the same idea by count.
