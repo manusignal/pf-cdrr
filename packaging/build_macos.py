@@ -1,4 +1,4 @@
-"""Assemble a self-contained ManuSignal Route folder for macOS.
+"""Assemble a self-contained ManuRouter folder for macOS.
 
     python3 packaging/build_macos.py --out dist
 
@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT))
 import specctra_eco as eco  # noqa: E402
 
 WORLD, PREFIX = eco.PCBWORLD_ROOT, Path(sys.prefix).resolve()
-APP = ["route", "kicad_route_plugin", "board_v9.py", "specctra_eco.py", "pf_cdrr.py", "cdrr_solver.py", "pf_core", "LICENSE"]
+APP = ["route", "kicad_manurouter_plugin", "board_v9.py", "specctra_eco.py", "pf_cdrr.py", "cdrr_solver.py", "pf_core", "LICENSE"]
 PACKAGES = ["numpy", "gymnasium", "farama_notifications", "yaml", "cloudpickle", "typing_extensions.py"]
 WORLD_PARTS = ["pcb_world", "eval", "configs", "methods/__init__.py", "methods/_shared", "LICENSE", "Notice.md"]
 SKIP = shutil.ignore_patterns("__pycache__", "*.pyc", "tests", "test", "*.a", "*.cpp", "*.h", "idlelib", "ensurepip",
@@ -111,7 +111,7 @@ def build(out):
         edits += ["-add_rpath", "@loader_path/" + os.path.relpath(libraries, binary.parent)]
         run("install_name_tool", *edits, binary)
         run("codesign", "--force", "--sign", "-", binary)
-    for name in ("route-kicad", "install-plugin"):
+    for name in ("manurouter", "install-plugin"):
         copy(ROOT / "packaging" / name, out / name)
         os.chmod(out / name, 0o755)
 
@@ -126,5 +126,5 @@ def build(out):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--out", type=Path, default=ROOT / "dist/ManuSignalRoute")
+    ap.add_argument("--out", type=Path, default=ROOT / "dist/ManuRouter")
     build(ap.parse_args().out)

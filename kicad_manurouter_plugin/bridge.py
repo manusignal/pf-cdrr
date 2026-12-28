@@ -1,4 +1,4 @@
-"""Talk to ManuSignal Route and move approved copper onto the open board. No user interface here."""
+"""Talk to ManuRouter and move approved copper onto the open board. No user interface here."""
 import json
 import os
 from pathlib import Path
@@ -39,11 +39,11 @@ def running():
 
 
 def start(launcher, kicad_app, wait=90):
-    """Start Route when it is not running yet. The first start can take a minute."""
+    """Start ManuRouter when it is not running yet. The first start can take a minute."""
     if running():
         return
     if not Path(launcher).is_file():
-        raise Problem("ManuSignal Route was not found at %s. Run install-plugin again." % launcher)
+        raise Problem("ManuRouter was not found at %s. Run install-plugin again." % launcher)
     env = {k: v for k, v in os.environ.items() if not k.startswith(("PYTHON", "DYLD_"))}
     if kicad_app:
         env["ROUTE_KICAD_APP"] = str(kicad_app)
@@ -54,7 +54,7 @@ def start(launcher, kicad_app, wait=90):
         if running():
             return
         time.sleep(0.5)
-    raise Problem("ManuSignal Route did not start.")
+    raise Problem("ManuRouter did not start.")
 
 
 def blocks(text, kind):

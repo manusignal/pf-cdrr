@@ -9,7 +9,7 @@ from unittest.mock import patch
 from test_route import app, board, scene, track
 
 spec = importlib.util.spec_from_file_location(
-    "bridge", Path(__file__).resolve().parents[1] / "kicad_route_plugin/bridge.py")
+    "bridge", Path(__file__).resolve().parents[1] / "kicad_manurouter_plugin/bridge.py")
 bridge = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(bridge)
 

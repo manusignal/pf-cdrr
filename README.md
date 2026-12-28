@@ -36,7 +36,7 @@ The clean engine accepts unrouted boards only. Its default output is an unverifi
 
 ## Supervised KiCad repairs
 
-[ManuSignal Route](route/README.md) compares verified repairs for minimal disruption, shortest routing and fewer vias. Review the recommendation and copper diff by layer, then approve, reject or roll back. Projects with custom rules and copper zones are checked by KiCad command line DRC, and an approved revision can be written back to an unchanged project. See the [product queue](route/QUEUE.md). With the native environment configured, run `./route.sh` and open [the local workspace](http://127.0.0.1:8740/). Your original file stays untouched.
+[ManuRouter](route/README.md) compares verified repairs for minimal disruption, shortest routing and fewer vias. Review the recommendation and copper diff by layer, then approve, reject or roll back. Projects with custom rules and copper zones are checked by KiCad command line DRC, and an approved revision can be written back to an unchanged project. See the [product queue](route/QUEUE.md). With the native environment configured, run `./route.sh` and open [the local workspace](http://127.0.0.1:8740/). Your original file stays untouched.
 
 Use a copy of an approved design. Review exact net names, set up the evaluator and follow [the local pilot instructions](appliance/PILOT_KIT.md). The plugin now creates a separate preview for bare boards and is pending GUI testing. The agent harness, placement code, HDI experiments and natural-language parser are research tools.
 

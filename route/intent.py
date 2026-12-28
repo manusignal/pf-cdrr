@@ -18,7 +18,7 @@ SIGNS = dict(minimal=r"minim|disrupt|disturb|least|little|few\w* (net|change)",
 COUNTS = "zero one two three four five six seven eight nine ten eleven twelve".split()
 # The only things a model may hold a draft up for.
 DOUBTS = ("unknown_name", "ambiguous_name", "contradiction")
-# A request must ask for routing work in so many words. Route does nothing else.
+# A request must ask for routing work in so many words. ManuRouter does nothing else.
 ASKS = r"rout|redo|rework|redraw|repair|reconnect|\bconnect|\bfix|clean up"
 # Naming a component brings in its nets. Beyond this many, the nets must be named.
 PART_NETS = 8
@@ -167,7 +167,7 @@ def resolve(text, draft, scene):
             continue
         if not (isinstance(item, dict) and item.get("kind") in DOUBTS
                 and all(isinstance(item.get(key), str) for key in ("term", "question"))):
-            problems.append("The draft holds a question Route cannot read.")
+            problems.append("The draft holds a question ManuRouter cannot read.")
             continue
         term, exact = item["term"].strip(), item["term"].strip() in nets or counts.get(item["term"].strip()) == 1
         quoted = bool(term) and term.lower() in text.lower()
@@ -224,7 +224,7 @@ def resolve(text, draft, scene):
             notes.append(f"{name} is marked protected by the model. The request does not name it.")
     objective = draft.get("objective")
     if objective is not None and objective not in GOALS:
-        problems.append("The stated objective is not one Route offers.")
+        problems.append("The stated objective is not one ManuRouter offers.")
         objective = None
     elif objective and not re.search(SIGNS[objective], text, re.I):
         # Models tend to fill in a preference. Keep one only when the request words support it.
@@ -242,10 +242,10 @@ def resolve(text, draft, scene):
         else:
             notes.append(f"Dropped a limit of {value:g}. The request does not state that number.")
     if not problems and not re.search(ASKS, text, re.I):
-        problems.append("The request does not ask for rerouting. Route reroutes nets. It does not move parts, "
+        problems.append("The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, "
                         "add parts or change the netlist.")
     if not problems and not any("request" in item["because"] for item in scope):
-        problems.append("The request names no net to reroute. Route reroutes nets. It does not move parts or change rules."
+        problems.append("The request names no net to reroute. ManuRouter reroutes nets. It does not move parts or change rules."
                         + (" Nets that need repair anyway are preselected below." if scope else ""))
     return dict(text=text, editable=scope, protected=[n for n in protected if n in nets],
                 objective=objective, limits=limits, problems=problems, notes=notes, ready=not problems)

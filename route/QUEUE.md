@@ -1,4 +1,4 @@
-# ManuSignal Route product queue
+# ManuRouter product queue
 
 The current local build compares up to three verified repairs on KiCad projects with custom rules and zones. The following items are queued in order. This file tracks planned work. It sends no invitations and starts no training or background jobs.
 
@@ -24,7 +24,7 @@ Carried forward, in order of impact on real projects. See the [measured limits](
 
 - [x] Run on the official KiCad 9.0.8 and 10.0.9 applications. Only routing uses the bundled engine.
 - [x] Build a folder without references to the build machine and run it with the development folders blocked.
-- [x] Add a button that opens the board in Route and places an approved repair on the open board.
+- [x] Add a button that opens the board in ManuRouter and places an approved repair on the open board.
 - [ ] Rebuild the engine for older macOS versions.
 - [ ] Get a licence answer for distributing the engine.
 - [ ] Sign and notarize the package.
@@ -65,7 +65,7 @@ The [pilot protocol](PILOT.md) holds the qualification criteria, the agreement, 
 - [x] Score a real model on `experiments/eval_intent.py`. A local Qwen3.5 9B passed 15 of 16 requests it was run on once, at a median of 3.6 seconds per draft, and all 31 of the requests used while building.
 - [x] Bring a draft under ten seconds.
 - [ ] Score a model on requests written by someone else, and on more than one board.
-- [x] Stop a small model from blocking a valid request with a question about something Route does not need. Questions are typed and checked against the request.
+- [x] Stop a small model from blocking a valid request with a question about something ManuRouter does not need. Questions are typed and checked against the request.
 
 **Exit check** — Ambiguous requests cannot modify copper. A reviewer can trace each approved constraint to the original request. Both hold in the tests. Group names such as "the JTAG signals" are not resolved to nets.
 

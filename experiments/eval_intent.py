@@ -3,7 +3,7 @@
     ROUTE_LLM_KEY=... python3 experiments/eval_intent.py --workspace .route-data/eco \\
         --llm-url http://127.0.0.1:8080/v1 --llm-model name
 
-Reads the original board of project 1 from a Route workspace started with
+Reads the original board of project 1 from a ManuRouter workspace started with
 ``./route.sh --eco-demo``. Net and component names are sent to the endpoint.
 Each case states what a careful reviewer would expect. A case passes when the
 checked draft is ready or blocked as expected and, when ready, names exactly the
@@ -94,7 +94,7 @@ THIRD = [
     ("Reroute /PHOTON.", dict(blocked=True)),                    # /PHOTON_A2, /PHOTON_D3 and /PHOTON_RST exist
     ("Add a decoupling capacitor next to U2.", dict(blocked=True)),
     ("Reroute /SPI_MISO and R7.", dict(blocked=True)),            # no component R7
-    ("Swap /TDI and /TDO.", dict(narrow=["/TDI", "/TDO"])),       # a netlist change Route cannot make
+    ("Swap /TDI and /TDO.", dict(narrow=["/TDI", "/TDO"])),       # a netlist change ManuRouter cannot make
     ("Protect /TCK and reroute /TCK with fewer vias.", dict(blocked=True)),
 ]
 BATCHES = dict(first=None, second=SECOND, third=THIRD)

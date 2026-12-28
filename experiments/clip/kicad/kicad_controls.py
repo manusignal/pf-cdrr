@@ -27,7 +27,7 @@ def toolbutton():
             try:
                 for i in range(c.GetToolCount()):
                     t=c.FindToolByIndex(i)
-                    if 'ManuSignal' in (t.GetLabel()+t.GetShortHelp()): r=c.GetToolRect(t.GetId()); p=c.ClientToScreen(r.GetPosition()); return c,t.GetId(),(p.x,p.y,r.width,r.height)
+                    if 'ManuRouter' in (t.GetLabel()+t.GetShortHelp()): r=c.GetToolRect(t.GetId()); p=c.ClientToScreen(r.GetPosition()); return c,t.GetId(),(p.x,p.y,r.width,r.height)
             except AttributeError as e: last=repr(e)+type(c).__name__
 def press_tool():
     c,i,_=toolbutton(); e=wx.CommandEvent(wx.wxEVT_TOOL,i); e.SetEventObject(c); c.GetEventHandler().ProcessEvent(e)

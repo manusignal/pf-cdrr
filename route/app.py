@@ -1,4 +1,4 @@
-"""ManuSignal Route. A local, revisioned KiCad repair review workspace."""
+"""ManuRouter. A local, revisioned KiCad repair review workspace."""
 from __future__ import annotations
 
 import argparse
@@ -135,7 +135,7 @@ class Workspace:
 
     @staticmethod
     def _drift(source):
-        """Name the first project file that differs from what Route last read or wrote."""
+        """Name the first project file that differs from what ManuRouter last read or wrote."""
         path = Path(source["path"])
         for kind, expected in source["sha256"].items():
             part = path.with_suffix("." + kind)
@@ -553,7 +553,7 @@ def main():
     srv = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     srv.workspace = store
     srv.job = BoundedSemaphore(1)
-    print(f"ManuSignal Route · http://127.0.0.1:{srv.server_port}", flush=True)
+    print(f"ManuRouter · http://127.0.0.1:{srv.server_port}", flush=True)
     with srv:
         try:
             srv.serve_forever()

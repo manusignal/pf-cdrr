@@ -17,7 +17,7 @@ Three teams count as independent when they work at different organizations on un
 
 State the measured limits plainly. All were measured on variants of one sample board.
 
-- Route first reconnects broken nets from the copper that is still good. When that fails it reroutes whole nets. Median removed track was 10 mm for moves of 1 to 2 mm on open-source boards.
+- ManuRouter first reconnects broken nets from the copper that is still good. When that fails it reroutes whole nets. Median removed track was 10 mm for moves of 1 to 2 mm on open-source boards.
 - Simple net-name and net-class clearance rules guide the router. Every other custom rule is checked by KiCad after routing, and candidates that fail are withheld.
 - A rule condition that KiCad accepts and that never matches goes undetected.
 - Pours are refilled and checked by KiCad. The router protects existing thermal spokes on a second try. It does not otherwise reason about pour shape.
@@ -39,11 +39,11 @@ Settle these in writing and keep the answers with the record sheet.
 
 ## Session
 
-1. **Setup.** The engineer copies a project to a scratch directory and starts Route with `--workspace` pointing at a private directory. Note the time taken to get a first board open, including any installation.
+1. **Setup.** The engineer copies a project to a scratch directory and starts ManuRouter with `--workspace` pointing at a private directory. Note the time taken to get a first board open, including any installation.
 2. **Baseline.** For each change, the engineer states how long the manual reroute and review took originally and how they know. A commit history or timesheet is stronger than memory. Record which.
 3. **Replay.** Open the project as it was just after the change and before rerouting. Accept or adjust the preselected nets. Run the comparison. Record every run, including runs with no candidate.
 4. **Review.** The engineer reviews as they would for production and approves, rejects or rolls back. Ask them to think aloud and note each objection in their words.
-5. **KiCad check.** After an approval, write the revision to the scratch project, open it in the KiCad editor and run DRC there. Record any difference from Route's result.
+5. **KiCad check.** After an approval, write the revision to the scratch project, open it in the KiCad editor and run DRC there. Record any difference from ManuRouter's result.
 6. **Cleanup.** Time any manual fixes the engineer makes before they would release the board. A candidate that needs cleanup still counts, with its cleanup time.
 7. **Report.** Run `./route.sh --workspace /private/dir --pilot-report > report.json`. The engineer reads it before sharing.
 
@@ -71,8 +71,8 @@ One per change. Times in minutes.
 | Chosen candidate was the recommended one | yes / no / not applicable |
 | Reasons for rejection or cleanup, in the engineer's words | |
 | Rolled back after approval, and why | |
-| Anything Route changed that the engineer considered out of scope | |
-| KiCad editor DRC matched Route | yes / no, with the difference |
+| Anything ManuRouter changed that the engineer considered out of scope | |
+| KiCad editor DRC matched ManuRouter | yes / no, with the difference |
 
 **Net time saved** for a change is the manual baseline minus the sum of setup, search, hands-on review and cleanup. For a rejected change or one with no candidate, the time spent is added to the baseline, so the saving is negative. Report the per-change figures and the median per partner. Do not average across partners.
 

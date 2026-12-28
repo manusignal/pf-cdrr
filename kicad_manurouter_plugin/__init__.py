@@ -1,4 +1,4 @@
-"""ManuSignal Route button for the KiCad PCB editor."""
+"""ManuRouter button for the KiCad PCB editor."""
 import json
 import os
 from pathlib import Path
@@ -8,7 +8,7 @@ import pcbnew
 
 from . import bridge
 
-TITLE = "ManuSignal Route"
+TITLE = "ManuRouter"
 HERE = Path(__file__).resolve().parent
 
 
@@ -20,13 +20,13 @@ def launcher():
 
 
 def kicad_app():
-    """The KiCad this plugin runs in, so Route checks boards with the same version."""
+    """The KiCad this plugin runs in, so ManuRouter checks boards with the same version."""
     return next((p for p in Path(pcbnew.__file__).resolve().parents if p.suffix == ".app"), None)
 
 
 class RoutePlugin(pcbnew.ActionPlugin):
     def defaults(self):
-        self.name = "ManuSignal Route"
+        self.name = "ManuRouter"
         self.category = "Routing"
         self.description = "Repair the routing after a change, checked by KiCad"
         self.show_toolbar_button = True
@@ -46,14 +46,14 @@ class RoutePlugin(pcbnew.ActionPlugin):
         except bridge.Problem as exc:
             self.tell(str(exc))
         except Exception as exc:  # KiCad would otherwise show a raw traceback
-            self.tell("ManuSignal Route could not finish. %s" % exc)
+            self.tell("ManuRouter could not finish. %s" % exc)
 
     def work(self, board):
         path = board.GetFileName()
         if not path or not os.path.isfile(path):
             raise bridge.Problem("Save the board first.")
         if bridge.unsaved(board, pcbnew, path):
-            raise bridge.Problem("Save the board first. Route works on the saved file, and tracks or parts have changed.")
+            raise bridge.Problem("Save the board first. ManuRouter works on the saved file, and tracks or parts have changed.")
         bridge.start(launcher(), kicad_app())
         found = bridge.call("/api/session", dict(path=path))
         change = found.get("change")

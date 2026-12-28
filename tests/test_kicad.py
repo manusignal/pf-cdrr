@@ -58,7 +58,7 @@ class RuleHintTest(unittest.TestCase):
 
 
 class RuleLoadTest(unittest.TestCase):
-    """KiCad exits zero with no violations when it rejects a rule file. Route must not."""
+    """KiCad exits zero with no violations when it rejects a rule file. ManuRouter must not."""
 
     def check(self, probe, real=()):
         runs = []

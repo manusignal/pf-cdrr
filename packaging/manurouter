@@ -1,5 +1,5 @@
 #!/bin/sh
-# Start ManuSignal Route from its own folder with the KiCad installed on this computer.
+# Start ManuRouter from its own folder with the KiCad installed on this computer.
 set -eu
 here="$(cd "$(dirname "$0")" && pwd)"
 if [ -z "${ROUTE_KICAD_APP:-}" ]; then
@@ -13,5 +13,5 @@ if [ ! -d "${ROUTE_KICAD_APP:-}" ]; then
 fi
 export ROUTE_KICAD_APP PCBWORLD_ROOT="$here/engine/pcbworld"
 unset PYTHONPATH PYTHONHOME DYLD_LIBRARY_PATH 2>/dev/null || true
-case " $* " in *" --workspace "*) ;; *) set -- --workspace "$HOME/Library/Application Support/ManuSignal Route" "$@";; esac
+case " $* " in *" --workspace "*) ;; *) set -- --workspace "$HOME/Library/Application Support/ManuRouter" "$@";; esac
 exec "$here/engine/python/bin/python3" -B "$here/app/route/app.py" "$@"

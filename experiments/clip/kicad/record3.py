@@ -12,7 +12,7 @@ def api(p): return json.load(urllib.request.urlopen(B+p))
 subprocess.run('kill $(lsof -tiTCP:8752 -sTCP:LISTEN) 2>/dev/null; rm -rf %s/ws; mkdir %s/ws; cp %s/intent_ws/project/RGB_Matrix_Move.kicad_* %s/project/'%(W,W,T,W),shell=True)
 pro=(W/'project/RGB_Matrix_Move.kicad_pro').read_bytes()
 subprocess.run([str(A/'Frameworks/Python.framework/Versions/Current/bin/python3'),'-c',f"import pcbnew as k; p='{W}/project/RGB_Matrix_Move.kicad_pcb'; b=k.LoadBoard(p); k.ZONE_FILLER(b).Fill(b.Zones()); k.SaveBoard(p,b)"],capture_output=True,check=True); (W/'project/RGB_Matrix_Move.kicad_pro').write_bytes(pro)
-subprocess.run([str(W/'Route/route-kicad'),'--workspace',str(W/'ws'),'--pilot-report'],env={'PATH':'/usr/bin:/bin','HOME':str(W),'ROUTE_KICAD_APP':str(A.parent)},capture_output=True)
+subprocess.run([str(W/'ManuRouter/manurouter'),'--workspace',str(W/'ws'),'--pilot-report'],env={'PATH':'/usr/bin:/bin','HOME':str(W),'ROUTE_KICAD_APP':str(A.parent)},capture_output=True)
 subprocess.run(['bash',str(T/'kstart.sh')]); time.sleep(16); pid=int(subprocess.run(['pgrep','-f','MacOS/pcbnew'],capture_output=True,text=True).stdout.split()[0])
 print(ask("exec(open('/private/tmp/routedemo/lib.py').read(),globals()); f=frame(); f.SetSize(120,60,1440,894); f.Raise(); out=[w.GetTitle() for w in wx.GetTopLevelWindows() if w.IsShown()]")); time.sleep(2); ask("menu('Zoom to Fit'); out=1"); time.sleep(1.5)
 f=Fox('/Users/manusignal/Work/floor/tmp/ffp7'); f.cmd('WebDriver:SetWindowRect',dict(width=1440,height=980))
@@ -53,16 +53,16 @@ def drc(close):
 try:
     time.sleep(.3); say('This is KiCad 10. Part D1 was moved 2 mm, so its connection is broken.'); hold(5)
     say("KiCad's own rules check finds errors and a missing connection."); drc(True)
-    say('Step 1. Click the ManuSignal Route button in KiCad.'); hold(1.2); kpress(eval(ask('out=toolbutton()[2]')),'wx.CallAfter(press_tool); out=1')
+    say('Step 1. Click the ManuRouter button in KiCad.'); hold(1.2); kpress(eval(ask('out=toolbutton()[2]')),'wx.CallAfter(press_tool); out=1')
     e=time.time()+90
     while time.time()<e:
         o=eval(ask('out=opened',90))
         if o: break
     url=o[-1]; print(url); f.go(url); f.wait("document.querySelector('#panel h1')"); time.sleep(.6)
-    mode='browser'; say('Your board opens in Route, in the browser.'); hold(4)
-    st=api('/api/board/1'); n=st['layout']['native']; assert (n['errors'],n['unconnected'])==(7,1),(n['errors'],n['unconnected'])
+    mode='browser'; say('Your board opens in ManuRouter, in the browser.'); hold(4)
+    st=api('/api/board/1'); n=st['layout']['native']; assert st['assistant'] is False; assert (n['errors'],n['unconnected'])==(7,1),(n['errors'],n['unconnected'])
     say('Step 2. Ask for a repair.'); bpress('[data-act=new]'); f.wait("document.getElementById('picklist')"); say('The broken nets are already selected.'); hold(3.2)
-    bpress('[data-act=run]'); say('Route tries several repairs. KiCad checks each one.'); hold(1.5); mark('fast'); until("!document.getElementById('comparison').hidden || document.querySelector('dialog .error:not([hidden])')"); mark('normal')
+    bpress('[data-act=run]'); say('ManuRouter tries several repairs. KiCad checks each one.'); hold(1.5); mark('fast'); until("!document.getElementById('comparison').hidden || document.querySelector('dialog .error:not([hidden])')"); mark('normal')
     st=api('/api/board/1'); best=next(c for c in st['choices'] if c['report']['recommended']); assert best['report'].get('kept') and all(c['checks']['native']['errors']==0==c['checks']['native']['unconnected'] for c in st['choices'])
     say(f"{len(st['choices'])} repairs passed with 0 errors. The recommended one changes the least."); hold(4.5)
     bpress('.candidate.best [data-review]'); say('Green is new track, red is removed. Everything else stays.'); hold(5)
@@ -72,7 +72,7 @@ try:
     r=alert('OK'); say('The repair is now on the open board.'); hold(3.2); kpress(r,"alert_click('OK'); out=1"); mark('after'); hold(3.5)
     say('Check it yourself with KiCad\'s own rules check.'); drc(False)
     print('tracks',ask('out=len(pcbnew.GetBoard().GetTracks())')); say('No errors and no missing connections. The warnings left were there before.'); hold(4.5); ask("d=dialog('Design Rules'); push(child(d,'Delete All Markers')); out=1"); time.sleep(.4); ask("d=dialog('Design Rules'); d and d.Close(); out=1"); time.sleep(.6)
-    say('Then save it. Route never saves your board for you.'); hold(1); kpress((R[0]+72,R[1]+32,25,25),"menu('Save'); out=1"); hold(4); print('buttons',ask('out=list(alert_buttons())'),ask('out=frame().GetTitle()'))
+    say('Then save it. ManuRouter never saves your board for you.'); hold(1); kpress((R[0]+72,R[1]+32,25,25),"menu('Save'); out=1"); hold(4); print('buttons',ask('out=list(alert_buttons())'),ask('out=frame().GetTitle()'))
 finally:
     stop=True; time.sleep(.2); f.close()
     (OUT/'log.json').write_text(json.dumps(dict(frames=frames,clicks=clicks,caps=caps,marks=marks)))

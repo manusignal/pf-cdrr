@@ -4,20 +4,24 @@
 
 ```sh
 PCBWORLD_ROOT=/path/to/PCBWorld /path/to/environment/bin/python packaging/build_macos.py
-./dist/ManuSignalRoute/install-plugin     # adds the button to KiCad 9 and 10
+./dist/ManuRouter/install-plugin     # adds the button to KiCad 9 and 10
 ```
 
-Restart the PCB editor. **ManuSignal Route** appears under Tools, External Plugins. `./dist/ManuSignalRoute/route-kicad` starts Route without KiCad. The folder can live anywhere, but run `install-plugin` again after moving it.
+Restart the PCB editor. **ManuRouter** appears under Tools, External Plugins. `./dist/ManuRouter/manurouter` starts ManuRouter without KiCad. The folder can live anywhere, but run `install-plugin` again after moving it.
+
+## No language model needed
+
+The package starts without one, and the video below was recorded that way. To describe changes in words, start `manurouter` with `--llm-url` for a local server such as Ollama or LM Studio, or for a hosted service with an OpenAI-compatible address. Net and component names go to that address. The model itself is not part of the package.
 
 ## Using the button
 
-[A 93-second video](../visuals/route_kicad_button.mp4) shows it in KiCad 10.0.9. A script pressed the real controls. The 45-second search plays at eight times speed and says so. Everything else is in real time.
+[A 91-second video](../visuals/manurouter_kicad_button.mp4) shows it in KiCad 10.0.9. A script pressed the real controls. The 30-second search plays at eight times speed and says so. Everything else is in real time.
 
-1. Save the board and press the button. Route starts if needed and opens the board in the browser. The first start can take a minute.
+1. Save the board and press the button. ManuRouter starts if needed and opens the board in the browser. The first start can take a minute.
 2. Choose and approve a repair in the browser.
 3. Press the button again and confirm. The repair is placed on the open board. Refill the zones with B, run the design rules check and save.
 
-The button refuses when tracks, vias or parts differ from the saved file, when a track to be removed is missing or locked, and when Route has not checked this exact file. It never saves the board.
+The button refuses when tracks, vias or parts differ from the saved file, when a track to be removed is missing or locked, and when ManuRouter has not checked this exact file. It never saves the board.
 
 ## How KiCad 10 works with an engine built from KiCad 9
 

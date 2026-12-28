@@ -2,13 +2,13 @@
 
 **Draft for review. Not published. Every number comes from `results/eco_pcbench_v2.json`, `results/eco_pcbench_v2_audit.json` and `results/eco_d3_routed_v2.json`.**
 
-![A typed request, a drafted scope and verified repairs, recorded in real time](../visuals/route_request_to_repair.gif)
+![A typed request, a drafted scope and verified repairs, recorded in real time](../visuals/manurouter_typed_request.gif)
 
 Rerouting after a small change is a chore every board designer knows. A part moves two millimeters and the copper around it has to be repaired by hand. We wanted to know how often software can do that on real boards, change little, and have KiCad agree that nothing got worse.
 
 ## The test
 
-We took PCBench, 1,182 open-source KiCad boards with their designers' own routing. On each board we moved one small component by 1 to 2 mm to a spot clear of other parts. The part and direction come from a seed derived from the board's name. ManuSignal Route then had to reconnect the board by editing only the nets the move broke.
+We took PCBench, 1,182 open-source KiCad boards with their designers' own routing. On each board we moved one small component by 1 to 2 mm to a spot clear of other parts. The part and direction come from a seed derived from the board's name. ManuRouter then had to reconnect the board by editing only the nets the move broke.
 
 KiCad 9's own design rule check judged each result. A repair counted only when
 

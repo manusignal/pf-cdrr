@@ -1,8 +1,8 @@
-"""Replay one synthetic engineering change per board through ManuSignal Route.
+"""Replay one synthetic engineering change per board through ManuRouter.
 
-For each routed board, move one small component by 1 to 2 mm, then ask Route for
+For each routed board, move one small component by 1 to 2 mm, then ask ManuRouter for
 verified repairs exactly as the product does. Every board is counted, including
-boards Route refuses and searches that find nothing.
+boards ManuRouter refuses and searches that find nothing.
 
     python3 experiments/benchmark_eco.py --boards /path/to/dir --out /path/to/run --workers 6
 

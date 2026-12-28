@@ -1,4 +1,4 @@
-# ManuSignal Route
+# ManuRouter
 
 Compare up to three verified KiCad repairs, inspect the copper diff and choose which revision to keep. See the [product queue](QUEUE.md) for planned work. The working board lives in a local SQLite database. Importing, generating, approving and rolling back never write to the source project. Writing a revision into the project is a separate, confirmed step.
 
@@ -14,13 +14,13 @@ Set up [the native build and PCBWorld KiCad environment](../experiments/README.m
 PCBWORLD_ROOT=/path/to/PCBWorld PYTHON=/path/to/environment/bin/python ./route.sh
 ```
 
-Open [ManuSignal Route](http://127.0.0.1:8740/). The launcher detects the local research environment when available. Use `--workspace /path/to/private/directory` to separate projects and `--port 8741` for a second instance. The default workspace is `.route-data/route.sqlite3`.
+Open [ManuRouter](http://127.0.0.1:8740/). The launcher detects the local research environment when available. Use `--workspace /path/to/private/directory` to separate projects and `--port 8741` for a second instance. The default workspace is `.route-data/route.sqlite3`.
 
 In the research checkout, `./route.sh --demo` seeds an empty workspace with the routed D3 0520 checkpoint and requests a proposal for /TCK, /TDI, /TDO, /TMS and /IRDA. The board and project are local research inputs and are excluded from this repository. Restarting preserves decisions. A failed solve leaves the imported board available for a new repair.
 
 ## Compare the same engineering change
 
-Run `./route.sh --compare-demo` in the research checkout and open [the comparison workspace](http://127.0.0.1:8742/). This uses a separate database under `.route-data/comparison`. On first launch Route removes /TCK from a temporary copy of D3 0520, creating a disconnected clock. The original design stays untouched. The editable set contains /TCK, /IRDA and /TMS. Restarting keeps the saved review. Use `--workspace` with an empty directory to replay it.
+Run `./route.sh --compare-demo` in the research checkout and open [the comparison workspace](http://127.0.0.1:8742/). This uses a separate database under `.route-data/comparison`. On first launch ManuRouter removes /TCK from a temporary copy of D3 0520, creating a disconnected clock. The original design stays untouched. The editable set contains /TCK, /IRDA and /TMS. Restarting keeps the saved review. Use `--workspace` with an empty directory to replay it.
 
 In the saved comparison the input had 2 counted errors and 97.65% connectivity. Every candidate passed with zero counted errors and full connectivity. Measurements below are relative to the same input and can vary on reruns.
 
@@ -34,21 +34,21 @@ The minimal repair preserves all existing track. Shortening the route saves 10.5
 
 ## Work on a KiCad project
 
-Choose **Open board** and enter the full path of a `.kicad_pcb` file. Route copies the board, the matching `.kicad_pro` and the `.kicad_dru` custom rule file, when present, into the workspace and records a SHA-256 of each. Uploading the files works as before and accepts an optional rule file. Uploaded boards can be exported but never written back.
+Choose **Open board** and enter the full path of a `.kicad_pcb` file. ManuRouter copies the board, the matching `.kicad_pro` and the `.kicad_dru` custom rule file, when present, into the workspace and records a SHA-256 of each. Uploading the files works as before and accepts an optional rule file. Uploaded boards can be exported but never written back.
 
-Run `./route.sh --eco-demo` in the research checkout and open [the engineering change workspace](http://127.0.0.1:8744/). Route builds a project under `.route-data/eco/project` from a copy of D3 0520. It adds a ground pour on B.Cu, moves D1 by 2 mm and adds a rule requiring 0.3 mm clearance around /PHOTO. KiCad reports 7 errors and 1 open connection on this input. The nets involved are preselected.
+Run `./route.sh --eco-demo` in the research checkout and open [the engineering change workspace](http://127.0.0.1:8744/). ManuRouter builds a project under `.route-data/eco/project` from a copy of D3 0520. It adds a ground pour on B.Cu, moves D1 by 2 mm and adds a rule requiring 0.3 mm clearance around /PHOTO. KiCad reports 7 errors and 1 open connection on this input. The nets involved are preselected.
 
-**Custom rules.** Every board and candidate is checked by KiCad 9 command line DRC in a directory holding the unmodified project and rule file. KiCad exits normally with no custom violations when it rejects a rule file. Route therefore runs a probe first, with one extra rule that every track violates. A missing probe violation stops the import or repair. The probe detects syntax errors and unknown constraints. It cannot detect a condition that KiCad accepts and that never matches, such as a misspelled property.
+**Custom rules.** Every board and candidate is checked by KiCad 9 command line DRC in a directory holding the unmodified project and rule file. KiCad exits normally with no custom violations when it rejects a rule file. ManuRouter therefore runs a probe first, with one extra rule that every track violates. A missing probe violation stops the import or repair. The probe detects syntax errors and unknown constraints. It cannot detect a condition that KiCad accepts and that never matches, such as a misspelled property.
 
 The router reads net classes and never reads the rule file. Rules with the single condition `A.NetName == '…'` or `A.NetClass == '…'` and a minimum clearance are passed to it as net class clearances in a private project copy. All other rules are checked after routing only. **Details** lists both groups. A candidate that violates any rule is withheld.
 
 **Zones.** Pours are refilled with the project rules before every check. The router works on a copy with cleared fills. Pads joined only by a pour look open there, so the router ignores open connections and dangling copper on pour nets it may not edit. KiCad decides after the refill whether those nets are still connected. With every B.Cu ground track removed from the sample, a /TMS repair passed with ground left untouched. Selecting a pour net for editing makes the router connect all of its pads with tracks. The selected copper is then placed on the original board, the pours are refilled and KiCad checks the result. Zone and keepout outlines, nets, layers and settings must be identical before and after. **Details** lists the filled area and island count of each pour before and after. The canvas shows the refilled pour in Diff and After, and outlines only in Before.
 
-**Writing to the project.** After approval choose **Write to KiCad project**. Route compares the board, project and rule files on disk with what it read or last wrote and refuses when any of them differs or the rule file appeared or disappeared. It also refuses while KiCad holds the board lock file. The board is replaced in one step. Reopen it in KiCad to review. **Restore original** writes back the exact bytes first opened.
+**Writing to the project.** After approval choose **Write to KiCad project**. ManuRouter compares the board, project and rule files on disk with what it read or last wrote and refuses when any of them differs or the rule file appeared or disappeared. It also refuses while KiCad holds the board lock file. The board is replaced in one step. Reopen it in KiCad to review. **Restore original** writes back the exact bytes first opened.
 
 ## Review a repair
 
-1. Choose **Open board** and select a trusted `.kicad_pcb` and matching `.kicad_pro` with the same base name. Route accepts up to 35 MiB combined.
+1. Choose **Open board** and select a trusted `.kicad_pcb` and matching `.kicad_pro` with the same base name. ManuRouter accepts up to 35 MiB combined.
 2. Choose **New repair** and select exact net names. Each selected net can be completely rerouted. Nets containing locked tracks or vias are disabled. Include every net with an open connection or a KiCad DRC error. Choose **Compare repairs**. Each search starts from a fresh copy and may leave some editable nets untouched.
 3. Scroll or drag on one preview to zoom or pan all of them. The layer selector and Before, Diff and After controls apply to all candidates. **How we ranked** lists the scores and search outcomes. Open **Review** on any revision for a full board view. Compare **Before**, **Diff** and **After** there with keys 1, 2 and 3. Green shows additions and dashed coral shows removals. Select a net or click highlighted copper to isolate it. Filter by layer, scroll to zoom, drag to pan, press F to fit and Esc to clear the selection.
 4. Check added and removed track length separately, plus the change in via count. A zero via delta can include moved or resized vias. Use the layer views and **Details** to examine overlaps. Even a clean candidate can introduce unwanted detours.
@@ -61,7 +61,7 @@ When the board has an open connection, a short or a violation on a selected net,
 
 ## How ranking works
 
-When a repair could keep the good copper, Route recommends the smallest change: fewest changed nets, then least removed track. A preference in a written request takes precedence. In other cases the balanced cost below decides.
+When a repair could keep the good copper, ManuRouter recommends the smallest change: fewest changed nets, then least removed track. A preference in a written request takes precedence. In other cases the balanced cost below decides.
 
 
 Each comparison starts with the disconnected nets or a small editable net on a connected board. Additional searches can reroute another editable net for shortening or a via-heavy net, then try the full selection if needed. PathFinder uses lower via penalties to explore shorter paths and higher penalties to discourage layer changes. When KiCad rejects a result, the same search runs once more with the router steered away from the objection, and later searches on that board start that way. For a board with pours the pour connections are protected. For new solder mask bridges every net class clearance in the router's copy is raised just past the board's solder mask opening, because many older boards open the mask wider than their track clearance. The search stops at three distinct verified solutions or eight attempts. Failed, identical and unchanged results never count as alternatives.
@@ -72,9 +72,9 @@ The default cost is **length change in mm + 10 × via count change + 0.25 × rem
 
 ## What gets checked
 
-Route runs PF-CDRR with KiCad PNS, existing copper locked outside the selection, high-speed routing disabled and a 45-second solver budget per attempt. Setup and verification take additional time. The session must reimport successfully with full connectivity and preserved protected copper on the native and 100 nm session grids.
+ManuRouter runs PF-CDRR with KiCad PNS, existing copper locked outside the selection, high-speed routing disabled and a 45-second solver budget per attempt. Setup and verification take additional time. The session must reimport successfully with full connectivity and preserved protected copper on the native and 100 nm session grids.
 
-**Existing violations.** Boards in use carry DRC violations their designers accept. Of the first 24 PCBench boards, 21 reported KiCad errors before any change, mostly solder mask bridges, edge clearance and annular width. Requiring a spotless board would refuse them all. Route instead compares the finished board with its input, violation by violation, using KiCad's item identifiers.
+**Existing violations.** Boards in use carry DRC violations their designers accept. Of the first 24 PCBench boards, 21 reported KiCad errors before any change, mostly solder mask bridges, edge clearance and annular width. Requiring a spotless board would refuse them all. ManuRouter instead compares the finished board with its input, violation by violation, using KiCad's item identifiers.
 
 - A repair may keep a violation only when the input had the same kind of violation on the same items. New copper has new identifiers, so any violation touching it is rejected.
 - No open connection and no short may remain. Nets that have one must be in the selection.
@@ -84,7 +84,7 @@ Route runs PF-CDRR with KiCad PNS, existing copper locked outside the selection,
 
 The comparison and **Details** state how many violations were carried over. The router's own evaluator applies the same idea by count.
 
-Only selected copper is copied from the solver result onto a fresh copy of the input. This avoids persisting the solver's temporary locks. Route checks the final native file again, matches selected copper to the solver output, and compares protected tracks and through vias at integer nanometer precision. It checks placement, the recorded pad geometry, net names, locked net names, layers and outline polygons. The displayed diff compares the actual board pair. Reversed segments and equivalent splits on selected nets contribute no spurious length.
+Only selected copper is copied from the solver result onto a fresh copy of the input. This avoids persisting the solver's temporary locks. ManuRouter checks the final native file again, matches selected copper to the solver output, and compares protected tracks and through vias at integer nanometer precision. It checks placement, the recorded pad geometry, net names, locked net names, layers and outline polygons. The displayed diff compares the actual board pair. Reversed segments and equivalent splits on selected nets contribute no spurious length.
 
 Approval checks the current revision, verification flags and displayed geometry against the stored scenes inside a transaction. A proposal stored before native DRC existed is checked from its saved bytes at approval. A stale tab cannot approve an obsolete repair. Failed verification creates no proposal. The database retains board contents, project files, rejected candidates and decision history on disk in plaintext. Run only on a trusted single-user machine. Use a private workspace directory outside source control, keep backups private and follow the project's retention agreement.
 
@@ -94,17 +94,19 @@ Use two- or four-layer boards with a closed outline, assigned straight tracks an
 
 Known limits of the KiCad integration, all measured on D3 0520 variants.
 
-- **Pour integrity is protected on a second try.** Moving Q1 instead of D1 leads the plain search through a ground pad's thermal spokes, and KiCad rejects the result. Route then repeats that search with a locked stand-in track over each of the 16 spokes it can place inside the current fill, which produced one verified candidate for each of two Q1 moves. The stand-ins exist only in the router's copy. Spokes at other angles than the pad axes, and pours cut into islands, are still found only by KiCad afterwards.
+- **Pour integrity is protected on a second try.** Moving Q1 instead of D1 leads the plain search through a ground pad's thermal spokes, and KiCad rejects the result. ManuRouter then repeats that search with a locked stand-in track over each of the 16 spokes it can place inside the current fill, which produced one verified candidate for each of two Q1 moves. The stand-ins exist only in the router's copy. Spokes at other angles than the pad axes, and pours cut into islands, are still found only by KiCad afterwards.
 - **Whole nets are a fallback.** The first search keeps the good copper. On the D1 change it removes 28 mm across five nets, against 167 mm when they are rerouted whole. When it fails, or when a request prefers the shortest routing or fewest vias, the recommended repair can still redraw entire nets.
 - **Loose ends on connected nets go unmentioned.** A move can leave a stub on a net that remains connected elsewhere. KiCad lists it as a warning. Select that net by hand.
 - **Keepouts are enforced by KiCad DRC.** In one run with a keepout beside the moved part, one of three attempts passed with no new copper inside it. Router behavior around keepouts is otherwise unmeasured.
-- The change has been verified by KiCad command line DRC and by reopening the written file through Route. Nobody has reviewed it in the KiCad editor yet.
+- The change has been verified by KiCad command line DRC and by reopening the written file through ManuRouter. The packaged button has also placed it on a board open in the KiCad 10 editor, where KiCad's own check found no errors.
 
 ## Start from a written request
 
-Start Route with `--llm-url` pointing at an OpenAI-compatible endpoint, such as a local llama.cpp or Ollama server, and optionally `--llm-model`. Put a key in `ROUTE_LLM_KEY` when the endpoint needs one. **New repair** then accepts a sentence such as "I moved D1. Reroute its nets, keep GND as it is and add at most two vias." The net names and component names of the board are sent to that endpoint, without geometry. With a local endpoint nothing leaves the machine.
+This part is optional. Repairs, checks, ranking and the KiCad button use no language model. Without one the text box is hidden and the broken nets are preselected as usual.
 
-[A 79-second recording](../visuals/route_request_to_repair.mp4) shows the whole flow in real time, with clicks highlighted and captions on the demo board. The draft appears after about 4 seconds and the verified repairs after a 20-second search.
+Start ManuRouter with `--llm-url` pointing at an OpenAI-compatible endpoint, such as a local llama.cpp or Ollama server, and optionally `--llm-model`. Put a key in `ROUTE_LLM_KEY` when the endpoint needs one. **New repair** then accepts a sentence such as "I moved D1. Reroute its nets, keep GND as it is and add at most two vias." The net names and component names of the board are sent to that endpoint, without geometry. With a local endpoint nothing leaves the machine.
+
+[An 84-second recording](../visuals/manurouter_typed_request.mp4) shows the whole flow in real time, with clicks highlighted and captions on the demo board. The draft appears after about 4 seconds and the verified repairs after a 20-second search.
 
 The model only drafts. Code then checks the draft against the board and the words of the request. Use a small instruct model.
 
@@ -117,7 +119,7 @@ The model only drafts. Code then checks the draft against the board and the word
 - A ready draft preselects the nets with the reason for each. You can change the selection. The repair report keeps the request, the reasons, the model name and what you added or removed.
 - A stated preference picks which candidate is recommended. Stated limits on added vias or added length withhold candidates that exceed them.
 
-Route asks the server to hold the answer to the draft's JSON shape and to skip the model's reasoning pass, and falls back to a plain request when the server rejects those options.
+ManuRouter asks the server to hold the answer to the draft's JSON shape and to skip the model's reasoning pass, and falls back to a plain request when the server rejects those options.
 
 The tests use stand-in answers, including hostile ones. `experiments/eval_intent.py` scores a real model on three batches of labeled requests for the demo board. Qwen3.5 9B at UD-Q4_K_XL through llama.cpp on an M4 Pro with 24 GB:
 
@@ -142,7 +144,7 @@ Both columns use the same moves. "Whole nets" ran at `bab27a8`, "now" at `d2d613
 
 On PCBench the result by size is 332 of 344 under 100 pads, 356 of 409 from 100 to 299, 121 of 203 from 300 to 999 and 9 of 17 above that. Four-layer boards reached 63 of 100. 48 boards were run again at `8c1cb09` after a check of ours proved too broad, which changed two results. Neither corpus contains a pour or a custom rule file. Per-board records are in [the PCBench results](../results/eco_pcbench_v2.json) and [the D3 results](../results/eco_d3_routed_v2.json).
 
-A [separate check](../results/eco_pcbench_v2_audit.json) of 20 repaired boards drawn at random found no open connection, no new violation and identical protected copper in all 47 candidates. On three of the boards the move had left a loose track end on a net that stayed connected. Route neither selected that net nor mentioned it.
+A [separate check](../results/eco_pcbench_v2_audit.json) of 20 repaired boards drawn at random found no open connection, no new violation and identical protected copper in all 47 candidates. On three of the boards the move had left a loose track end on a net that stayed connected. ManuRouter neither selected that net nor mentioned it.
 
 ## Pilot records
 
@@ -152,4 +154,4 @@ A [separate check](../results/eco_pcbench_v2_audit.json) of 20 repaired boards d
 
 Run `python3 -m unittest discover -s tests -v` from the repository root. Set `ROUTE_TEST_BOARD` to the full path of the routed D3 0520 PCB to exercise /TMS repair, approval, native re-evaluation and rollback. The same variable enables the engineering change test. It opens a project with a pour, a moved part and a clearance rule, confirms that a board valid without the rule file is rejected with it and that a broken rule file stops the import, then approves a repair, writes it, reopens it from disk and restores the original bytes. Set `ECO_TEST_BOARD` to the routed 0400 PCB to include the existing ECO integration test. Both require the native environment.
 
-In the saved five-net review the input and candidate both passed the evaluator. The proposal added 21.1 mm and one via while preserving 29 other routed nets. A separate run on the same selection reached 98.8% connectivity and failed the session check. Route withheld that result. This demo exercises review decisions on an already routed board. It does not measure repair success on customer projects.
+In the saved five-net review the input and candidate both passed the evaluator. The proposal added 21.1 mm and one via while preserving 29 other routed nets. A separate run on the same selection reached 98.8% connectivity and failed the session check. ManuRouter withheld that result. This demo exercises review decisions on an already routed board. It does not measure repair success on customer projects.

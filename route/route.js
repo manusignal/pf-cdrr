@@ -248,7 +248,7 @@ function render(next,overview=true){
   layer=null;selected='';$('isolate').hidden=true;$('hover').hidden=true;
   $('layers').querySelector('span').textContent='All layers';
   $('filename').textContent=name;
-  document.title=name+' · ManuSignal Route';
+  document.title=name+' · ManuRouter';
   $('boardInfo').textContent=mm(bounds.w).toFixed(2)+' × '+mm(bounds.h).toFixed(2)+' mm  ·  '+layout.cu_layers.length+' layers  ·  '+layout.pads.length+' pads';
   const pending=status==='pending', original=status==='original';
   nets=Object.keys(report.changes).sort();
@@ -296,7 +296,7 @@ function render(next,overview=true){
   const src=board.source;
   let project='';
   if(src&&!pending){
-    // The project file holds whatever Route last wrote, or the original it read.
+    // The project file holds whatever ManuRouter last wrote, or the original it read.
     const onDisk=src.written||board.original;
     project=src.changed?'<p class="caution">'+icon('warn')+' '+esc(src.changed)+' changed on disk. Open the project again before writing.</p>':
       (onDisk!==head?button(icon('file')+' Write '+ref(head)+' to KiCad project','write','wide'):'<p>KiCad project holds '+ref(head)+'.</p>')+
@@ -380,9 +380,9 @@ function details(){
   modal('Verification details',html+'<p>Check return paths, length constraints and fabrication requirements in your native project before use.</p>'+exportLink(board.rid,'audit','Download report'));
 }
 function openBoard(){
-  modal('Open a KiCad project','<p>Route copies the board, its project settings and the custom rule file into this workspace. Use a two- or four-layer board with straight tracks and through vias.</p>'+
+  modal('Open a KiCad project','<p>ManuRouter copies the board, its project settings and the custom rule file into this workspace. Use a two- or four-layer board with straight tracks and through vias.</p>'+
     '<label>Board path on this computer<input type="text" id="pathInput" spellcheck="false" placeholder="/full/path/to/board.kicad_pcb"></label>'+
-    '<small>Opening by path lets you write an approved revision back to the project. Route refuses if any project file changed in the meantime.</small>'+
+    '<small>Opening by path lets you write an approved revision back to the project. ManuRouter refuses if any project file changed in the meantime.</small>'+
     '<h3>Or upload a copy</h3><label>Board<input type="file" id="pcbInput" accept=".kicad_pcb"></label><label>Matching project<input type="file" id="proInput" accept=".kicad_pro"></label>'+
     '<label>Custom rules, if the project has them<input type="file" id="druInput" accept=".kicad_dru"></label>',button('Open local copy','import','primary'));
 }
@@ -399,7 +399,7 @@ function chooseNets(){
   draftToken=null;
   const ask=board.assistant?'<label>Describe the change<textarea id="ask" rows="3" maxlength="2000" placeholder="Example: I moved D1. Reroute its nets, keep GND as it is and add no more than two vias."></textarea></label>'+
     '<div class="draftRow">'+button('Draft the scope','draft')+'<small>A language model reads the request with the net and component names. You confirm the nets below.</small></div><div id="drafted"></div>':'';
-  modal('New repair',ask+'<p>Choose the nets Route may edit. Each search can leave some untouched. Nets with an open connection, a short or a track in a KiCad DRC error are preselected. Opens and shorts must be included. Violations on copper you leave unselected are carried over unchanged.</p><input aria-label="Find nets" id="search" type="search" placeholder="Filter by exact name or pattern text"><div id="picklist">'+names.map((n,i)=>
+  modal('New repair',ask+'<p>Choose the nets ManuRouter may edit. Each search can leave some untouched. Nets with an open connection, a short or a track in a KiCad DRC error are preselected. Opens and shorts must be included. Violations on copper you leave unselected are carried over unchanged.</p><input aria-label="Find nets" id="search" type="search" placeholder="Filter by exact name or pattern text"><div id="picklist">'+names.map((n,i)=>
     '<label class="picker"><input type="checkbox" value="'+i+'" '+(locked.includes(n)?'disabled':needed.includes(n)?'checked':'')+'>'+esc(n)+(locked.includes(n)?icon('lock'):'')+'</label>').join('')+'</div>',button('Compare repairs','run','primary'));
   const submit=dialog.querySelector('[data-act=run]');
   submit.disabled=true;
@@ -439,11 +439,11 @@ function confirmAction(action){
   const {head,parent,rid}=board;
   const multi=board.choices?.length>1;
   const [title,desc,label]={
-    approve:['Approve repair?', 'Replace working copy '+ref(head)+' with '+ref(rid)+' across '+nets.length+' changed '+(nets.length===1?'net':'nets')+'. Track length changes by '+signed(total('added')-total('removed'))+' mm and via count by '+signed(total('vias'),0)+'. You can roll back in Route. Files outside Route stay untouched.', 'Confirm approval'],
+    approve:['Approve repair?', 'Replace working copy '+ref(head)+' with '+ref(rid)+' across '+nets.length+' changed '+(nets.length===1?'net':'nets')+'. Track length changes by '+signed(total('added')-total('removed'))+' mm and via count by '+signed(total('vias'),0)+'. You can roll back in ManuRouter. Files outside ManuRouter stay untouched.', 'Confirm approval'],
     reject:['Reject this repair?', 'Keep '+ref(head)+' as your working board and close this proposal. A report will remain in the history.', 'Reject proposal'],
     rollback:['Roll back repair?', 'Restore the exact saved bytes of '+ref(parent||head)+' as the working board. Previously downloaded files and the KiCad project stay unchanged.', 'Confirm rollback'],
-    write:['Write to KiCad project?', 'Replace '+esc(board.source?.path)+' with '+ref(head)+'. Route first confirms that the board, project and rule files are unchanged since it read them. Close the board in KiCad first and reopen it afterwards. The original stays in Route and can be restored.', 'Write '+ref(head)],
-    restore:['Restore the original?', 'Replace '+esc(board.source?.path)+' with the exact bytes of '+ref(board.original)+' as first opened. The working copy in Route stays at '+ref(head)+'.', 'Restore original']
+    write:['Write to KiCad project?', 'Replace '+esc(board.source?.path)+' with '+ref(head)+'. ManuRouter first confirms that the board, project and rule files are unchanged since it read them. Close the board in KiCad first and reopen it afterwards. The original stays in ManuRouter and can be restored.', 'Write '+ref(head)],
+    restore:['Restore the original?', 'Replace '+esc(board.source?.path)+' with the exact bytes of '+ref(board.original)+' as first opened. The working copy in ManuRouter stays at '+ref(head)+'.', 'Restore original']
   }[action];
   const rejectAll=multi&&action==='reject';
   const note=multi&&action==='approve'?' All other candidates will close.':'';
