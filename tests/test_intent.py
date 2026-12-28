@@ -155,6 +155,34 @@ class ResolveTest(unittest.TestCase):
         # A component the request does not mention brings in nothing.
         self.assertEqual(set(self.scope(self.check("Reroute GND.", editable=["GND"], parts=["R1"]))), {"GND", "CLK"})
 
+    def test_every_name_needs_a_role(self):
+        text = "R1 moved. Reroute SIG and keep GND."
+        names = intent.labels(text, layout())
+        self.assertEqual(list(names), ["component R1", "net SIG", "net GND"])
+        self.assertEqual(intent.shape(names)["properties"]["names"]["required"], list(names))
+        answer = dict(task="reroute", missing=None, objective=None, max_added_vias=None, max_added_length_mm=None, names={
+            "component R1": dict(words="moved", role="reroute"), "net SIG": dict(words="", role="reroute"),
+            "net GND": dict(words="keep", role="keep")})
+        got = intent.resolve(text, intent.as_draft(answer, names, layout()), layout())
+        self.assertEqual((got["ready"], set(self.scope(got)), got["protected"]), (True, {"SIG", "VCC", "CLK"}, ["GND"]))
+        for change in (dict(names={}), dict(task="other"), dict(missing="Reroute"),
+                       dict(names=dict(answer["names"], **{"net SIG": dict(words="", role="unclear")}))):
+            got = intent.resolve(text, intent.as_draft(dict(answer, **change), names, layout()), layout())
+            self.assertFalse(got["ready"], change)
+        # A component to keep protects the nets on it.
+        kept = dict(answer["names"], **{"component R1": dict(words="leave", role="keep")})
+        self.assertEqual(intent.as_draft(dict(answer, names=kept), names, layout())["protected"], ["SIG", "VCC", "GND"])
+
+    def test_zero_needs_its_unit_and_unknown_words_are_noticed(self):
+        for text, kept in (("Reroute SIG. Do not touch GND.", {}), ("Reroute SIG, I can't afford a single extra via.", {"vias": 0}),
+                           ("Reroute SIG with zero additional vias.", {"vias": 0})):
+            self.assertEqual(self.check(text, editable=["SIG"], max_added_vias=0)["limits"], kept, text)
+        for text in ("Reroute SIG and SIQ_7.", "Reroute SIG near R99."):
+            self.assertIn("Nothing on this board is named", self.check(text, editable=["SIG"])["problems"][0])
+        for text in ("Reroute SIG by 2mm, max 3 vias.", "Turned R1 by 90 degrees. Reroute SIG for the 2nd time."):
+            self.assertTrue(self.check(text, editable=["SIG"])["ready"], text)
+        self.assertFalse(intent.mentions("Reroute CLK/Z6.", "CLK"))
+
     def test_a_limit_is_not_a_preference(self):
         got = self.check("Reroute SIG, at most 2 new vias.", editable=["SIG"], objective="vias", max_added_vias=2)
         self.assertEqual((got["objective"], got["limits"]), (None, {"vias": 2}))

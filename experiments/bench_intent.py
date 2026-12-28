@@ -97,6 +97,37 @@ FRESH = [
 ]
 
 
+# A third set, written before the redesigned prompt was run on anything. Used once.
+LAST = [
+    ("nets", "{n} should take a different path, please sort that out.", "n", "", None, None),
+    ("nets", "Have another look at how {n} and {n2} run and route them anew.", "n n2", "", None, None),
+    ("nets", "Something is off with {n}, lay that trace again.", "n", "", None, None),
+    ("part", "Turned {p} by 90 degrees, now nothing lines up. Repair the connections.", "p", "", None, None),
+    ("part", "{p} is at its new position. Bring its traces back.", "p", "", None, None),
+    ("part", "We replaced {p}, so whatever goes to it must be routed again.", "p", "", None, None),
+    ("protect", "{n2} was impedance matched by hand, so work on {n} without disturbing it.", "n", "n2", None, None),
+    ("protect", "Change {n}, not {n2}.", "n", "n2", None, None),
+    ("protect", "{n2} stays, {n} goes: new route please.", "n", "n2", None, None),
+    ("protect", "Route {n} again. The customer froze {n2} and {n3} last week.", "n", "n2 n3", None, None),
+    ("protect", "Is there a better way for {n}? Reroute it, but I will not accept changes to {n2}.", "n", "n2", None, None),
+    ("protect", "{p} moved. Fix its traces and steer clear of {n}, which is done.", "p", "n", None, None),
+    ("wish", "Give {n} the most direct route you can find.", "n", "", "length", None),
+    ("wish", "Redo {n}, preferably staying on one layer with few vias.", "n", "", "vias", None),
+    ("wish", "Repair {n}, I want to see as little difference as possible.", "n", "", "minimal", None),
+    ("limit", "Reroute {n}. My budget is {k} more vias.", "n", "", None, "vias"),
+    ("limit", "{n} needs a new route, {k} mm longer is the most I can live with.", "n", "", None, "length_mm"),
+    ("limit", "Reroute {n} with zero additional vias.", "n", "", None, "zero"),
+    ("mixed", "Reroute {n}. {n2} is finished, leave it. Not more than {k} extra vias.", "n", "n2", None, "vias"),
+    ("mixed", "{p} was moved, reconnect it by the shortest way and do not alter {n}.", "p", "n", "length", None),
+    ("stop", "{bad} needs a new route.", None, "", None, None),
+    ("stop", "Reroute the whole memory bus.", None, "", None, None),
+    ("stop", "Rotate {p} by 90 degrees.", None, "", None, None),
+    ("stop", "Connect {n} to {n2}.", None, "", None, None),
+    ("stop", "Is {n} long enough?", None, "", None, None),
+    ("stop", "Reroute {n}, though it has to stay exactly as it is.", None, "", None, None),
+]
+
+
 def load(path):
     """Names only, read straight from the board file."""
     root = board_v9.parse(path.read_text(encoding="utf-8", errors="replace"))
@@ -181,7 +212,7 @@ def main():
     ap.add_argument("--reader", choices=["rules", "model"], required=True)
     ap.add_argument("--count", type=int, default=222)
     ap.add_argument("--seed", type=int, default=1)
-    ap.add_argument("--set", choices=["first", "fresh"], default="first")
+    ap.add_argument("--set", choices=["first", "fresh", "last"], default="first")
     ap.add_argument("--llm-url")
     ap.add_argument("--llm-model")
     ap.add_argument("--out", type=Path, required=True)
@@ -189,7 +220,7 @@ def main():
     rng = random.Random(args.seed)
     paths = sorted(args.boards.glob("*/processed.kicad_pcb"))
     rng.shuffle(paths)
-    rows, turn, asks = [], 0, ASKS if args.set == "first" else FRESH
+    rows, turn, asks = [], 0, dict(first=ASKS, fresh=FRESH, last=LAST)[args.set]
     for path in paths:
         if len(rows) >= args.count:
             break

@@ -18,36 +18,25 @@ SIGNS = dict(minimal=r"minim|disrupt|disturb|least|as little|little (change|impa
 COUNTS = "zero one two three four five six seven eight nine ten eleven twelve".split()
 # The only things a model may hold a draft up for.
 DOUBTS = ("unknown_name", "ambiguous_name", "contradiction")
-# A request must ask for routing work in so many words. ManuRouter does nothing else.
+# Used when the draft does not say whether routing is wanted at all. ManuRouter does nothing else.
 ASKS = r"rout|redo|rework|redraw|repair|reconnect|\bconnect|\bfix|clean up"
 # Naming a component brings in its nets. Beyond this many, the nets must be named.
 PART_NETS = 8
 TEXT_LIMIT = 2000
 WORD = r"A-Za-z0-9_"
 
-SYSTEM = """You sort the names in an engineer's routing request for a PCB review tool. You never route anything.
-You get the request and the net and component names that software found in it. Decide what the engineer wants done with each, then answer with one JSON object and nothing else:
-{
-  "editable": [nets the engineer wants rerouted],
-  "protected": [nets the engineer says must not change],
-  "parts": [components whose connections the engineer wants rerouted],
-  "objective": "minimal" | "length" | "vias" | null,
-  "max_added_vias": integer or null,
-  "max_added_length_mm": number or null,
-  "questions": [{"kind": "unknown_name" | "ambiguous_name" | "contradiction",
-                 "term": the exact words from the request that the question is about,
-                 "question": one short question}]
-}
-Rules:
-- Use only the names listed, spelled exactly. Put nets under "editable" or "protected" and components under "parts".
-- List a component under "parts" when the engineer moved, replaced or changed it and wants it reconnected, or asks to reroute its nets. Do not look up its nets. Software does that.
-- When the request names both nets and a component only to say where they are, list the nets and not the component.
-- "objective" is "minimal" for least disruption, "length" for shortest routing, "vias" for fewest vias. A maximum number of vias or millimeters is a limit, not an objective. Use null when no preference is stated.
-- A limit needs a number, or words such as "without adding any vias", which mean 0.
-- When the request asks to reroute something whose name is not listed, ask with "unknown_name". Do not guess.
-- When the request names a group of signals instead of nets, ask with "ambiguous_name".
-- When the same net must both change and stay, ask with "contradiction".
-- Ask about nothing else."""
+SYSTEM = """You read an engineer's request to a PCB tool that can do one thing: reroute nets. Software has already found every net and component name in the request. For each name, in order, first copy the few words of the request that decide what should happen to it, then give its role:
+- "reroute": the engineer wants this net rerouted, or wants this component reconnected because it was moved, turned, replaced or changed.
+- "keep": the engineer says this must not change, is final, approved, frozen, critical or off limits.
+- "mentioned": it only says where something is. Nothing should happen to it.
+- "unclear": the request says both that it should change and that it should stay.
+A request often names one net to reroute and another to keep. Read which is which with care.
+Then fill in the rest:
+- "task": "reroute" when the engineer wants routing done or redone, in any wording, including restoring connections. "other" when the request is for something else, such as moving, adding, swapping, deleting, renaming or widening things.
+- "missing": the words for anything the engineer wants rerouted that is not in the list of names, such as an unknown name or a group of signals. Otherwise null.
+- "objective": "length" for short paths, "vias" for few or no unnecessary vias, "minimal" for little change to the layout, null when no wish is stated. A maximum is a limit, not an objective.
+- "max_added_vias" and "max_added_length_mm": the stated maximum. Zero when no extra via is allowed. Otherwise null.
+Answer with one JSON object and nothing else."""
 
 
 def facts(scene, text=None):
@@ -69,35 +58,66 @@ def facts(scene, text=None):
         nets_that_must_be_repaired_anyway=sorted(set(scene.get("open_nets", [])) | set(found.get("nets", []))))
 
 
-SHAPE = dict(type="object", additionalProperties=False,
-             required=["editable", "protected", "parts", "objective", "max_added_vias", "max_added_length_mm", "questions"],
-             properties=dict(
-                 editable=dict(type="array", items=dict(type="string")),
-                 protected=dict(type="array", items=dict(type="string")),
-                 parts=dict(type="array", items=dict(type="string")),
-                 objective=dict(enum=[*GOALS, None]),
-                 max_added_vias=dict(type=["integer", "null"]),
-                 max_added_length_mm=dict(type=["number", "null"]),
-                 questions=dict(type="array", items=dict(
-                     type="object", additionalProperties=False, required=["kind", "term", "question"],
-                     properties=dict(kind=dict(enum=list(DOUBTS)), term=dict(type="string"),
-                                     question=dict(type="string"))))))
-# Sent first. The answer is held to the draft shape and the model skips its reasoning pass.
-# A server that rejects these options gets the plain request instead.
-STRICT = dict(response_format=dict(type="json_schema", json_schema=dict(name="draft", strict=True, schema=SHAPE)),
-              chat_template_kwargs=dict(enable_thinking=False))
+ROLES = ("reroute", "keep", "mentioned", "unclear")
+
+
+def labels(text, scene):
+    """Every name in the request, in the order it appears, with what it is."""
+    found = facts(scene, text)
+    names = [("net", n) for n in found["nets_named_in_the_request"]] + [
+        ("component", c) for c in found["components_named_in_the_request"]]
+    return {f"{kind} {name}": (kind, name) for kind, name in sorted(names, key=lambda item: (text.find(item[1]), item[0]))}
+
+
+def shape(names):
+    """The answer must give a role for each name, so none can be skipped or invented."""
+    role = dict(type="object", additionalProperties=False, required=["words", "role"],
+                properties=dict(words=dict(type="string", maxLength=90), role=dict(enum=list(ROLES))))
+    rest = dict(task=dict(enum=["reroute", "other"]), missing=dict(type=["string", "null"]),
+                objective=dict(enum=[*GOALS, None]), max_added_vias=dict(type=["integer", "null"]),
+                max_added_length_mm=dict(type=["number", "null"]))
+    listed = dict(type="object", additionalProperties=False, required=list(names), properties={n: role for n in names})
+    return dict(type="object", additionalProperties=False, required=["names", *rest], properties=dict(names=listed, **rest))
+
+
+def strict(names):
+    """Sent first. The answer is held to the shape above and the model skips its reasoning pass.
+    A server that rejects these options gets the plain request instead."""
+    return dict(response_format=dict(type="json_schema", json_schema=dict(name="roles", strict=True, schema=shape(names))),
+                chat_template_kwargs=dict(enable_thinking=False))
+
+
+def as_draft(answer, names, scene):
+    """Turn roles into the draft that ``resolve`` checks."""
+    draft = dict(editable=[], protected=[], parts=[], questions=[], task=answer.get("task"),
+                 **{k: answer.get(k) for k in ("objective", "max_added_vias", "max_added_length_mm")})
+    given = answer.get("names")
+    for label, (kind, name) in names.items():
+        item = given.get(label) if isinstance(given, dict) else None
+        role = item.get("role") if isinstance(item, dict) else None
+        if role == "reroute":
+            draft["editable" if kind == "net" else "parts"].append(name)
+        elif role == "keep":
+            draft["protected"] += [name] if kind == "net" else sorted({p[2] for p in scene["pads"] if p[0] == name and p[2]})
+        elif role != "mentioned":
+            draft["questions"].append(dict(kind="contradiction", term=name, question=f"Should {name} change or stay?"))
+    if answer.get("missing"):
+        draft["questions"].append(dict(kind="unknown_name", term=str(answer["missing"]),
+                                       question=f"Which nets are meant by “{str(answer['missing'])[:80]}”?"))
+    return draft
 
 
 def ask(text, scene, endpoint, model=None, key=None, timeout=None):
-    """One chat completion against an OpenAI-compatible endpoint. Returns the model's JSON object.
+    """One chat completion against an OpenAI-compatible endpoint. Returns a draft for ``resolve``.
 
     ROUTE_LLM_TIMEOUT sets the wait in seconds. ROUTE_LLM_EXTRA holds a JSON object merged into
     the request and replaces the default options above.
     """
+    names = labels(text, scene)
     timeout = timeout or float(os.environ.get("ROUTE_LLM_TIMEOUT", 300))
     body = dict(temperature=0, max_tokens=1500, messages=[
         dict(role="system", content=SYSTEM),
-        dict(role="user", content="Board facts:\n" + json.dumps(facts(scene, text)) + "\n\nRequest:\n" + text)])
+        dict(role="user", content="Names found, in order: " + (", ".join(names) or "none") + "\n\nRequest:\n" + text)])
     if model:
         body["model"] = model
     chosen = os.environ.get("ROUTE_LLM_EXTRA")
@@ -105,7 +125,7 @@ def ask(text, scene, endpoint, model=None, key=None, timeout=None):
     if key:
         headers["Authorization"] = "Bearer " + key
     answer = None
-    for extra in ([json.loads(chosen)] if chosen else [STRICT, {}]):
+    for extra in ([json.loads(chosen)] if chosen else [strict(names), {}]):
         call = http.Request(endpoint.rstrip("/") + "/chat/completions", json.dumps({**body, **extra}).encode(), headers)
         try:
             with http.urlopen(call, timeout=timeout) as reply:
@@ -119,14 +139,14 @@ def ask(text, scene, endpoint, model=None, key=None, timeout=None):
             raise ValueError("The language model did not answer. Select the nets by hand. " + str(exc)[:120]) from None
     match = re.search(r"\{.*\}", answer or "", re.S)
     try:
-        return json.loads(match[0])
-    except (TypeError, ValueError):
+        return as_draft(json.loads(match[0]), names, scene)
+    except (TypeError, ValueError, AttributeError):
         raise ValueError("The language model answered without a usable draft. Select the nets by hand.") from None
 
 
 def mentions(text, name):
     """True when the request contains this exact name, not as part of a longer one."""
-    return re.search(rf"(?<![{WORD}/+\-]){re.escape(name)}(?![{WORD}+\-])", text) is not None
+    return re.search(rf"(?<![{WORD}/+\-]){re.escape(name)}(?![{WORD}+\-]|/\w)", text) is not None
 
 
 def resolve(text, draft, scene):
@@ -190,6 +210,13 @@ def resolve(text, draft, scene):
         if counts.get(ref) != 1:
             problems.append(f"There is no single component named {ref}.")
     named = [ref for ref in named if counts.get(ref) == 1 and mentions(text, ref)]
+    # Words that look like names and match nothing on the board. Better to ask than to skip one.
+    for word in dict.fromkeys(re.findall(r"(?<![\w/+\-.])[/+\-]?[A-Za-z0-9_][\w/+\-]*\w", text)):
+        if (re.search(r"[A-Za-z]", word) and re.search(r"[\d_/]", word) and word not in nets and word not in counts
+                and not re.fullmatch(r"\d+(?:\.\d+)?(?:mm|mils?|um|in|x|nd|rd|th|st|k|v|a)?", word, re.I)
+                and not any(word.lower() == n.lower() for n in nets) and not any(word in p for p in problems)):
+            close = get_close_matches(word, sorted(nets), 3, 0.6)
+            problems.append(f"Nothing on this board is named {word}." + (" Closest: " + ", ".join(close) + "." if close else ""))
     # A name spelled in another case is a different name to KiCad. Never correct it silently.
     for name in sorted(nets):
         loose = re.search(rf"(?<![{WORD}/+\-]){re.escape(name)}(?![{WORD}+\-])", text, re.I)
@@ -242,13 +269,14 @@ def resolve(text, draft, scene):
         if value is None:
             continue
         spelled = [f"{value:g}"] + ([COUNTS[int(value)]] if value == int(value) and value < len(COUNTS) else [])
-        if value == 0:
-            spelled += ["no", "without", "not", "none"]
-        if any(re.search(rf"(?<![\w.]){re.escape(word)}(?![\w]|\.\d)", text, re.I) for word in spelled):
+        # "No vias" and "without adding any vias" mean zero. A "not" elsewhere in the request does not.
+        unit = r"vias?\b" if key == "vias" else r"(?:track|trace|length|longer|mm)\b"
+        none = value == 0 and re.search(rf"(?:\b(?:no|zero|without|not|none|single)\b|n't)[^.;,]{{0,30}}?\b{unit}", text, re.I)
+        if none or any(re.search(rf"(?<![\w.]){re.escape(word)}(?![\w]|\.\d)", text, re.I) for word in spelled):
             limits[key] = value
         else:
             notes.append(f"Dropped a limit of {value:g}. The request does not state that number.")
-    if not problems and not re.search(ASKS, text, re.I):
+    if not problems and (draft.get("task") == "other" or draft.get("task") is None and not re.search(ASKS, text, re.I)):
         problems.append("The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, "
                         "add parts or change the netlist.")
     if not problems and not any("request" in item["because"] for item in scope):
