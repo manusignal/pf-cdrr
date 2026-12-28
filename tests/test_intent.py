@@ -73,11 +73,13 @@ class ResolveTest(unittest.TestCase):
                 ("Reroute SIG, shortest routing.", "objective", "length", "length"),
                 ("Reroute SIG with the fewest vias.", "objective", "vias", "vias"),
                 ("Reroute SIG. Don't touch GND.", "objective", "minimal", None),
+                ("R1 shifted a little. Reroute SIG.", "objective", "minimal", None),
                 ("Reroute SIG with the fewest vias.", "objective", "length", None)):
             self.assertEqual(self.check(text, editable=["SIG"], **{field: value})["objective"], kept, text)
         for text, fields, kept in (
                 ("Reroute SIG. At most two new vias.", dict(max_added_vias=2), {"vias": 2}),
                 ("Reroute SIG. Add no vias.", dict(max_added_vias=0), {"vias": 0}),
+                ("Reroute SIG without adding any vias.", dict(max_added_vias=0), {"vias": 0}),
                 ("Reroute SIG. Up to 2.5 mm more track.", dict(max_added_length_mm=2.5), {"length_mm": 2.5}),
                 ("Reroute SIG. Up to 2.5 mm more track.", dict(max_added_length_mm=2), {}),
                 ("Reroute SIG on layer 2.", dict(max_added_vias=12), {})):
@@ -118,7 +120,7 @@ class ResolveTest(unittest.TestCase):
         big.update(nets=sorted(big["nets"] + more), pads=big["pads"] + [pad(n) for n in more])
         got = intent.resolve("Reroute the nets on U1.", model(editable=more, parts=["U1"]), big)
         self.assertEqual(got["problems"], ["U1 connects 12 nets. Name the nets to reroute."])
-        got = intent.resolve("Reroute N1 and N2 on U1.", model(editable=["N1", "N2"], parts=["U1"]), big)
+        got = intent.resolve("Reroute N1 and N2 on U1.", model(editable=["N1", "N2"]), big)
         self.assertEqual(set(self.scope(got)), {"N1", "N2", "CLK"})
 
     def test_only_questions_about_words_in_the_request_hold_a_draft(self):
@@ -143,9 +145,24 @@ class ResolveTest(unittest.TestCase):
                     model(max_added_length_mm="5")):
             self.assertFalse(intent.resolve("Reroute SIG.", bad, layout())["ready"], bad)
 
+    def test_code_finds_the_names_and_looks_up_the_nets(self):
+        told = intent.facts(layout(), "I moved R1. Keep GND. Look at SIG_N.")
+        self.assertEqual((told["nets_named_in_the_request"], told["components_named_in_the_request"]), (["GND", "SIG_N"], ["R1"]))
+        # The model names the component only. Its nets come from the board, minus the protected one.
+        got = self.check("I moved R1. Reroute it but keep SIG.", parts=["R1"], protected=["SIG"])
+        self.assertEqual(self.scope(got)["VCC"], "connects to R1, named in the request")
+        self.assertNotIn("SIG", self.scope(got))
+        # A component the request does not mention brings in nothing.
+        self.assertEqual(set(self.scope(self.check("Reroute GND.", editable=["GND"], parts=["R1"]))), {"GND", "CLK"})
+
+    def test_a_limit_is_not_a_preference(self):
+        got = self.check("Reroute SIG, at most 2 new vias.", editable=["SIG"], objective="vias", max_added_vias=2)
+        self.assertEqual((got["objective"], got["limits"]), (None, {"vias": 2}))
+        self.assertEqual(self.check("Reroute SIG with as few vias as possible.", editable=["SIG"], objective="vias")["objective"], "vias")
+
     def test_the_model_sees_names_only(self):
         told = json.dumps(intent.facts(layout()))
-        self.assertIn('"R1": ["SIG", "VCC"]', told)
+        self.assertIn('"R1"', told)
         self.assertNotIn("tracks", told)
         self.assertNotIn("outlines", told)
 

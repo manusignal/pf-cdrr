@@ -13,8 +13,8 @@ from urllib.error import HTTPError, URLError
 
 GOALS = ("minimal", "length", "vias")
 # Words that must appear in a request before a preference is taken from it.
-SIGNS = dict(minimal=r"minim|disrupt|disturb|least|little|few\w* (net|change)",
-             length=r"short|length", vias=r"\bvias?\b")
+SIGNS = dict(minimal=r"minim|disrupt|disturb|least|as little|little (change|impact)|few\w* (net|change)",
+             length=r"short|length", vias=r"(few|least|less|minimi[sz]|reduc|avoid)\w*\s+(\w+\s+){0,2}vias?\b")
 COUNTS = "zero one two three four five six seven eight nine ten eleven twelve".split()
 # The only things a model may hold a draft up for.
 DOUBTS = ("unknown_name", "ambiguous_name", "contradiction")
@@ -25,12 +25,12 @@ PART_NETS = 8
 TEXT_LIMIT = 2000
 WORD = r"A-Za-z0-9_"
 
-SYSTEM = """You prepare a routing repair request for a PCB review tool. You never route anything.
-Read the engineer's request and the board facts, then answer with one JSON object and nothing else:
+SYSTEM = """You sort the names in an engineer's routing request for a PCB review tool. You never route anything.
+You get the request and the net and component names that software found in it. Decide what the engineer wants done with each, then answer with one JSON object and nothing else:
 {
-  "editable": [exact net names the engineer allows to be rerouted],
-  "protected": [exact net names the engineer says must not change],
-  "parts": [reference designators the request is about],
+  "editable": [nets the engineer wants rerouted],
+  "protected": [nets the engineer says must not change],
+  "parts": [components whose connections the engineer wants rerouted],
   "objective": "minimal" | "length" | "vias" | null,
   "max_added_vias": integer or null,
   "max_added_length_mm": number or null,
@@ -39,29 +39,34 @@ Read the engineer's request and the board facts, then answer with one JSON objec
                  "question": one short question}]
 }
 Rules:
-- Use only net names and reference designators that appear in the board facts, spelled exactly.
-- Include a net in "editable" only when the request names it or names a component it connects to.
-- "objective" is "minimal" for least disruption, "length" for shortest routing, "vias" for fewest vias. Use null when the request states no preference.
-- When a name in the request matches no net or several nets, do not guess. Ask in "questions".
-- When the request contradicts itself, ask in "questions".
-- Ask only about which nets or components are meant, or about a contradiction. Never ask about objectives, limits, rule values or reasons. Leave those null when the request does not state them.
-- A component named in the request stands for every net on it. Never ask which of its nets are meant.
-- A sentence about something already done, such as "I moved D1", is background. It is not unclear.
-- Leave limits null unless the request gives a number."""
+- Use only the names listed, spelled exactly. Put nets under "editable" or "protected" and components under "parts".
+- List a component under "parts" when the engineer moved, replaced or changed it and wants it reconnected, or asks to reroute its nets. Do not look up its nets. Software does that.
+- When the request names both nets and a component only to say where they are, list the nets and not the component.
+- "objective" is "minimal" for least disruption, "length" for shortest routing, "vias" for fewest vias. A maximum number of vias or millimeters is a limit, not an objective. Use null when no preference is stated.
+- A limit needs a number, or words such as "without adding any vias", which mean 0.
+- When the request asks to reroute something whose name is not listed, ask with "unknown_name". Do not guess.
+- When the request names a group of signals instead of nets, ask with "ambiguous_name".
+- When the same net must both change and stay, ask with "contradiction".
+- Ask about nothing else."""
 
 
-def facts(scene):
-    """What the model is told about the board. Names only, no geometry."""
+def facts(scene, text=None):
+    """What the model is told. Names only, no geometry.
+
+    Code finds the names the request uses, so the model never has to search a long board.
+    It is left with the part that needs language: what the engineer wants done with each.
+    """
     parts = {}
     for pad in scene["pads"]:
         if pad[0] and pad[2]:
             parts.setdefault(pad[0], set()).add(pad[2])
     found = scene.get("native") or {}
+    seen = (lambda name: True) if text is None else (lambda name: mentions(text, name))
     return dict(
-        nets=scene["nets"], locked_nets=scene["locked"],
-        nets_with_open_connection_or_short=sorted(set(scene.get("open_nets", [])) | set(found.get("nets", []))),
-        nets_with_track_in_drc_violation=found.get("suggested", []),
-        components={ref: sorted(nets) for ref, nets in sorted(parts.items())})
+        nets_named_in_the_request=[n for n in scene["nets"] if seen(n)],
+        components_named_in_the_request=[ref for ref in sorted(parts) if seen(ref)],
+        locked_nets=[n for n in scene["locked"] if seen(n)],
+        nets_that_must_be_repaired_anyway=sorted(set(scene.get("open_nets", [])) | set(found.get("nets", []))))
 
 
 SHAPE = dict(type="object", additionalProperties=False,
@@ -92,7 +97,7 @@ def ask(text, scene, endpoint, model=None, key=None, timeout=None):
     timeout = timeout or float(os.environ.get("ROUTE_LLM_TIMEOUT", 300))
     body = dict(temperature=0, max_tokens=1500, messages=[
         dict(role="system", content=SYSTEM),
-        dict(role="user", content="Board facts:\n" + json.dumps(facts(scene)) + "\n\nRequest:\n" + text)])
+        dict(role="user", content="Board facts:\n" + json.dumps(facts(scene, text)) + "\n\nRequest:\n" + text)])
     if model:
         body["model"] = model
     chosen = os.environ.get("ROUTE_LLM_EXTRA")
@@ -193,22 +198,24 @@ def resolve(text, draft, scene):
     for name in sorted(set(editable) & set(protected)):
         problems.append(f"{name} is listed both as editable and as protected.")
 
+    # The model says which components are meant. Code looks up their nets, so none is missed.
+    whole = {}
+    for ref in named:
+        joined = parts.get(ref, set()) - {""}
+        if len(joined) > PART_NETS:
+            problems.append(f"{ref} connects {len(joined)} nets. Name the nets to reroute.")
+        else:
+            whole.update({name: ref for name in sorted(joined - set(protected))})
     scope = []
-    for name in editable:
+    for name in list(dict.fromkeys(editable + list(whole))):
         if name not in nets or name in protected:
             continue
         if name in locked:
             problems.append(f"{name} has locked copper and cannot be rerouted.")
         elif mentions(text, name):
             scope.append(dict(net=name, because="named in the request"))
-        elif any(name in parts[ref] for ref in named):
-            ref = next(ref for ref in named if name in parts[ref])
-            if len(parts[ref] - {""}) > PART_NETS:
-                wide = f"{ref} connects {len(parts[ref] - {''})} nets. Name the nets to reroute."
-                if wide not in problems:
-                    problems.append(wide)
-            else:
-                scope.append(dict(net=name, because=f"connects to {ref}, named in the request"))
+        elif name in whole:
+            scope.append(dict(net=name, because=f"connects to {whole[name]}, named in the request"))
         else:
             # The model reached beyond the words of the request. Leave it out and say so.
             notes.append(f"Left out {name}. The request names neither it nor a component on it.")
@@ -236,7 +243,7 @@ def resolve(text, draft, scene):
             continue
         spelled = [f"{value:g}"] + ([COUNTS[int(value)]] if value == int(value) and value < len(COUNTS) else [])
         if value == 0:
-            spelled.append("no")
+            spelled += ["no", "without", "not", "none"]
         if any(re.search(rf"(?<![\w.]){re.escape(word)}(?![\w]|\.\d)", text, re.I) for word in spelled):
             limits[key] = value
         else:
