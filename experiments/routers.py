@@ -10,6 +10,8 @@ single       The same engine with guidance, conflict search and restarts switche
 freerouting  Freerouting 2.6 on a Specctra export. Copper outside the repair is protected,
              and so is the good copper kept on broken nets. Its output gets the same
              track cleanup as ours. Set FREEROUTING_JAVA and FREEROUTING_JAR.
+             FREEROUTING_EDGE=1 also pulls the outline in by the board's copper to edge rule,
+             which KiCad's export leaves out.
 """
 import os
 from pathlib import Path
@@ -37,6 +39,24 @@ fixed = set({sorted(locked)!r})
 for t in b.GetTracks():
     t.SetLocked({bool(keep)!r} or t.GetNetname() in fixed)
 pcbnew.SaveBoard({str(copy)!r}, b)
+if {bool(os.environ.get("FREEROUTING_EDGE"))!r}:
+    # The export carries no copper to edge distance. Pull the outline in, on the exported copy only.
+    setup, shape = b.GetDesignSettings(), pcbnew.SHAPE_POLY_SET()
+    gap = setup.m_CopperEdgeClearance - setup.m_NetSettings.GetDefaultNetclass().GetClearance() + 1000
+    if gap > 0 and b.GetBoardPolygonOutlines(shape) and shape.OutlineCount():
+        shape.Inflate(-int(gap), pcbnew.CORNER_STRATEGY_CHAMFER_ALL_CORNERS, 5000)
+        old = [d for d in b.GetDrawings() if d.GetLayer() == pcbnew.Edge_Cuts]
+        old += [d for f in b.GetFootprints() for d in f.GraphicalItems() if d.GetLayer() == pcbnew.Edge_Cuts]
+        for d in old:
+            d.SetLayer(pcbnew.Dwgs_User)
+        for i in range(shape.OutlineCount()):
+            for ring in [shape.Outline(i)] + [shape.Hole(i, j) for j in range(shape.HoleCount(i))]:
+                n = ring.PointCount()
+                for k in range(n):
+                    line = pcbnew.PCB_SHAPE(b, pcbnew.SHAPE_T_SEGMENT)
+                    line.SetLayer(pcbnew.Edge_Cuts); line.SetWidth(1000)
+                    line.SetStart(pcbnew.VECTOR2I(ring.CPoint(k))); line.SetEnd(pcbnew.VECTOR2I(ring.CPoint((k + 1) % n)))
+                    b.Add(line)
 if not pcbnew.ExportSpecctraDSN(b, {str(dsn)!r}):
     raise RuntimeError("Could not export the board for Freerouting.")
 print(json.dumps(True))
