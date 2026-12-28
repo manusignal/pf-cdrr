@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import tempfile
 import specctra_eco as eco
+import board_v9
 import hints
 import native
 
@@ -349,6 +350,31 @@ def objections(before, after):
     if extra > 0 or after["drc"]["connectivity"] != 1:
         kinds["router_evaluator"] = max(extra, 1)
     return dict(kinds)
+
+
+def difference(before, after):
+    """Tracks and vias to remove, by identifier, and to add, to turn one board file into the other."""
+    sides = []
+    for data in (before, after):
+        root = board_v9.parse(data.decode())
+        table = {n[1]: n[2] for n in root[1:] if isinstance(n, list) and n[0] == "net" and len(n) == 3}
+        items = {}
+        for node in root[1:]:
+            if isinstance(node, list) and node[0] in ("segment", "via"):
+                get = lambda name: (board_v9.child(node, name) or [None])[1:]
+                net = get("net")[0]
+                text = table.get(net, net if net.startswith('"') else f'"{net}"')
+                nm = lambda values: [round(float(v) * NM) for v in values[:2]]
+                uid = get("uuid")[0].strip('"')
+                name = json.loads(text)
+                items[uid] = (dict(net=name, layer=get("layer")[0].strip('"'), width=nm(get("width"))[0],
+                                   start=nm(get("start")), end=nm(get("end"))) if node[0] == "segment" else
+                              dict(net=name, at=nm(get("at")), size=nm(get("size"))[0], drill=nm(get("drill"))[0]))
+        sides.append(items)
+    old, new = sides
+    added = [new[uid] for uid in new if uid not in old or new[uid] != old[uid]]
+    return dict(remove=[uid for uid in old if uid not in new or new[uid] != old[uid]],
+                tracks=[item for item in added if "start" in item], vias=[item for item in added if "at" in item])
 
 
 def verified(scene, audit, before=None, names=()):

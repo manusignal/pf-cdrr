@@ -2,6 +2,10 @@
 
 Compare up to three verified KiCad repairs, inspect the copper diff and choose which revision to keep. See the [product queue](QUEUE.md) for planned work. The working board lives in a local SQLite database. Importing, generating, approving and rolling back never write to the source project. Writing a revision into the project is a separate, confirmed step.
 
+## Use it from KiCad
+
+A self-contained folder and a button for the KiCad 9 and 10 PCB editor are described in [packaging](../packaging/README.md). Set `ROUTE_KICAD_APP` to a KiCad.app to use that KiCad for everything except routing.
+
 ## Start a workspace
 
 Set up [the native build and PCBWorld KiCad environment](../experiments/README.md) first. The development setup uses Python 3.12, KiCad 9.0.8 with PCBWorld bindings, and the compiled routing modules. From the repository root, run

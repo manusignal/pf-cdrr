@@ -529,7 +529,7 @@ new ResizeObserver(resize).observe(canvas);
 (async()=>{
   try{
     projects=await api('projects');
-    const p=projects.find(item=>item.id===Number(localStorage.getItem('route.last')))||projects[0];
+    const p=projects.find(item=>item.id===Number(new URLSearchParams(location.search).get('board')||localStorage.getItem('route.last')))||projects[0];
     render(p?await api('board/'+p.id):null);
   }catch(e){render(null);toast(e.message)}
 })();

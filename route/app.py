@@ -115,6 +115,24 @@ class Workspace:
                       sha256={kind: data and native.digest(data) for kind, data in files.items()})
         return self.add(path.name, files["kicad_pcb"], files["kicad_pro"], files["kicad_dru"], source)
 
+    def session(self, location):
+        """What the KiCad button needs. The project for this exact file, and an approved repair not yet on it."""
+        path = str(Path(location).expanduser().resolve()) if isinstance(location, str) else ""
+        with self.db() as db:
+            for p in db.execute("SELECT * FROM project WHERE source IS NOT NULL ORDER BY id DESC").fetchall():
+                source = json.loads(p["source"])
+                if source["path"] != path or self._drift(source):
+                    continue
+                _, head, pending = self._current(db, p["id"])
+                first = db.execute("SELECT id FROM revision WHERE pid=? AND parent IS NULL", (p["id"],)).fetchone()[0]
+                held = source["written"] or first
+                change = None
+                if not pending and head["id"] != held:
+                    disk = db.execute("SELECT pcb FROM revision WHERE id=?", (held,)).fetchone()[0]
+                    change = dict(revision=head["id"], **board.difference(disk, head["pcb"]))
+                return dict(id=p["id"], change=change)
+        return dict(id=self.open(location), change=None)
+
     @staticmethod
     def _drift(source):
         """Name the first project file that differs from what Route last read or wrote."""
@@ -430,6 +448,8 @@ class Handler(BaseHTTPRequestHandler):
                                 base64.b64decode(rules, validate=True) if rules else None)
             elif path == "/api/open":
                 pid = store.open(data.get("path"))
+            elif path == "/api/session":
+                return self.send_data(store.session(data.get("path")))
             elif path == "/api/apply":
                 pid = data["id"]
                 store.apply(pid, data["version"], data["rid"])

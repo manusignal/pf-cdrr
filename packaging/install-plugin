@@ -1,0 +1,17 @@
+#!/bin/sh
+# Add the ManuSignal Route button to the PCB editor of each installed KiCad version.
+set -eu
+here="$(cd "$(dirname "$0")" && pwd)"
+base="${KICAD_DOCUMENTS_HOME:-$HOME/Documents}/KiCad"
+done=0
+for version in 9.0 10.0; do
+  [ -d "$base/$version" ] || continue
+  target="$base/$version/scripting/plugins/manusignal_route"
+  rm -rf "$target"
+  mkdir -p "$target"
+  cp "$here/app/kicad_route_plugin/"*.py "$here/app/kicad_route_plugin/icon.png" "$target/"
+  printf '{"launcher": "%s/route-kicad"}\n' "$here" > "$target/location.json"
+  echo "Installed for KiCad $version. Restart the PCB editor to see the button."
+  done=1
+done
+[ "$done" = 1 ] || { echo "Start KiCad 9 or 10 once, then run this again." >&2; exit 1; }

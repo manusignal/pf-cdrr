@@ -20,6 +20,17 @@ Carried forward, in order of impact on real projects. See the [measured limits](
 - [ ] Detect rule conditions that KiCad accepts and never matches.
 - [ ] Measure router behavior around keepouts on more than one case.
 
+## Install and KiCad button
+
+- [x] Run on the official KiCad 9.0.8 and 10.0.9 applications. Only routing uses the bundled engine.
+- [x] Build a folder without references to the build machine and run it with the development folders blocked.
+- [x] Add a button that opens the board in Route and places an approved repair on the open board.
+- [ ] Rebuild the engine for older macOS versions.
+- [ ] Get a licence answer for distributing the engine.
+- [ ] Sign and notarize the package.
+- [ ] Install it on a second Mac.
+- [ ] Try KiCad 10's demo projects. They have pours, and two have custom rule files, though those two exceed four layers.
+
 ## 3 · Three design partners — in preparation, nobody contacted
 
 The [pilot protocol](PILOT.md) holds the qualification criteria, the agreement, the session steps, the record sheet, the closing questions and a draft first message. `--pilot-report` exports the measured part of each record.
