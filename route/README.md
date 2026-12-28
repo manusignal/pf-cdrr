@@ -99,7 +99,7 @@ Known limits of the KiCad integration, all measured on D3 0520 variants.
 
 Start Route with `--llm-url` pointing at an OpenAI-compatible endpoint, such as a local llama.cpp or Ollama server, and optionally `--llm-model`. Put a key in `ROUTE_LLM_KEY` when the endpoint needs one. **New repair** then accepts a sentence such as "I moved D1. Reroute its nets, keep GND as it is and add at most two vias." The net names and component names of the board are sent to that endpoint, without geometry. With a local endpoint nothing leaves the machine.
 
-[A 65-second recording](../visuals/route_request_to_repair.mp4) shows the whole flow in real time on the demo board. The draft appears after about 4 seconds and the verified repairs after a 20-second search.
+[A 79-second recording](../visuals/route_request_to_repair.mp4) shows the whole flow in real time, with clicks highlighted and captions on the demo board. The draft appears after about 4 seconds and the verified repairs after a 20-second search.
 
 The model only drafts. Code then checks the draft against the board and the words of the request. Use a small instruct model.
 
