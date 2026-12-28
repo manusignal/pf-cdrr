@@ -11,6 +11,8 @@ Restart the PCB editor. **ManuSignal Route** appears under Tools, External Plugi
 
 ## Using the button
 
+[A 93-second video](../visuals/route_kicad_button.mp4) shows it in KiCad 10.0.9. A script pressed the real controls. The 45-second search plays at eight times speed and says so. Everything else is in real time.
+
 1. Save the board and press the button. Route starts if needed and opens the board in the browser. The first start can take a minute.
 2. Choose and approve a repair in the browser.
 3. Press the button again and confirm. The repair is placed on the open board. Refill the zones with B, run the design rules check and save.
