@@ -17,6 +17,8 @@ import time
 from collections import defaultdict
 from pathlib import Path
 
+import board_v9
+
 ROOT = Path(__file__).resolve().parent
 PCBWORLD_ROOT = Path(os.environ.get("PCBWORLD_ROOT", ROOT / "vendor" / "PCBWorld")).resolve()
 PF_CORE_DIR = ROOT / "pf_core"
@@ -31,16 +33,52 @@ def _pcbnew_env() -> dict[str, str]:
     return env
 
 
-def _run_py_isolated(code: str, *, timeout: int = 240) -> dict:
+# Modules that exist only in the routing engine. Every other script needs nothing beyond KiCad.
+ENGINE_MODULES = re.compile(r"^\s*(?:import|from)\s+(?:pf_cdrr|eval|pcb_world)\b", re.M)
+
+
+def kicad_app() -> Path | None:
+    """The user's own KiCad, when ROUTE_KICAD_APP names one. Otherwise the build that carries the engine."""
+    chosen = os.environ.get("ROUTE_KICAD_APP")
+    return Path(chosen) if chosen else None
+
+
+def for_engine(path: Path, *, filled: bool = True) -> Path:
+    """A board the engine can open. A converted copy loses its fills, so the engine computes its own."""
+    copy = board_v9.readable(path)
+    if filled and copy != Path(path) and "(zone" in copy.read_text().replace("( ", "("):
+        _run_py_isolated(f"""
+import json, pcbnew
+board = pcbnew.LoadBoard({str(copy)!r})
+ok = pcbnew.ZONE_FILLER(board).Fill(board.Zones()) and pcbnew.SaveBoard({str(copy)!r}, board)
+print(json.dumps(bool(ok)))
+""", engine=True)
+    return copy
+
+
+def _interpreter(code: str, engine: bool = False) -> tuple[str, dict[str, str]]:
+    """Run plain pcbnew scripts in the user's KiCad and routing scripts in the engine."""
+    app = kicad_app()
+    if app is None or engine or ENGINE_MODULES.search(code):
+        return sys.executable, _pcbnew_env()
+    python = app / "Contents/Frameworks/Python.framework/Versions/Current/bin/python3"
+    if not python.is_file():
+        raise RuntimeError(f"No Python found in {app}. Set ROUTE_KICAD_APP to the KiCad application.")
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("PYTHON", "DYLD_", "CONDA"))}
+    return str(python), env
+
+
+def _run_py_isolated(code: str, *, timeout: int = 240, engine: bool = False) -> dict:
     with tempfile.NamedTemporaryFile("w+", suffix=".json", delete=False) as tf:
         out_json = Path(tf.name)
     try:
         wrapped = f"__OUT_JSON__ = {str(out_json)!r}\n" + code.replace(
             "print(json.dumps(", "open(__OUT_JSON__, 'w').write(json.dumps("
         )
+        python, env = _interpreter(code, engine)
         proc = subprocess.run(
-            [sys.executable, "-c", wrapped],
-            env=_pcbnew_env(),
+            [python, "-c", wrapped],
+            env=env,
             capture_output=True,
             text=True,
             timeout=timeout,
@@ -456,7 +494,7 @@ import json
 from pathlib import Path
 import pf_cdrr
 res = pf_cdrr.solve_standalone(
-    Path({str(work_in)!r}),
+    Path({str(for_engine(work_in, filled=False))!r}),
     Path({str(work_out)!r}),
     project_path=Path({str(eff_project_path)!r}) if {eff_project_path is not None!r} else None,
     time_budget_s={float(time_budget_s)},
@@ -518,7 +556,7 @@ print(json.dumps({{"import_ses_ok": bool(ok)}}))
 import json
 from eval import metrics as eval_metrics
 ev = eval_metrics.evaluate_one(
-    {str(rt_pcb)!r},
+    {str(for_engine(rt_pcb))!r},
     {str(eval_project_path or eff_project_path) if (eval_project_path or eff_project_path) else None!r},
     reward_config_name="pcbworld_reward",
     check_angle=45,

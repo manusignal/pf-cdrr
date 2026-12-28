@@ -1,5 +1,6 @@
 """Read KiCad geometry and compare straight tracks and through vias in integer nanometers."""
 from collections import Counter, defaultdict
+from contextlib import contextmanager
 from math import dist, gcd
 import json
 from pathlib import Path
@@ -22,7 +23,11 @@ layers = list(board.GetEnabledLayers().CuStack())
 if len(layers) not in (2, 4):
     raise ValueError("This preview supports two or four copper layers.")
 poly = k.SHAPE_POLY_SET()
-if not board.GetBoardPolygonOutlines(poly) or not poly.OutlineCount():
+try:
+    closed = board.GetBoardPolygonOutlines(poly)
+except TypeError:
+    closed = board.GetBoardPolygonOutlines(poly, False)  # KiCad 10 asks whether to infer a missing outline
+if not closed or not poly.OutlineCount():
     raise ValueError("The board needs a closed Edge.Cuts outline.")
 def xy(v):
     return [v.x, v.y]
@@ -87,9 +92,22 @@ print(json.dumps(dict(outlines=outlines, parts=sorted(parts), pads=sorted(pads),
     return {**layout, **copper}
 
 
+@contextmanager
+def project_kept(target):
+    """KiCad 10 rewrites the project file whenever a script saves a board. Put ours back."""
+    project = Path(target).with_suffix(".kicad_pro")
+    data = project.read_bytes() if project.is_file() else None
+    try:
+        yield
+    finally:
+        if data is not None:
+            project.write_bytes(data)
+
+
 def refill(source, target, strip=False):
     """Recompute every copper pour, or clear the fills for the router."""
-    eco._run_py_isolated(f"""
+    with project_kept(target):
+        eco._run_py_isolated(f"""
 import json, pcbnew as k
 board = k.LoadBoard({str(source)!r})
 if {strip!r}:
@@ -111,7 +129,8 @@ def guard(source, target, nets, clearance):
     router keeps clear of it and the stand-in never reaches the review board, because only
     copper on the editable nets is taken from the router's result.
     """
-    return eco._run_py_isolated(f"""
+    with project_kept(target):
+        return eco._run_py_isolated(f"""
 import json, math, pcbnew as k
 board = k.LoadBoard({str(source)!r})
 layers = set(int(l) for l in board.GetEnabledLayers().CuStack())
@@ -200,6 +219,7 @@ def native_check(pcb, pro, dru=None):
 
 
 def evaluate(path, project):
+    path = eco.for_engine(path)
     return eco._run_py_isolated(f"""
 import json
 from eval.metrics import evaluate_one
@@ -296,6 +316,7 @@ def prepare(pcb, pro, dru=None):
         scene = inspect(path)
         scene["open_nets"] = []
         if scene["drc"]["connectivity"] < 1:
+            path = eco.for_engine(path)
             scene["open_nets"] = eco._run_py_isolated(f"""
 import json
 from pcb_world.engine.kicad_engine import KiCadEngine
@@ -414,7 +435,8 @@ def repair(pcb, pro, before, names, goal="balanced", dru=None, spokes=False, mas
             key: [row for row in proposal[key] if row[0] in editable]
             for key in ("tracks", "vias")
         }))
-        eco._run_py_isolated(f"""
+        with project_kept(final):
+            eco._run_py_isolated(f"""
 import collections, json, pcbnew as k
 with open({str(transfer)!r}) as stream:
     selected = json.load(stream)
@@ -522,7 +544,8 @@ def move_part(pcb, pro, part, shift, dru=None):
     """Return the board with one uniquely named component shifted by (dx, dy) mm and pours refilled."""
     with tempfile.TemporaryDirectory() as d:
         path = stage(d, "move", pcb, pro, dru)
-        eco._run_py_isolated(f"""
+        with project_kept(path):
+            eco._run_py_isolated(f"""
 import json, pcbnew as k
 b = k.LoadBoard({str(path)!r})
 moved = [f for f in b.GetFootprints() if f.GetReference() == {part!r}]

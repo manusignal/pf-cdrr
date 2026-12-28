@@ -26,10 +26,13 @@ def digest(data):
 
 def run(board):
     """Counted errors for one board. KiCad reads the sibling project and rule file."""
-    cli = Path(os.environ.get("KICAD_CLI", APP / "MacOS/kicad-cli"))
+    app = eco.kicad_app()
+    home = app / "Contents" if app else APP
+    cli = Path(os.environ.get("KICAD_CLI", home / "MacOS/kicad-cli"))
     if not cli.is_file():
         raise RuleError("KiCad command line DRC is unavailable. No result can be trusted.")
-    env = {**os.environ, "DYLD_LIBRARY_PATH": str(APP / "Frameworks")}
+    # KiCad's own application finds its libraries. Only the unpackaged engine build needs the hint.
+    env = dict(os.environ) if app else {**os.environ, "DYLD_LIBRARY_PATH": str(APP / "Frameworks")}
     out = board.with_suffix(".drc.json")
     proc = subprocess.run(
         [str(cli), "pcb", "drc", "--format", "json", "--severity-error", "--all-track-errors",
