@@ -148,6 +148,18 @@ On PCBench the result by size is 332 of 344 under 100 pads, 356 of 409 from 100 
 
 A [separate check](../results/eco_pcbench_v2_audit.json) of 20 repaired boards drawn at random found no open connection, no new violation and identical protected copper in all 47 candidates. On three of the boards the move had left a loose track end on a net that stayed connected. ManuRouter neither selected that net nor mentioned it.
 
+### Against other routers
+
+The same 973 moves, with only the routing step replaced. Everything else is ManuRouter's: which copper is removed, the retries, the fallback to whole nets, the KiCad checks and the acceptance rule.
+
+| Router | Repaired | Median removed track, on 697 boards all three repaired |
+|---|---:|---:|
+| ManuRouter | 817 of 973 (84.0%) | 8.9 mm |
+| The same engine with guidance, conflict search and restarts off | 773 of 973 (79.4%) | 9.4 mm |
+| Freerouting 2.6.0, best of two tries | 735 of 973 (75.5%) | 11.7 mm |
+
+The conflict search repaired 46 boards the plain pass did not, and lost 2. Freerouting repaired 13 that ManuRouter did not, and missed 95 that it did. It also used fewer vias. It received the edge rule that KiCad's export leaves out, exact joints with existing track and the same cleanup. Before those corrections it did visibly worse. Our router was developed on these boards and Freerouting was not. `experiments/routers.py` holds the adapters and [the comparison](../results/eco_router_comparison.json) every result.
+
 ## Pilot records
 
 `./route.sh --workspace /private/dir --pilot-report` prints counts and times for every review in a workspace, with no names, paths or geometry. See the [pilot protocol](PILOT.md).
