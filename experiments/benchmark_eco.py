@@ -166,23 +166,30 @@ def main():
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--router", choices=["ours", "single", "freerouting"], default="ours")
+    ap.add_argument("--only", type=Path, help="Text file with one board name per line")
     ap.add_argument("--timeout", type=int, default=1200)
     ap.add_argument("--one", nargs=2, metavar=("NAME", "PATH"), help=argparse.SUPPRESS)
     args = ap.parse_args()
     if args.one:
+        sys.path.insert(0, str(ROOT / "experiments"))
+        import routers
+        routers.use(args.router)
         print("RESULT " + json.dumps(one(args.one[0], Path(args.one[1]))))
         return
     args.out.mkdir(parents=True, exist_ok=True)
     log = args.out / "boards.jsonl"
     rows = [json.loads(line) for line in log.read_text().splitlines()] if log.is_file() else []
     finished = {r["board"] for r in rows}
-    todo = [(n, p) for n, p in discover(args.boards).items() if n not in finished][:args.limit]
+    wanted = set(args.only.read_text().splitlines()) if args.only else None
+    todo = [(n, p) for n, p in discover(args.boards).items()
+            if n not in finished and (wanted is None or n in wanted)][:args.limit]
 
     def run(item):
         name, path = item
         began = time.monotonic()
         try:
-            proc = subprocess.run([sys.executable, "-B", __file__, "--out", str(args.out), "--one", name, str(path)],
+            proc = subprocess.run([sys.executable, "-B", __file__, "--out", str(args.out), "--router", args.router, "--one", name, str(path)],
                                   capture_output=True, text=True, timeout=args.timeout)
             line = next((l for l in proc.stdout.splitlines() if l.startswith("RESULT ")), None)
             row = json.loads(line[7:]) if line else dict(
