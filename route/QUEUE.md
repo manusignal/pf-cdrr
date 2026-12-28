@@ -64,7 +64,10 @@ The [pilot protocol](PILOT.md) holds the qualification criteria, the agreement, 
 - [x] Test unknown nets, conflicting constraints, ambiguous instructions and attempted scope expansion. Covered with stand-in model answers.
 - [x] Score a real model on `experiments/eval_intent.py`. A local Qwen3.5 9B passed 15 of 16 requests it was run on once, at a median of 3.6 seconds per draft, and all 31 of the requests used while building.
 - [x] Bring a draft under ten seconds.
-- [ ] Score a model on requests written by someone else, and on more than one board.
+- [x] Score a model on many boards. 190 of 208 on wording used once, against 87 for a control without a model.
+- [ ] Score it on requests written by someone else. Tune a model only if real requests show errors that the design cannot fix.
+- [ ] Refuse "Connect A to B", and recognize "direct" as a wish for short tracks.
+- [ ] Let the router follow richer guidance, such as a layer or an area to avoid. The model can only pass on what the router can obey.
 - [x] Stop a small model from blocking a valid request with a question about something ManuRouter does not need. Questions are typed and checked against the request.
 
 **Exit check** — Ambiguous requests cannot modify copper. A reviewer can trace each approved constraint to the original request. Both hold in the tests. Group names such as "the JTAG signals" are not resolved to nets.

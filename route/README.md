@@ -121,15 +121,17 @@ The model only drafts. Code then checks the draft against the board and the word
 
 ManuRouter asks the server to hold the answer to the draft's JSON shape and to skip the model's reasoning pass, and falls back to a plain request when the server rejects those options.
 
-The tests use stand-in answers, including hostile ones. `experiments/eval_intent.py` scores a real model on three batches of labeled requests for the demo board. Qwen3.5 9B at UD-Q4_K_XL through llama.cpp on an M4 Pro with 24 GB:
+**How the work is split.** Code finds the net and component names in the request and looks up the nets on each component. The model gets only those names and gives each one a role: reroute, keep, mentioned or unclear. It must answer for every name and quote the words it relied on. It never searches the board, so board size does not matter to it.
 
-| Batch | Passed | Wider scope than asked | Median per draft |
-|---|---:|---:|---:|
-| First, 17 requests, used while building | 17 of 17 | 0 | 3.3 s |
-| Second, 14 requests, used for the last fixes | 14 of 14 | 0 | 2.6 s |
-| Third, 16 requests, run once | 15 of 16 | 0 | 3.6 s |
+`experiments/bench_intent.py` builds requests on PCBench boards, one board per request, so the right answer is known. An untuned Qwen3.5 9B at UD-Q4_K_XL on an M4 Pro, against a control that uses name matching and cue words only:
 
-The third batch was written before the last two checks were added, with its contents known, and nothing was changed after its result. Its one miss read "keep the disruption small" as a wish for short tracks, which the stated-preference check dropped, leaving no preference. All requests were written by the developer for one board. Two larger models, Qwen4 35B and Muse-Glimmer 30B, took 42 and 66 seconds per draft on the first batch. See [the runs](../results/intent_eval_local_models.json).
+| Set | Rules, no model | Model |
+|---|---:|---:|
+| First wording, used while building | 213 of 222 | 219 of 222 |
+| Fresh wording, used for the redesign | 80 of 208 | 203 of 208 |
+| Last wording, used once | 87 of 208 | 190 of 208 |
+
+A draft took a median of 3.6 seconds. In the last set no net the engineer wanted kept was offered for rerouting. All 8 requests of the form "Connect A to B", which asks for a netlist change, were wrongly accepted, and all 8 with "the most direct route" lost that preference. The wordings are the developer's own, 26 in the last set, and not real change notes. Before the redesign the model swapped "reroute" and "keep" in some requests, which is why a person confirms the list. See [the runs](../results/intent_many_boards.json).
 
 ## Engineering change benchmark
 
