@@ -182,6 +182,9 @@ class ResolveTest(unittest.TestCase):
         for text in ("Reroute SIG by 2mm, max 3 vias.", "Turned R1 by 90 degrees. Reroute SIG for the 2nd time."):
             self.assertTrue(self.check(text, editable=["SIG"])["ready"], text)
         self.assertFalse(intent.mentions("Reroute CLK/Z6.", "CLK"))
+        odd = layout()
+        odd["nets"] = odd["nets"] + ["/USB_D+", "P0.21"]
+        self.assertTrue(intent.resolve("Reroute /USB_D+ and P0.21.", model(editable=["/USB_D+", "P0.21"]), odd)["ready"])
 
     def test_a_limit_is_not_a_preference(self):
         got = self.check("Reroute SIG, at most 2 new vias.", editable=["SIG"], objective="vias", max_added_vias=2)

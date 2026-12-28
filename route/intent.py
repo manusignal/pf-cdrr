@@ -211,7 +211,10 @@ def resolve(text, draft, scene):
             problems.append(f"There is no single component named {ref}.")
     named = [ref for ref in named if counts.get(ref) == 1 and mentions(text, ref)]
     # Words that look like names and match nothing on the board. Better to ask than to skip one.
-    for word in dict.fromkeys(re.findall(r"(?<![\w/+\-.])[/+\-]?[A-Za-z0-9_][\w/+\-]*\w", text)):
+    left = text
+    for name in sorted((n for n in nets | set(counts) if n and mentions(text, n)), key=len, reverse=True):
+        left = left.replace(name, " ")
+    for word in dict.fromkeys(re.findall(r"(?<![\w/+\-.])[/+\-]?[A-Za-z0-9_][\w/+\-]*\w", left)):
         if (re.search(r"[A-Za-z]", word) and re.search(r"[\d_/]", word) and word not in nets and word not in counts
                 and not re.fullmatch(r"\d+(?:\.\d+)?(?:mm|mils?|um|in|x|nd|rd|th|st|k|v|a)?", word, re.I)
                 and not any(word.lower() == n.lower() for n in nets) and not any(word in p for p in problems)):
