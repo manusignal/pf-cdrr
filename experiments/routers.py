@@ -65,6 +65,8 @@ print(json.dumps(True))
                "-jar", os.environ["FREEROUTING_JAR"], "-de", str(dsn), "-do", str(ses), "-mt", "1", "-mp", "100",
                "--gui.enabled=false", "--api_server.enabled=false", f"--router.job_timeout=00:00:{BUDGET}",
                "--usage_and_diagnostic_data.disable_analytics=true"]
+    if os.environ.get("FREEROUTING_FULL_WIDTH"):
+        command.append("--router.automatic_neckdown=false")
     try:
         done = subprocess.run(command, capture_output=True, text=True, timeout=BUDGET + 30, cwd=folder)
     except subprocess.TimeoutExpired:

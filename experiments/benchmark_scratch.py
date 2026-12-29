@@ -2,7 +2,7 @@
 
     python3 experiments/benchmark_scratch.py --set d3b_test --router ours --out DIR [--run 2]
 
-Sets: d3a (99) and d3b_test (141, the split of arXiv:2611.16913), d3c (292), and unseen, the PCBench
+Sets: synthetic (made by the generator of arXiv:2611.16913), d3a (99) and d3b_test (141, the split of arXiv:2611.16913), d3c (292), and unseen, the PCBench
 boards outside D3 whose parts alone break no rule. Each result is scored by PCBWorld's evaluator, then
 audited: parts, pads, outline and rules must equal the input, no human track may remain, and KiCad's
 command line DRC may report no open connection and no error that the bare board did not already have.
@@ -26,6 +26,8 @@ DATA = eco.PCBWORLD_ROOT / "var/datasets"
 
 
 def boards(name, split):
+    if name == "synthetic":
+        return [("%s_%s" % (p.parent.name, p.stem), p) for p in sorted(Path(split).glob("*/board_*.kicad_pcb"))]
     d3 = json.loads((eco.PCBWORLD_ROOT / "configs/datasets/d3.json").read_text())
     tier = dict(d3a="easy", d3c="hard").get(name)
     if tier or name == "d3b_test":
@@ -99,8 +101,8 @@ print(json.dumps(dict(routability=float(r["routability"]), errors=int(r["drv_err
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--set", dest="name", choices=["d3a", "d3b_test", "d3c", "unseen"])
-    ap.add_argument("--split", help="d3_medium_half.json from the CADET repository")
+    ap.add_argument("--set", dest="name", choices=["d3a", "d3b_test", "d3c", "unseen", "synthetic"])
+    ap.add_argument("--split", help="d3_medium_half.json from the CADET repository, or the folder its generator wrote for synthetic")
     ap.add_argument("--router", choices=["ours", "single", "freerouting"], default="ours")
     ap.add_argument("--budget", type=int, default=45)
     ap.add_argument("--workers", type=int, default=8)
@@ -109,7 +111,7 @@ def main():
     ap.add_argument("--one", nargs=3)
     args = ap.parse_args()
     if args.one:
-        print("RESULT " + json.dumps(one(args.one[0], args.one[1], args.router, args.budget, args.one[2] == "unseen")))
+        print("RESULT " + json.dumps(one(args.one[0], args.one[1], args.router, args.budget, args.one[2] in ("unseen", "synthetic"))))
         return
     args.out.parent.mkdir(parents=True, exist_ok=True)
     wanted = set(args.only.read_text().split("\n")) if args.only else None

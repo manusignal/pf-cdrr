@@ -1,0 +1,505 @@
+{"board": "16x12-bits-I2C_I2C_Servo", "router": "freerouting", "bare_errors": 26, "open": 112, "status": "not_eligible"}
+{"board": "1Bitsy_1bitsy", "router": "freerouting", "bare_errors": 38, "open": 160, "status": "not_eligible"}
+{"board": "4-port-usb-hub_4port-usb-hub", "router": "freerouting", "bare_errors": 52, "open": 113, "status": "not_eligible"}
+{"board": "4_digit_hex_display_4_digit_display", "router": "freerouting", "bare_errors": 0, "open": 108, "status": "not_eligible"}
+{"board": "59pct_keyboard", "router": "freerouting", "bare_errors": 301, "open": 306, "status": "not_eligible"}
+{"board": "655_testboard", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "74Logic_SA_ADC_SA-ADC", "router": "freerouting", "bare_errors": 96, "open": 448, "status": "not_eligible"}
+{"board": "8088_sbc2_pcb_8088_sbc2", "router": "freerouting", "bare_errors": 28, "open": 328, "status": "not_eligible"}
+{"board": "96boards-robomezzi_96boards-robomezzi", "router": "freerouting", "bare_errors": 29, "open": 282, "status": "not_eligible"}
+{"board": "96boards-sensors_Sensors", "router": "freerouting", "bare_errors": 4, "open": 277, "status": "not_eligible"}
+{"board": "ADC-DAC-16bit_ADC-DAC-16bit", "router": "freerouting", "bare_errors": 3, "open": 36, "status": "not_eligible"}
+{"board": "APM-RPi-Shield_APM-RPi-Shield", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "ATMEGA328-Motor-Board_ATMEGA328_Motor_Board", "router": "freerouting", "bare_errors": 81, "open": 465, "status": "not_eligible"}
+{"board": "ATmega32_ExploreUltraAvrDevKit__autosave-MCU_BaseBoard", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "ArduinoDueClone_ATSAM3X8EA", "router": "freerouting", "bare_errors": 144, "open": 226, "status": "not_eligible"}
+{"board": "Atreus_54percent_rev", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "Avem_Hardware_Avem_demo", "router": "freerouting", "bare_errors": 76, "open": 80, "status": "not_eligible"}
+{"board": "BGM111-External-Programmer_BGM111_Programmer", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "BITxo_BITxo", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "BLDC-controller_BLDC_controller", "router": "freerouting", "bare_errors": 16, "open": 347, "status": "not_eligible"}
+{"board": "BMS-bq76940_EvaluationsBoard", "router": "freerouting", "bare_errors": 0, "open": 263, "seconds": 64.6, "routability": 0.9923954372623575, "errors": 14, "strict": 14, "vias": 33, "wire": 2085.474964278903, "clean": false, "clean_strict": false, "audit": {"only_copper_changed": true, "bare_had_no_track": true, "open": 2, "new_errors": {"clearance": 2, "shorting_items": 3, "track_width": 7}}, "status": "ok"}
+{"board": "Baofeng-Interface_BaofengInterface", "router": "freerouting", "bare_errors": 10, "open": 76, "status": "not_eligible"}
+{"board": "BeaconBuddy_BeaconBuddy", "router": "freerouting", "bare_errors": 18, "open": 138, "status": "not_eligible"}
+{"board": "BirthdayCakeKeyboard_10Key", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "Biscay_Blueeye_sipm", "router": "freerouting", "bare_errors": 1, "open": 306, "status": "not_eligible"}
+{"board": "Biscay_Blueeye_sipm-comp", "router": "freerouting", "bare_errors": 0, "open": 203, "seconds": 120.22, "routability": 1.0, "errors": 3, "strict": 3, "vias": 59, "wire": 1679.7543337040975, "clean": false, "clean_strict": false, "audit": {"only_copper_changed": true, "bare_had_no_track": true, "open": 0, "new_errors": {"track_width": 3}}, "status": "ok"}
+{"board": "Blink-Eras_Blink Eras", "router": "freerouting", "bare_errors": 2, "open": 28, "status": "not_eligible"}
+{"board": "Board-RZA1L_BoardRZA1", "router": "freerouting", "bare_errors": 8, "open": 504, "status": "not_eligible"}
+{"board": "CAL430FR_CAL430F", "router": "freerouting", "bare_errors": 4, "open": 92, "status": "not_eligible"}
+{"board": "CANadapter_CANadapter", "router": "freerouting", "bare_errors": 4, "open": 66, "status": "not_eligible"}
+{"board": "CATS_PiHat_v2", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "Camera-Modules_LG-G2-Camera-Shim", "router": "freerouting", "bare_errors": 56, "open": 41, "status": "not_eligible"}
+{"board": "Camera-Modules_LG-G2-G3-13M-Breakout", "router": "freerouting", "bare_errors": 28, "open": 40, "status": "not_eligible"}
+{"board": "Class_D_Amp_class_D_ampl", "router": "freerouting", "bare_errors": 8, "open": 175, "status": "not_eligible"}
+{"board": "CompactFlashBreakout_CompactFlashBreakout", "router": "freerouting", "bare_errors": 54, "open": 33, "status": "not_eligible"}
+{"board": "CoreOne-xCORE200-Original_CoreOne", "router": "freerouting", "bare_errors": 2, "open": 807, "status": "not_eligible"}
+{"board": "Curryboard_Curryboard", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "DC25_DC25", "router": "freerouting", "bare_errors": 29, "open": 69, "status": "not_eligible"}
+{"board": "DPS-1200FB_Adapter_Adapter", "router": "freerouting", "bare_errors": 0, "open": 125, "seconds": 5.28, "routability": 1.0, "errors": 3, "strict": 3, "vias": 0, "wire": 818.0274833231734, "clean": false, "clean_strict": false, "audit": {"only_copper_changed": true, "bare_had_no_track": true, "open": 0, "new_errors": {"clearance": 2, "shorting_items": 1}}, "status": "ok"}
+{"board": "DaWeather---Project__autosave-CarteDaWeather", "router": "freerouting", "bare_errors": 2, "open": 43, "status": "not_eligible"}
+{"board": "DiscoDanceFloorV1_DiscoDongle", "router": "freerouting", "bare_errors": 3, "open": 53, "status": "not_eligible"}
+{"board": "DronPi_dronPi", "router": "freerouting", "bare_errors": 171, "open": 352, "status": "not_eligible"}
+{"board": "ESP_WiFiSwitch_WifiSwitch", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "ESP_nRF_Relay_Relay_WiFi_nRF24", "router": "freerouting", "bare_errors": 8, "open": 36, "status": "not_eligible"}
+{"board": "ESPglobe_ESPglobe", "router": "freerouting", "bare_errors": 2, "open": 50, "status": "not_eligible"}
+{"board": "ESPkit-01_espkit-01", "router": "freerouting", "bare_errors": 6, "open": 60, "status": "not_eligible"}
+{"board": "ESProto-One_ESProto", "router": "freerouting", "bare_errors": 32, "open": 96, "status": "not_eligible"}
+{"board": "EUC-VESC_electronics_BJT", "router": "freerouting", "bare_errors": 20, "open": 365, "status": "not_eligible"}
+{"board": "EUC-VESC_electronics_sept", "router": "freerouting", "bare_errors": 5, "open": 757, "status": "not_eligible"}
+{"board": "ElectronutLabs-ZeroDriver__autosave-zeroDriver", "router": "freerouting", "bare_errors": 123, "open": 123, "status": "not_eligible"}
+{"board": "EncoderBoard_Enc_Pan_Led", "router": "freerouting", "bare_errors": 39, "open": 89, "status": "not_eligible"}
+{"board": "ErgodoneWithHole_ErgoDone", "router": "freerouting", "bare_errors": 908, "open": 356, "status": "not_eligible"}
+{"board": "EtherCAT_shield_v1_EtherCAT_shield_v1", "router": "freerouting", "bare_errors": 156, "open": 272, "status": "not_eligible"}
+{"board": "FMCW_RADAR_Radar MCU", "router": "freerouting", "bare_errors": 12, "open": 258, "status": "not_eligible"}
+{"board": "FMCW_RADAR_Radar RF", "router": "freerouting", "bare_errors": 39, "open": 329, "status": "not_eligible"}
+{"board": "FMCW_RADAR_Radar v2", "router": "freerouting", "bare_errors": 84, "open": 577, "status": "not_eligible"}
+{"board": "FaradayRF-Hardware_Faraday", "router": "freerouting", "bare_errors": 126, "open": 333, "status": "not_eligible"}
+{"board": "FireMC_rados", "router": "freerouting", "bare_errors": 44, "open": 477, "status": "not_eligible"}
+{"board": "FlashProgrammer_flash_programmer", "router": "freerouting", "bare_errors": 5, "open": 141, "status": "not_eligible"}
+{"board": "FogDrive_attiny45", "router": "freerouting", "bare_errors": 5, "open": 12, "status": "not_eligible"}
+{"board": "Fox-1-MPPT_TL1451_MPPT_Flight_Rev1", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "FreeSmartEEG__autosave-AD7779 for Intel Edison umdk", "router": "freerouting", "bare_errors": 257, "open": 197, "status": "not_eligible"}
+{"board": "Game-Boy-Zero-DMG-Controller-PCB-KiCad_Game-Boy-Zero-DMG-Controller-PCB", "router": "freerouting", "bare_errors": 192, "open": 88, "status": "not_eligible"}
+{"board": "HACK_hack", "router": "freerouting", "bare_errors": 56, "open": 92, "status": "not_eligible"}
+{"board": "HIDIRT-for-STM32F103C8T6-DevBoard_STM32F103C8T6-DEV-BOARD-addon", "router": "freerouting", "bare_errors": 9, "open": 55, "status": "not_eligible"}
+{"board": "HID_PID_controller", "router": "freerouting", "bare_errors": 2, "open": 126, "status": "not_eligible"}
+{"board": "HW-ESP8266_Roomba_ESP8266_Roomba", "router": "freerouting", "bare_errors": 160, "open": 180, "status": "not_eligible"}
+{"board": "HW-ESP8266_Roomba_ESP8266_Roomba_panel_x_3", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "HY-AI7688H-RevA_HY-AI7688H", "router": "freerouting", "bare_errors": 23, "open": 375, "status": "not_eligible"}
+{"board": "HamShield09_HamShield09", "router": "freerouting", "bare_errors": 135, "open": 373, "status": "not_eligible"}
+{"board": "Hangul-Clock_Hangul", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "Hardware_Playground_E3_Pcb_rev0.3", "router": "freerouting", "bare_errors": 2, "open": 328, "status": "not_eligible"}
+{"board": "Hardware_Playground_NRF52832_Touch_Switch_Power_Supply", "router": "freerouting", "bare_errors": 0, "open": 103, "seconds": 20.44, "routability": 1.0, "errors": 3, "strict": 3, "vias": 12, "wire": 646.3102179826419, "clean": false, "clean_strict": false, "audit": {"only_copper_changed": true, "bare_had_no_track": true, "open": 0, "new_errors": {"shorting_items": 3, "copper_edge_clearance": 3}}, "status": "ok"}
+{"board": "Hardware_Playground_Touch_Switch_2ch_PCB", "router": "freerouting", "bare_errors": 2, "open": 116, "status": "not_eligible"}
+{"board": "Hardware_Playground_heater_actuator_node", "router": "freerouting", "bare_errors": 978, "open": 1039, "status": "not_eligible"}
+{"board": "Hardware_Playground_led_strip_actuator_node", "router": "freerouting", "bare_errors": 219, "open": 256, "status": "not_eligible"}
+{"board": "Hardware_Playground_leds_array", "router": "freerouting", "bare_errors": 2, "open": 160, "status": "not_eligible"}
+{"board": "Hardware_Playground_livolo_1_channel_1way_eu_switch", "router": "freerouting", "bare_errors": 46, "open": 59, "status": "not_eligible"}
+{"board": "Hardware_Playground_livolo_2_channels_1way_eu_switch", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "Hardware_Playground_lm317_adj_supply", "router": "freerouting", "bare_errors": 0, "open": 60, "seconds": 6.18, "routability": 1.0, "errors": 0, "strict": 0, "vias": 0, "wire": 786.1027525592723, "clean": true, "clean_strict": true, "audit": {"only_copper_changed": true, "bare_had_no_track": true, "open": 0, "new_errors": {}}, "status": "ok"}
+{"board": "Hardware_Playground_multisensor_cr123", "router": "freerouting", "bare_errors": 71, "open": 117, "status": "not_eligible"}
+{"board": "Hardware_Playground_multisensor_cr2032", "router": "freerouting", "bare_errors": 231, "open": 205, "status": "not_eligible"}
+{"board": "Hardware_Playground_nrf52832_coin", "router": "freerouting", "bare_errors": 65, "open": 23, "status": "not_eligible"}
+{"board": "Hardware_Playground_nrf5x_coin", "router": "freerouting", "bare_errors": 45, "open": 69, "status": "not_eligible"}
+{"board": "Hardware_Playground_rpi_zero_ws2812", "router": "freerouting", "bare_errors": 5, "open": 46, "status": "not_eligible"}
+{"board": "Hardware_Playground_samd51_micropython", "router": "freerouting", "bare_errors": 95, "open": 82, "status": "not_eligible"}
+{"board": "Hardware_Playground_sd_wav_pcm5100", "router": "freerouting", "bare_errors": 309, "open": 396, "status": "not_eligible"}
+{"board": "Hardware_Playground_serial_gw_ATMEGA328P", "router": "freerouting", "bare_errors": 229, "open": 172, "status": "not_eligible"}
+{"board": "Hardware_Playground_serial_gw_ATSAMD21E", "router": "freerouting", "bare_errors": 115, "open": 131, "status": "not_eligible"}
+{"board": "Hardware_Playground_serial_gw_maple_mini", "router": "freerouting", "bare_errors": 171, "open": 198, "status": "not_eligible"}
+{"board": "Hardware_Playground_ws281x_led_strip_controller", "router": "freerouting", "bare_errors": 177, "open": 172, "status": "not_eligible"}
+{"board": "Helium_helium_1-6", "router": "freerouting", "bare_errors": 20, "open": 251, "status": "not_eligible"}
+{"board": "HiFiAudioCodecModule_HiFiAudioCodecModule", "router": "freerouting", "bare_errors": 13, "open": 63, "status": "not_eligible"}
+{"board": "Hornbill-ESP32-DEV_Hornbill Devboard", "router": "freerouting", "bare_errors": 116, "open": 121, "status": "not_eligible"}
+{"board": "Hornbill-ESP32-Minima_Beacon32", "router": "freerouting", "bare_errors": 234, "open": 63, "status": "not_eligible"}
+{"board": "Horticulture_Light_EQ_3-Band_3 channel led driver rev0.4", "router": "freerouting", "bare_errors": 29, "open": 334, "status": "not_eligible"}
+{"board": "IGN01A_IGN01A", "router": "freerouting", "bare_errors": 0, "open": 67, "seconds": 8.94, "routability": 1.0, "errors": 1, "strict": 1, "vias": 9, "wire": 661.1744739930929, "clean": false, "clean_strict": false, "audit": {"only_copper_changed": true, "bare_had_no_track": true, "open": 0, "new_errors": {"track_width": 1}}, "status": "ok"}
+{"board": "Inhibition_amplifier.kicad_pcb-CNC version (with some problems)", "router": "freerouting", "bare_errors": 21, "open": 139, "status": "not_eligible"}
+{"board": "Inkjet_PiezoDriver", "router": "freerouting", "bare_errors": 1, "open": 29, "status": "not_eligible"}
+{"board": "JavierIH_kameshield", "router": "freerouting", "bare_errors": 59, "open": 29, "status": "not_eligible"}
+{"board": "Keyboard_tenkey", "router": "freerouting", "bare_errors": 45, "open": 92, "status": "not_eligible"}
+{"board": "KiCad-Library_Teensy_test_layout", "router": "freerouting", "bare_errors": 320, "open": 1252, "status": "not_eligible"}
+{"board": "KiwiSDR_PCB_kiwi", "status": "error", "clean": false, "routability": 0, "reason": "rt \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 7, in <module>\nValueError: This preview supports two or four copper layers.\n\n"}
+{"board": "KosselHotendBoard_KosselHotendPCB", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "L6235-PCB_L6235", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "LED-strip_PWM_LED-strip_PWM", "router": "freerouting", "bare_errors": 9, "open": 31, "status": "not_eligible"}
+{"board": "LPC2148_Stick_LPC2148_stick", "router": "freerouting", "bare_errors": 68, "open": 231, "status": "not_eligible"}
+{"board": "LPC2148_Stick__autosave-LPC2148_stick", "router": "freerouting", "bare_errors": 68, "open": 231, "status": "not_eligible"}
+{"board": "LSU_4-9_O2_Sensor_Controller_LO2SC", "router": "freerouting", "bare_errors": 99, "open": 68, "status": "not_eligible"}
+{"board": "LadyBugShield_LBS-TEST1", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "LadyBugShield_LadyBugShield", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "LadybugLiteBlue_HW_LadybugBlueLite", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "LargeWordClock_LargeKickstarter", "router": "freerouting", "bare_errors": 21, "open": 1334, "status": "not_eligible"}
+{"board": "LaundryMeasure_ac-ac", "router": "freerouting", "bare_errors": 2, "open": 7, "status": "not_eligible"}
+{"board": "LeeChee_1800", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "LibreSolar_MPPT_charger_20A", "router": "freerouting", "bare_errors": 36, "open": 318, "status": "not_eligible"}
+{"board": "Librecalc-Hardware__autosave-calculator", "router": "freerouting", "bare_errors": 258, "open": 500, "status": "not_eligible"}
+{"board": "LoRaCatKitty_NodeLoRaGroveKitty", "router": "freerouting", "bare_errors": 17, "open": 110, "status": "not_eligible"}
+{"board": "LoRaWAN_GPS_MINI-ULTRA-PRO", "router": "freerouting", "bare_errors": 57, "open": 169, "status": "not_eligible"}
+{"board": "LoRaWAN_GPS_lorawan_gps", "router": "freerouting", "bare_errors": 15, "open": 218, "status": "not_eligible"}
+{"board": "LoraWAN-Stick_LoraWAN-Stick", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "LoraWAN-Stick_LoraWAN_Header_Backwards", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "Lys_Lys", "router": "freerouting", "bare_errors": 23, "open": 215, "status": "not_eligible"}
+{"board": "MagSpoofPI_MagSpoofinThePi", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "Microdox-PCB_Microdox", "router": "freerouting", "bare_errors": 648, "open": 223, "status": "not_eligible"}
+{"board": "Microdox-PCB_Microdox-LEDs", "router": "freerouting", "bare_errors": 650, "open": 236, "status": "not_eligible"}
+{"board": "Microdox-PCB_Microdox-topMCU", "router": "freerouting", "bare_errors": 640, "open": 216, "status": "not_eligible"}
+{"board": "Microdox-PCB_Print-Microdox", "router": "freerouting", "bare_errors": 648, "open": 219, "status": "not_eligible"}
+{"board": "Microdox-PCB_pcbbackup", "router": "freerouting", "bare_errors": 650, "open": 236, "status": "not_eligible"}
+{"board": "MonApollo_analog-board", "router": "freerouting", "bare_errors": 62, "open": 1190, "status": "not_eligible"}
+{"board": "MonApollo_digital-board", "router": "freerouting", "bare_errors": 19, "open": 632, "status": "not_eligible"}
+{"board": "MoonLander_MoonLander", "router": "freerouting", "bare_errors": 12, "open": 181, "status": "not_eligible"}
+{"board": "MySensorIRBlaster_IR Blaster", "router": "freerouting", "bare_errors": 49, "open": 121, "status": "not_eligible"}
+{"board": "MySensorsNode_LE-BOX-0028", "router": "freerouting", "bare_errors": 63, "open": 166, "status": "not_eligible"}
+{"board": "MySensors_SecureKeyfob_MySensors_RNDKeyfob", "router": "freerouting", "bare_errors": 176, "open": 68, "status": "not_eligible"}
+{"board": "NRC2016_banked_ram", "router": "freerouting", "bare_errors": 9, "open": 148, "status": "not_eligible"}
+{"board": "NavigationThing_NavigationThing", "router": "freerouting", "bare_errors": 1, "open": 90, "status": "not_eligible"}
+{"board": "NoVo-Pi_NoVoPi", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "OpenAVRc_Mega_2560 core mini_full_2.0", "router": "freerouting", "bare_errors": 32, "open": 315, "status": "not_eligible"}
+{"board": "OpenHardwareExG_Shield_OpenHardwareExG_Shield", "router": "freerouting", "bare_errors": 0, "open": 382, "status": "not_eligible"}
+{"board": "OpenHardwareExG_Shield_OpenHardwareExG_Shield_Test_Board", "router": "freerouting", "bare_errors": 0, "open": 238, "status": "not_eligible"}
+{"board": "OpenHardwareExG_Shield_OpenHardwareExG_Shield_Test_Board_all_panelled", "router": "freerouting", "bare_errors": 0, "open": 238, "status": "not_eligible"}
+{"board": "OpenMPPT_OpenMPPT", "router": "freerouting", "bare_errors": 33, "open": 93, "status": "not_eligible"}
+{"board": "OpenTheremin_V3_Shield_OpenThereminCC", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "OpenVNAVI_driver unit", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "OricMouse_OricMouse", "router": "freerouting", "bare_errors": 30, "open": 151, "status": "not_eligible"}
+{"board": "OvenController_Oven", "router": "freerouting", "bare_errors": 26, "open": 166, "status": "not_eligible"}
+{"board": "Own-Mailbox-Hardware_mailbox", "router": "freerouting", "bare_errors": 247, "open": 293, "status": "not_eligible"}
+{"board": "Own-Mailbox-Hardware_mailbox-before", "router": "freerouting", "bare_errors": 52, "open": 421, "status": "not_eligible"}
+{"board": "Own-Mailbox-Hardware_pierre", "router": "freerouting", "bare_errors": 86, "open": 412, "status": "not_eligible"}
+{"board": "P8000_WDC_Emulator_P8000_WDC_Emulator", "router": "freerouting", "bare_errors": 172, "open": 361, "status": "not_eligible"}
+{"board": "PCIE-to-MXM-Adapter_PCIEx1toMXM3.0", "router": "freerouting", "bare_errors": 70, "open": 188, "status": "not_eligible"}
+{"board": "PICA_pica", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "PICA_rampzbackup", "router": "freerouting", "bare_errors": 1, "open": 271, "status": "not_eligible"}
+{"board": "Photodiode_dethead", "router": "freerouting", "bare_errors": 0, "open": 40, "seconds": 5.38, "routability": 1.0, "errors": 8, "strict": 8, "vias": 2, "wire": 222.80997246440705, "clean": false, "clean_strict": false, "audit": {"only_copper_changed": true, "bare_had_no_track": true, "open": 0, "new_errors": {"shorting_items": 8}}, "status": "ok"}
+{"board": "Pi-Zero-SD-and-Audio-Out_BaseBoard", "router": "freerouting", "bare_errors": 75, "open": 146, "status": "not_eligible"}
+{"board": "PiBook_pibook", "router": "freerouting", "bare_errors": 10, "open": 401, "status": "not_eligible"}
+{"board": "PiPlay_AudioHAT", "router": "freerouting", "bare_errors": 137, "open": 107, "status": "not_eligible"}
+{"board": "PiPlay_SDHat", "router": "freerouting", "bare_errors": 131, "open": 57, "status": "not_eligible"}
+{"board": "PiZeroHub_PiZeroHub", "router": "freerouting", "bare_errors": 25, "open": 108, "status": "not_eligible"}
+{"board": "PocketBone_pocketbone-kicad", "router": "freerouting", "bare_errors": 3, "open": 201, "status": "not_eligible"}
+{"board": "PowerGloveUHID_main_board", "router": "freerouting", "bare_errors": 174, "open": 119, "status": "not_eligible"}
+{"board": "PowerGloveUHID_sensor_board", "router": "freerouting", "bare_errors": 0, "open": 28, "seconds": 4.78, "routability": 1.0, "errors": 0, "strict": 0, "vias": 0, "wire": 349.46312880388246, "clean": true, "clean_strict": true, "audit": {"only_copper_changed": true, "bare_had_no_track": true, "open": 0, "new_errors": {}}, "status": "ok"}
+{"board": "Practicas-Curso-Kicad_Ej2", "router": "freerouting", "bare_errors": 0, "open": 44, "seconds": 6.16, "routability": 1.0, "errors": 0, "strict": 0, "vias": 12, "wire": 516.4277176242274, "clean": true, "clean_strict": true, "audit": {"only_copper_changed": true, "bare_had_no_track": true, "open": 0, "new_errors": {}}, "status": "ok"}
+{"board": "Practicas-Curso-Kicad_Ejercicio2", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "Practicas-Curso-Kicad_Fusari_Diego", "router": "freerouting", "bare_errors": 2, "open": 8, "status": "not_eligible"}
+{"board": "Practicas-Curso-Kicad_Ivan-Dmytrow", "router": "freerouting", "bare_errors": 1, "open": 8, "status": "not_eligible"}
+{"board": "Practicas-Curso-Kicad_PRY_EJ1", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "Practicas-Curso-Kicad_mainenti_miguel", "router": "freerouting", "bare_errors": 1, "open": 8, "status": "not_eligible"}
+{"board": "ProtoHead_v4_Protohead_v4_FAB_rc1", "router": "freerouting", "bare_errors": 5, "open": 34, "status": "not_eligible"}
+{"board": "RD60_RD60", "router": "freerouting", "bare_errors": 600, "open": 180, "status": "not_eligible"}
+{"board": "RF_SIGNAL_GENERATOR_HARDWARE_RF Signal Generator", "router": "freerouting", "bare_errors": 18, "open": 247, "status": "not_eligible"}
+{"board": "RSL_RSL", "router": "freerouting", "bare_errors": 4, "open": 133, "status": "not_eligible"}
+{"board": "RX5808_rx5808_4button", "router": "freerouting", "bare_errors": 16, "open": 126, "status": "not_eligible"}
+{"board": "Radio-FM-TEA5767_radio tea5767", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "RainbowFox_RainbowFox", "router": "freerouting", "bare_errors": 493, "open": 678, "status": "not_eligible"}
+{"board": "Raspberry-Pi-Soft-Power-Controller_Zero Current Soft Power", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "ReST32_ReST", "router": "freerouting", "bare_errors": 15, "open": 458, "status": "not_eligible"}
+{"board": "RoBoC_RoboticsMKII", "router": "freerouting", "bare_errors": 2, "open": 238, "status": "not_eligible"}
+{"board": "S1G-Mod_S1G_Mod_868", "router": "freerouting", "bare_errors": 56, "open": 207, "status": "not_eligible"}
+{"board": "SAMPad_SAMPad", "router": "freerouting", "bare_errors": 80, "open": 285, "status": "not_eligible"}
+{"board": "SIUSBSC_SIUSBSC", "router": "freerouting", "bare_errors": 40, "open": 65, "status": "not_eligible"}
+{"board": "SNAP-Badge_SNAP_badge", "router": "freerouting", "bare_errors": 5, "open": 345, "status": "not_eligible"}
+{"board": "SPEX_HAB_Mainboard_Hardware_Power", "router": "freerouting", "bare_errors": 180, "open": 259, "status": "not_eligible"}
+{"board": "SPEX_HAB_Mainboard_Hardware_Spex-Mainboard-Hardware", "router": "freerouting", "bare_errors": 190, "open": 362, "status": "not_eligible"}
+{"board": "SPEX_HAB_Mainboard_Hardware_Spex-Mainboard-Hardware_rev1", "router": "freerouting", "bare_errors": 190, "open": 362, "status": "not_eligible"}
+{"board": "SPEX_HAB_Mainboard_Hardware__autosave-Power", "router": "freerouting", "bare_errors": 180, "open": 259, "status": "not_eligible"}
+{"board": "SPEX_HAB_Mainboard_Hardware__autosave-Spex-Mainboard-Hardware", "router": "freerouting", "bare_errors": 190, "open": 362, "status": "not_eligible"}
+{"board": "SPI-shift-register-CS_SPI shift register CS", "router": "freerouting", "bare_errors": 4, "open": 88, "status": "not_eligible"}
+{"board": "STM32F303_LQFP48_STM32_LQFP48", "router": "freerouting", "bare_errors": 85, "open": 81, "status": "not_eligible"}
+{"board": "SensebenderMicro2_SensebenderMicro2", "router": "freerouting", "bare_errors": 49, "open": 152, "status": "not_eligible"}
+{"board": "Shift-in-32-HC165_shift-in", "router": "freerouting", "bare_errors": 8, "open": 176, "status": "not_eligible"}
+{"board": "SimpleCPLD_SimpleCPLD", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "Smart-Watch_BON-PCB", "router": "freerouting", "bare_errors": 10, "open": 11, "status": "not_eligible"}
+{"board": "Smart-Watch_SmartWatch", "router": "freerouting", "bare_errors": 7, "open": 230, "status": "not_eligible"}
+{"board": "SmartLaserCO2-PCB_LaserPointer", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "SmartLaserCO2-PCB_SmartLaserShield", "router": "freerouting", "bare_errors": 0, "open": 107, "seconds": 6.57, "routability": 1.0, "errors": 10, "strict": 10, "vias": 19, "wire": 1307.8497972288444, "clean": false, "clean_strict": false, "audit": {"only_copper_changed": true, "bare_had_no_track": true, "open": 0, "new_errors": {"via_diameter": 10}}, "status": "ok"}
+{"board": "SmartLaserCO2-PCB__autosave-SmartLaserShield", "router": "freerouting", "bare_errors": 0, "open": 107, "seconds": 6.46, "routability": 1.0, "errors": 10, "strict": 10, "vias": 19, "wire": 1307.8497972288444, "clean": false, "clean_strict": false, "audit": {"only_copper_changed": true, "bare_had_no_track": true, "open": 0, "new_errors": {"via_diameter": 10}}, "status": "ok"}
+{"board": "SmartLaserMiniShield_SmartLaserMiniShield", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "Solar_Project_Solar", "router": "freerouting", "bare_errors": 9, "open": 328, "status": "not_eligible"}
+{"board": "SpindleController_spindle_controller", "router": "freerouting", "bare_errors": 3, "open": 143, "status": "not_eligible"}
+{"board": "Starling__autosave-Starling WiPSU ver_0.1", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "Starling_matrix", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "StickIt-MB_StickIt-Hat", "router": "freerouting", "bare_errors": 19, "open": 134, "status": "not_eligible"}
+{"board": "SunLeaf_SunLeaf_V2", "router": "freerouting", "bare_errors": 91, "open": 347, "status": "not_eligible"}
+{"board": "TB6600StepperDriver_DEW_TB6600-V1", "router": "freerouting", "bare_errors": 2, "open": 164, "status": "not_eligible"}
+{"board": "TCKB_Kicad_TCKB", "router": "freerouting", "bare_errors": 120, "open": 597, "status": "not_eligible"}
+{"board": "TLPHnodeV2_TLPHnodeV2", "router": "freerouting", "bare_errors": 52, "open": 89, "status": "not_eligible"}
+{"board": "TMC261-stepstick_TMC261-stepstick-v1", "router": "freerouting", "bare_errors": 89, "open": 47, "status": "not_eligible"}
+{"board": "TMC261-stepstick_TMC261-stepstick-v1.1", "router": "freerouting", "bare_errors": 0, "open": 242, "seconds": 69.06, "routability": 1.0, "errors": 0, "strict": 0, "vias": 92, "wire": 2913.8476378185383, "clean": true, "clean_strict": true, "audit": {"only_copper_changed": true, "bare_had_no_track": true, "open": 0, "new_errors": {}}, "status": "ok"}
+{"board": "TX5823_TX5823", "router": "freerouting", "bare_errors": 141, "open": 244, "status": "not_eligible"}
+{"board": "Teensy-3.5-Breakout-Boaard_Teensy 35 Breakout v1", "router": "freerouting", "bare_errors": 17, "open": 227, "status": "not_eligible"}
+{"board": "Teensy-3.5-Breakout-Boaard_Teensy 35 Breakout v2", "router": "freerouting", "bare_errors": 17, "open": 234, "status": "not_eligible"}
+{"board": "Teensy-3.5-Breakout-Boaard_Teensy_Uno", "router": "freerouting", "bare_errors": 12, "open": 179, "status": "not_eligible"}
+{"board": "Teensy-3.5-Breakout-Boaard_Test", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "Theia_Theia", "router": "freerouting", "bare_errors": 0, "open": 36, "seconds": 7.39, "routability": 1.0, "errors": 0, "strict": 0, "vias": 5, "wire": 492.51140982110746, "clean": true, "clean_strict": true, "audit": {"only_copper_changed": true, "bare_had_no_track": true, "open": 0, "new_errors": {"copper_edge_clearance": 5}}, "status": "ok"}
+{"board": "ThinkerShield_ThinkerShield", "router": "freerouting", "bare_errors": 0, "open": 75, "seconds": 8.87, "routability": 1.0, "errors": 0, "strict": 0, "vias": 12, "wire": 928.1422121453048, "clean": true, "clean_strict": true, "audit": {"only_copper_changed": true, "bare_had_no_track": true, "open": 0, "new_errors": {"copper_edge_clearance": 3}}, "status": "ok"}
+{"board": "Thremal-Printer_thermal printer", "router": "freerouting", "bare_errors": 0, "open": 74, "seconds": 9.57, "routability": 1.0, "errors": 0, "strict": 0, "vias": 3, "wire": 1084.0081624455906, "clean": true, "clean_strict": true, "audit": {"only_copper_changed": true, "bare_had_no_track": true, "open": 0, "new_errors": {}}, "status": "ok"}
+{"board": "TinySimon_TinySimon", "router": "freerouting", "bare_errors": 6, "open": 38, "status": "not_eligible"}
+{"board": "ToslinkCNC__autosave-ToslinkCNC_OneAxis", "router": "freerouting", "bare_errors": 100, "open": 124, "status": "not_eligible"}
+{"board": "Ttl_wlan_radar", "router": "freerouting", "bare_errors": 212, "open": 282, "status": "not_eligible"}
+{"board": "TurbiGnUSB_Turbidignusb", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "UCCBPCB_USB_CAN_CONVERTER_BASIC", "router": "freerouting", "bare_errors": 59, "open": 58, "status": "not_eligible"}
+{"board": "ULPI-Pmod_ULPI-Pmod", "router": "freerouting", "bare_errors": 77, "open": 62, "status": "not_eligible"}
+{"board": "UProgrammer-Hardware_Programmer", "router": "freerouting", "bare_errors": 20, "open": 189, "status": "not_eligible"}
+{"board": "USB-Adapter_USB Adapter", "router": "freerouting", "bare_errors": 70, "open": 42, "status": "not_eligible"}
+{"board": "Usb_dac_dac", "router": "freerouting", "bare_errors": 14, "open": 208, "status": "not_eligible"}
+{"board": "VC4000MultiROM_MultiRomCard", "router": "freerouting", "bare_errors": 1, "open": 228, "status": "not_eligible"}
+{"board": "VariableGainAmplifier_AnalogFrontEnd", "router": "freerouting", "bare_errors": 1, "open": 111, "status": "not_eligible"}
+{"board": "Vento_Vento", "router": "freerouting", "bare_errors": 118, "open": 258, "status": "not_eligible"}
+{"board": "WeatherSpot_Weather_station_unit", "router": "freerouting", "bare_errors": 1, "open": 94, "status": "not_eligible"}
+{"board": "WeatherSpot_vreg_pressure", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "Wifi-Play-Board_Wifi_PB", "router": "freerouting", "bare_errors": 150, "open": 391, "status": "not_eligible"}
+{"board": "abus-cfa1000-display-grabber_acs-display-grabber", "router": "freerouting", "bare_errors": 4, "open": 157, "status": "not_eligible"}
+{"board": "analog_esr_meter_esr_meter_rev_a", "router": "freerouting", "bare_errors": 89, "open": 113, "status": "not_eligible"}
+{"board": "analog_esr_meter_esr_meter_rev_b", "router": "freerouting", "bare_errors": 65, "open": 118, "status": "not_eligible"}
+{"board": "android_debug_cable_android_debug_cable", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "apa102lantern_apa102-lantern-esp8266", "router": "freerouting", "bare_errors": 16, "open": 57, "status": "not_eligible"}
+{"board": "arf154_arf154", "router": "freerouting", "bare_errors": 4, "open": 89, "status": "not_eligible"}
+{"board": "autohat-board_autohat-rig", "router": "freerouting", "bare_errors": 246, "open": 267, "status": "not_eligible"}
+{"board": "autohat-board_inverted-usd-adapter", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "autohat-board_usd-adapter", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "avr-divecomputer_dc", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "avr-fuser-32_hvpp", "router": "freerouting", "bare_errors": 4, "open": 131, "status": "not_eligible"}
+{"board": "avr_frs_shield_avr_frs", "router": "freerouting", "bare_errors": 8, "open": 62, "status": "not_eligible"}
+{"board": "badge2015_badge2015", "router": "freerouting", "bare_errors": 0, "open": 109, "seconds": 87.24, "routability": 0.8807339449541285, "errors": 13, "strict": 13, "vias": 38, "wire": 1657.7722217586077, "clean": false, "clean_strict": false, "audit": {"only_copper_changed": true, "bare_had_no_track": true, "open": 13, "new_errors": {"copper_edge_clearance": 2}}, "status": "ok"}
+{"board": "beer-gauge_beer-gauge", "router": "freerouting", "bare_errors": 44, "open": 188, "status": "not_eligible"}
+{"board": "bikedar_bikedar", "router": "freerouting", "bare_errors": 5, "open": 132, "status": "not_eligible"}
+{"board": "bishboria_ErgoDox", "router": "freerouting", "bare_errors": 949, "open": 434, "status": "not_eligible"}
+{"board": "blackmagic-isolated_mmp", "router": "freerouting", "bare_errors": 13, "open": 93, "status": "not_eligible"}
+{"board": "blinktronicator_.kicad_pcb", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "board_armjtag_pmod_compatible_armjtag-pmod", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "bobc_control_panel", "router": "freerouting", "bare_errors": 18, "open": 90, "status": "not_eligible"}
+{"board": "bobc_mbeduinopresso", "router": "freerouting", "bare_errors": 22, "open": 151, "status": "not_eligible"}
+{"board": "bt-tnc_bttnc2", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "bullion_bullion", "router": "freerouting", "bare_errors": 66, "open": 46, "status": "not_eligible"}
+{"board": "can_firewall_hardware_CAN_Firewall", "router": "freerouting", "bare_errors": 4, "open": 223, "status": "not_eligible"}
+{"board": "card_card", "router": "freerouting", "bare_errors": 18, "open": 28, "status": "not_eligible"}
+{"board": "cat-trainer_feather32u4_mma8452_pcb", "router": "freerouting", "bare_errors": 8, "open": 28, "status": "not_eligible"}
+{"board": "chip_lcd_dip_CHIP_LCD_DIP", "router": "freerouting", "bare_errors": 91, "open": 135, "status": "not_eligible"}
+{"board": "ciurlys_ciurlys", "router": "freerouting", "bare_errors": 7, "open": 33, "status": "not_eligible"}
+{"board": "cjmcu2_CJMCU2", "router": "freerouting", "bare_errors": 102, "open": 137, "status": "not_eligible"}
+{"board": "cleanhawk250_cleanhawk250-pdb", "router": "freerouting", "bare_errors": 40, "open": 164, "status": "not_eligible"}
+{"board": "clock_cb2", "router": "freerouting", "bare_errors": 0, "open": 113, "seconds": 8.54, "routability": 0.9646017699115044, "errors": 4, "strict": 4, "vias": 18, "wire": 1788.7694706543423, "clean": false, "clean_strict": false, "audit": {"only_copper_changed": true, "bare_had_no_track": true, "open": 4, "new_errors": {}}, "status": "ok"}
+{"board": "clunet-switch1_switch", "router": "freerouting", "bare_errors": 53, "open": 69, "status": "not_eligible"}
+{"board": "constant-current-h-bridge_constant_current_source", "router": "freerouting", "bare_errors": 0, "open": 116, "seconds": 8.74, "routability": 1.0, "errors": 0, "strict": 0, "vias": 43, "wire": 2402.3552725178984, "clean": true, "clean_strict": true, "audit": {"only_copper_changed": true, "bare_had_no_track": true, "open": 0, "new_errors": {}}, "status": "ok"}
+{"board": "cookiecutter-xsproduct_{{cookiecutter.product_name}}", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "dc25_spqr_badge_badge-kicad", "router": "freerouting", "bare_errors": 172, "open": 281, "status": "not_eligible"}
+{"board": "decelerator4030_decelerator4030", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "domotics_base-board-arranged", "router": "freerouting", "bare_errors": 2, "open": 457, "status": "not_eligible"}
+{"board": "domotics_in-board", "router": "freerouting", "bare_errors": 20, "open": 34, "status": "not_eligible"}
+{"board": "domotics_out-board", "router": "freerouting", "bare_errors": 18, "open": 50, "status": "not_eligible"}
+{"board": "domotics_power-supply", "router": "freerouting", "bare_errors": 38, "open": 61, "status": "not_eligible"}
+{"board": "domotics_relay-board", "router": "freerouting", "bare_errors": 18, "open": 59, "status": "not_eligible"}
+{"board": "draco_draco", "router": "freerouting", "bare_errors": 12, "open": 418, "status": "not_eligible"}
+{"board": "eBUS-Adapter_Henning", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "edid-injector_edid-injector", "router": "freerouting", "bare_errors": 31, "open": 112, "status": "not_eligible"}
+{"board": "eeg_brainboard_wearable", "router": "freerouting", "bare_errors": 6, "open": 148, "status": "not_eligible"}
+{"board": "eeg_brainboard_wearable_v2", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "eeg_brainboardv1", "router": "freerouting", "bare_errors": 29, "open": 331, "status": "not_eligible"}
+{"board": "eeg_brainboardv2", "router": "freerouting", "bare_errors": 67, "open": 274, "status": "not_eligible"}
+{"board": "eeg_muscleboardv0", "router": "freerouting", "bare_errors": 19, "open": 142, "status": "not_eligible"}
+{"board": "eink-adapter_eink", "router": "freerouting", "bare_errors": 28, "open": 153, "status": "not_eligible"}
+{"board": "elec-power-bms_rLoopPowerBms", "router": "freerouting", "bare_errors": 5, "open": 190, "status": "not_eligible"}
+{"board": "elec_turbo_brushless", "router": "freerouting", "bare_errors": 7, "open": 241, "status": "not_eligible"}
+{"board": "epapercard_epapercard", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "esp32-cantroller_EltekController", "router": "freerouting", "bare_errors": 9, "open": 100, "status": "not_eligible"}
+{"board": "esp32-iot-uno_esp32-iot-uno-hw", "router": "freerouting", "bare_errors": 155, "open": 217, "status": "not_eligible"}
+{"board": "esp32stack_esp32stack", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "esp8266_link_test_esp12e-generics", "router": "freerouting", "bare_errors": 0, "open": 26, "seconds": 5.11, "routability": 1.0, "errors": 3, "strict": 3, "vias": 4, "wire": 183.5638240573886, "clean": false, "clean_strict": false, "audit": {"only_copper_changed": true, "bare_had_no_track": true, "open": 0, "new_errors": {"clearance": 3}}, "status": "ok"}
+{"board": "esp_hat_esp_hat", "router": "freerouting", "bare_errors": 112, "open": 199, "status": "not_eligible"}
+{"board": "esp_toggl_togglbutton", "router": "freerouting", "bare_errors": 3, "open": 15, "status": "not_eligible"}
+{"board": "espalarm_alarm", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "espionage_esplight", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "f4fc_f4fc", "router": "freerouting", "bare_errors": 27, "open": 208, "status": "not_eligible"}
+{"board": "flip32plus_flip32", "router": "freerouting", "bare_errors": 40, "open": 148, "status": "not_eligible"}
+{"board": "fp2_extension_sample_fp2_usb_breakout", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "free-of-charge_BMS", "router": "freerouting", "bare_errors": 140, "open": 283, "status": "not_eligible"}
+{"board": "freeDSP-CLASSIC-SMD-BALANCED_FreeDSP_BAL", "router": "freerouting", "bare_errors": 7, "open": 472, "status": "not_eligible"}
+{"board": "freeDSPx-AMP-x4_freeDSPx-AMPx4", "router": "freerouting", "bare_errors": 469, "open": 414, "status": "not_eligible"}
+{"board": "freeUSBi_USBi_Programmer", "router": "freerouting", "bare_errors": 11, "open": 42, "status": "not_eligible"}
+{"board": "front-end-modules_LimeSDR_Sony", "status": "error", "clean": false, "routability": 0, "reason": "rt \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 7, in <module>\nValueError: This preview supports two or four copper layers.\n\n"}
+{"board": "fst-01_fst-01", "router": "freerouting", "bare_errors": 57, "open": 64, "status": "not_eligible"}
+{"board": "gadget-speed-radar_gadget_speed_radar_rev2", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "gwurrbus_pwm", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "hackaday_esp-14_power_meter__autosave-esp-14", "router": "freerouting", "bare_errors": 0, "open": 22, "seconds": 3.65, "routability": 1.0, "errors": 1, "strict": 1, "vias": 1, "wire": 161.60233933117206, "clean": false, "clean_strict": false, "audit": {"only_copper_changed": true, "bare_had_no_track": true, "open": 0, "new_errors": {"hole_clearance": 1, "solder_mask_bridge": 17}}, "status": "ok"}
+{"board": "hamityanik_ULP-Weather-Logger", "router": "freerouting", "bare_errors": 60, "open": 162, "status": "not_eligible"}
+{"board": "hardware-designs_spirit1-board", "router": "freerouting", "bare_errors": 5, "open": 53, "status": "not_eligible"}
+{"board": "helmholtz-servo_CurrentServo", "router": "freerouting", "bare_errors": 4, "open": 215, "status": "not_eligible"}
+{"board": "hotstick_Wand", "router": "freerouting", "bare_errors": 64, "open": 57, "status": "not_eligible"}
+{"board": "i2lcd__autosave-i2lcd", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "i2lcd_i2lcd", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "iCE40-DIO_ICE40-DIO_Rev_A", "router": "freerouting", "bare_errors": 1, "open": 206, "status": "not_eligible"}
+{"board": "iCE40-IO_ICE40-IO_Rev_A", "router": "freerouting", "bare_errors": 0, "open": 108, "seconds": 25.02, "routability": 0.9907407407407407, "errors": 1, "strict": 1, "vias": 20, "wire": 1887.3720372438572, "clean": false, "clean_strict": false, "audit": {"only_copper_changed": true, "bare_had_no_track": true, "open": 1, "new_errors": {"copper_edge_clearance": 3}}, "status": "ok"}
+{"board": "ice40_stm32_fsmc_test_pcb_fsmc_ice40", "router": "freerouting", "bare_errors": 217, "open": 183, "status": "not_eligible"}
+{"board": "icehat_icehat", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "iotuz-esp32-hardware_IoTuz", "router": "freerouting", "bare_errors": 246, "open": 360, "status": "not_eligible"}
+{"board": "iso50_pcb", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "jadonk_PocketBone", "router": "freerouting", "bare_errors": 3, "open": 202, "status": "not_eligible"}
+{"board": "jdy-08-board_jdy-08", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "karabas-nano_karabas-nano-revA", "router": "freerouting", "bare_errors": 199, "open": 605, "status": "not_eligible"}
+{"board": "karabas-nano_karabas-nano-revB", "router": "freerouting", "bare_errors": 266, "open": 613, "status": "not_eligible"}
+{"board": "karabas-nano_karabas-nano-revC", "router": "freerouting", "bare_errors": 231, "open": 637, "status": "not_eligible"}
+{"board": "karabas-nano_karabas-nano-revG", "router": "freerouting", "bare_errors": 277, "open": 635, "status": "not_eligible"}
+{"board": "karabas-nano_wifi_revA", "router": "freerouting", "bare_errors": 0, "open": 21, "seconds": 5.72, "routability": 1.0, "errors": 0, "strict": 0, "vias": 3, "wire": 295.0092833336334, "clean": true, "clean_strict": true, "audit": {"only_copper_changed": true, "bare_had_no_track": true, "open": 0, "new_errors": {"copper_edge_clearance": 3}}, "status": "ok"}
+{"board": "kelvindmmwifi_kelvindmmwifi", "router": "freerouting", "bare_errors": 11, "open": 37, "status": "not_eligible"}
+{"board": "keyboard_converter_converter", "router": "freerouting", "bare_errors": 40, "open": 112, "status": "not_eligible"}
+{"board": "keytee_pcb", "router": "freerouting", "bare_errors": 92, "open": 50, "status": "not_eligible"}
+{"board": "kicad-projects_BatCharge", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "kicad-projects_dice", "router": "freerouting", "bare_errors": 0, "open": 53, "seconds": 8.65, "routability": 1.0, "errors": 0, "strict": 0, "vias": 28, "wire": 953.6184460414554, "clean": true, "clean_strict": true, "audit": {"only_copper_changed": true, "bare_had_no_track": true, "open": 0, "new_errors": {}}, "status": "ok"}
+{"board": "kitspace_120-channel-pogo-pin-board", "router": "freerouting", "bare_errors": 17, "open": 154, "status": "not_eligible"}
+{"board": "kitspace_BalthazarKeyboard3-keycaps", "router": "freerouting", "bare_errors": 2, "open": 317, "status": "not_eligible"}
+{"board": "kitspace_BalthazarPSU3", "router": "freerouting", "bare_errors": 43, "open": 202, "status": "not_eligible"}
+{"board": "kitspace_CA3306E", "router": "freerouting", "bare_errors": 0, "open": 45, "seconds": 21.08, "routability": 1.0, "errors": 39, "strict": 39, "vias": 5, "wire": 788.9560943543586, "clean": false, "clean_strict": false, "audit": {"only_copper_changed": true, "bare_had_no_track": true, "open": 0, "new_errors": {"copper_edge_clearance": 4, "track_width": 39}}, "status": "ok"}
+{"board": "kitspace_ChaosLooper", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "kitspace_CocoMixtape_UGM_Kicad", "router": "freerouting", "bare_errors": 12, "open": 50, "status": "not_eligible"}
+{"board": "kitspace_Control%20Board", "router": "freerouting", "bare_errors": 8, "open": 235, "status": "not_eligible"}
+{"board": "kitspace_EEZ%20DIB%20MCU%20r1B2", "router": "freerouting", "bare_errors": 21, "open": 634, "status": "not_eligible"}
+{"board": "kitspace_ESPTINY86_Mixtape_version2", "router": "freerouting", "bare_errors": 46, "open": 78, "status": "not_eligible"}
+{"board": "kitspace_LED%20Zappelin", "router": "freerouting", "bare_errors": 5, "open": 118, "status": "not_eligible"}
+{"board": "kitspace_Minisumo_V2.1", "router": "freerouting", "bare_errors": 22, "open": 48, "status": "not_eligible"}
+{"board": "kitspace_Mixtape_Barebone", "router": "freerouting", "bare_errors": 25, "open": 30, "status": "not_eligible"}
+{"board": "kitspace_OSO-BOOK-C1", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "kitspace_OtterCastAmp", "router": "freerouting", "bare_errors": 32, "open": 776, "status": "not_eligible"}
+{"board": "kitspace_OtterCastAudioV2", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "kitspace_OtterPill", "router": "freerouting", "bare_errors": 31, "open": 137, "status": "not_eligible"}
+{"board": "kitspace_OtterPillG", "router": "freerouting", "bare_errors": 42, "open": 109, "status": "not_eligible"}
+{"board": "kitspace_OtterScreen", "router": "freerouting", "bare_errors": 88, "open": 121, "status": "not_eligible"}
+{"board": "kitspace_OutlineChaos", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "kitspace_PCBs", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "kitspace_PWR", "router": "freerouting", "bare_errors": 81, "open": 30, "status": "not_eligible"}
+{"board": "kitspace_Potentiometer_mount_24LED", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "kitspace_Spikeling_ESP32", "router": "freerouting", "bare_errors": 12, "open": 91, "status": "not_eligible"}
+{"board": "kitspace_Spikeling_V2.2", "router": "freerouting", "bare_errors": 45, "open": 108, "status": "not_eligible"}
+{"board": "kitspace_Spikeling_V2.2c", "router": "freerouting", "bare_errors": 37, "open": 108, "status": "not_eligible"}
+{"board": "kitspace_TS100C", "router": "freerouting", "bare_errors": 12, "open": 73, "status": "not_eligible"}
+{"board": "kitspace_TuneShroom", "router": "freerouting", "bare_errors": 46, "open": 73, "status": "not_eligible"}
+{"board": "kitspace_USB-C-Screen-Adapter-LDR6023SS", "router": "freerouting", "bare_errors": 24, "open": 134, "status": "not_eligible"}
+{"board": "kitspace_USBI2C01", "router": "freerouting", "bare_errors": 10, "open": 73, "status": "not_eligible"}
+{"board": "kitspace_Unifying", "router": "freerouting", "bare_errors": 35, "open": 167, "status": "not_eligible"}
+{"board": "kitspace_XassetteAsterisk", "router": "freerouting", "bare_errors": 36, "open": 443, "status": "not_eligible"}
+{"board": "kitspace_antenna_analyser", "router": "freerouting", "bare_errors": 7, "open": 72, "status": "not_eligible"}
+{"board": "kitspace_ardfpga", "router": "freerouting", "bare_errors": 71, "open": 214, "status": "not_eligible"}
+{"board": "kitspace_cseduinov4", "router": "freerouting", "bare_errors": 3, "open": 59, "status": "not_eligible"}
+{"board": "kitspace_d20_tri_r1.0", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "kitspace_dropbot_control_board", "router": "freerouting", "bare_errors": 109, "open": 307, "status": "not_eligible"}
+{"board": "kitspace_esp8266-12-breakout", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "kitspace_esptiny86_Stompbox", "router": "freerouting", "bare_errors": 165, "open": 67, "status": "not_eligible"}
+{"board": "kitspace_fast_diode_pcb", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "kitspace_firefly", "router": "freerouting", "bare_errors": 22, "open": 173, "status": "not_eligible"}
+{"board": "kitspace_hack", "router": "freerouting", "bare_errors": 58, "open": 92, "status": "not_eligible"}
+{"board": "kitspace_minisumo_v3", "router": "freerouting", "bare_errors": 22, "open": 147, "status": "not_eligible"}
+{"board": "kitspace_neotron-32", "router": "freerouting", "bare_errors": 8, "open": 293, "status": "not_eligible"}
+{"board": "kitspace_parasite", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "kitspace_stack-light", "router": "freerouting", "bare_errors": 13, "open": 306, "status": "not_eligible"}
+{"board": "kitspace_sympetrum-v2%20FF1.1", "router": "freerouting", "bare_errors": 95, "open": 146, "status": "not_eligible"}
+{"board": "kitspace_sympetrum-v2%20NFF1", "router": "freerouting", "bare_errors": 172, "open": 116, "status": "not_eligible"}
+{"board": "kitspace_teensy-fx", "router": "freerouting", "bare_errors": 111, "open": 196, "status": "not_eligible"}
+{"board": "kitspace_test-jig", "router": "freerouting", "bare_errors": 443, "open": 292, "status": "not_eligible"}
+{"board": "kitspace_tomu", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "kitspace_training_board", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "kitspace_ulx3s", "router": "freerouting", "bare_errors": 283, "open": 827, "status": "not_eligible"}
+{"board": "kitspace_ulx4m", "status": "error", "clean": false, "routability": 0, "reason": "rt \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 7, in <module>\nValueError: This preview supports two or four copper layers.\n\n"}
+{"board": "lattice-ice40-hx8kevb-sdram_hx8kevb-sdram", "router": "freerouting", "bare_errors": 2, "open": 115, "status": "not_eligible"}
+{"board": "lea-m8f-board_lea-m8f", "router": "freerouting", "bare_errors": 19, "open": 98, "status": "not_eligible"}
+{"board": "led-wordclock_wordclock", "router": "freerouting", "bare_errors": 76, "open": 163, "status": "not_eligible"}
+{"board": "m2-electronics_m2fc", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "m2-electronics_m2pogo", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "m2-electronics_m2r", "router": "freerouting", "bare_errors": 10, "open": 212, "status": "not_eligible"}
+{"board": "mEncoder_mencoder", "router": "freerouting", "bare_errors": 15, "open": 15, "status": "not_eligible"}
+{"board": "mac-pro-conversion_front-panel-usb-adapter", "router": "freerouting", "bare_errors": 6, "open": 7, "status": "not_eligible"}
+{"board": "magic-table_etch-a-sketch", "router": "freerouting", "bare_errors": 26, "open": 54, "status": "not_eligible"}
+{"board": "mdbwerk_mdbwerk", "router": "freerouting", "bare_errors": 11, "open": 84, "status": "not_eligible"}
+{"board": "mechkeys_1800-controller", "router": "freerouting", "bare_errors": 16, "open": 166, "status": "not_eligible"}
+{"board": "mechkeys_58r-mxalps", "router": "freerouting", "bare_errors": 181, "open": 361, "status": "not_eligible"}
+{"board": "mechkeys_BluePad", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "mechkeys_LFK78", "router": "freerouting", "bare_errors": 391, "open": 893, "status": "not_eligible"}
+{"board": "mechkeys_lfk_revc", "router": "freerouting", "bare_errors": 162, "open": 729, "status": "not_eligible"}
+{"board": "mechkeys_lfk_revd", "router": "freerouting", "bare_errors": 190, "open": 761, "status": "not_eligible"}
+{"board": "medusa_medusa_cape", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "medusa_medusa_rs422_tx", "router": "freerouting", "bare_errors": 130, "open": 214, "status": "not_eligible"}
+{"board": "memory-display_memory-display", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "microphone_preamp-power", "router": "freerouting", "bare_errors": 7, "open": 20, "status": "not_eligible"}
+{"board": "mightyduino_mightyduino", "router": "freerouting", "bare_errors": 85, "open": 80, "status": "not_eligible"}
+{"board": "mini_mass_prog_bench_prog_rig", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "miniboard-stm32f0_miniboard-stm32f0", "router": "freerouting", "bare_errors": 7, "open": 64, "status": "not_eligible"}
+{"board": "minima-hardware_FrontPanel", "router": "freerouting", "bare_errors": 22, "open": 126, "status": "not_eligible"}
+{"board": "mobile-sensor-pcb_mobile-sensor-pcb", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "mod12003_mod12003", "router": "freerouting", "bare_errors": 199, "open": 611, "status": "not_eligible"}
+{"board": "mod1base_mod1base", "router": "freerouting", "bare_errors": 131, "open": 330, "status": "not_eligible"}
+{"board": "modular_bus_board_bus", "router": "freerouting", "bare_errors": 130, "open": 158, "status": "not_eligible"}
+{"board": "mosavr_pcie_pi_module", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "motor-3xdrv8833-hw_ver1", "router": "freerouting", "bare_errors": 4, "open": 195, "status": "not_eligible"}
+{"board": "motor-high-current-sensors_CurrentSensorPCB_line", "router": "freerouting", "bare_errors": 86, "open": 472, "status": "not_eligible"}
+{"board": "motor_control_hardware_poncho", "router": "freerouting", "bare_errors": 15, "open": 79, "status": "not_eligible"}
+{"board": "mppt-2420-hc_mppt-2420-hc", "router": "freerouting", "bare_errors": 8, "open": 315, "status": "not_eligible"}
+{"board": "mppt-2420-rc_mppt-2420-rc", "router": "freerouting", "bare_errors": 3, "open": 240, "status": "not_eligible"}
+{"board": "nan-15_pcb", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "nanoTracer_nanoTracer", "router": "freerouting", "bare_errors": 0, "open": 112, "seconds": 8.44, "routability": 1.0, "errors": 0, "strict": 0, "vias": 4, "wire": 1474.5633968653829, "clean": true, "clean_strict": true, "audit": {"only_copper_changed": true, "bare_had_no_track": true, "open": 0, "new_errors": {"copper_edge_clearance": 3}}, "status": "ok"}
+{"board": "navelino_navelino", "router": "freerouting", "bare_errors": 6, "open": 108, "status": "not_eligible"}
+{"board": "newer-motor-controllers_busparts", "router": "freerouting", "bare_errors": 58, "open": 316, "status": "not_eligible"}
+{"board": "newer-motor-controllers_design3", "router": "freerouting", "bare_errors": 23, "open": 58, "status": "not_eligible"}
+{"board": "newer-motor-controllers_si31-3", "router": "freerouting", "bare_errors": 65, "open": 316, "status": "not_eligible"}
+{"board": "newer-motor-controllers_stm32f407riser", "router": "freerouting", "bare_errors": 2, "open": 138, "status": "not_eligible"}
+{"board": "nrf51-kicad_nrf51x22_qfax_dcdc", "router": "freerouting", "bare_errors": 17, "open": 69, "status": "not_eligible"}
+{"board": "nrf52-kicad_nrf51x22_qfax_dcdc", "router": "freerouting", "bare_errors": 70, "open": 73, "status": "not_eligible"}
+{"board": "oled-bmp280-touch_oled-bmp280-touch", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "open-source-multimeter_board", "router": "freerouting", "bare_errors": 62, "open": 108, "status": "not_eligible"}
+{"board": "opentilt_opentilt2", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "ottawa-badges-2016_ottawa-badges-2016", "router": "freerouting", "bare_errors": 231, "open": 200, "status": "not_eligible"}
+{"board": "ourglass__autosave-watch-v4", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "ourglass_watch-v4", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "pcb_HDMI2RGB_HDMI2RGB", "router": "freerouting", "bare_errors": 17, "open": 340, "status": "not_eligible"}
+{"board": "pcbproject_opensda_project_opensda", "router": "freerouting", "bare_errors": 130, "open": 108, "status": "not_eligible"}
+{"board": "perfplusplus_Ard-perf++", "router": "freerouting", "bare_errors": 26940, "open": 886, "status": "not_eligible"}
+{"board": "phone_amp_phone_amp", "router": "freerouting", "bare_errors": 176, "open": 88, "status": "not_eligible"}
+{"board": "phone_rtty_interface_phone_rtty_rev_a", "router": "freerouting", "bare_errors": 13, "open": 61, "status": "not_eligible"}
+{"board": "piboy-zero_piggrl_zero_baseboard", "router": "freerouting", "bare_errors": 42, "open": 135, "status": "not_eligible"}
+{"board": "pico-pi-rel_pico-pi", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "pmod-rgmii_pmod-rgmii-RTL8211E-module", "router": "freerouting", "bare_errors": 253, "open": 212, "status": "not_eligible"}
+{"board": "pocketbone-kicad_pocketbone-kicad", "router": "freerouting", "bare_errors": 3, "open": 195, "status": "not_eligible"}
+{"board": "poncho_fpga_fpga-dongle", "router": "freerouting", "bare_errors": 238, "open": 413, "status": "not_eligible"}
+{"board": "powersupply_5v_v1_powersupply_5v_v1", "router": "freerouting", "bare_errors": 6, "open": 68, "status": "not_eligible"}
+{"board": "psx2vectrex_vectrexmando", "router": "freerouting", "bare_errors": 8, "open": 104, "status": "not_eligible"}
+{"board": "qrp_swr_meter_swr_meter_rev_a", "router": "freerouting", "bare_errors": 25, "open": 41, "status": "not_eligible"}
+{"board": "reach-nrf51822-hardware_reach-target-hw", "router": "freerouting", "bare_errors": 24, "open": 142, "status": "not_eligible"}
+{"board": "red-scout_red-scout-aa", "router": "freerouting", "bare_errors": 9, "open": 79, "status": "not_eligible"}
+{"board": "retroreflectors_CONGFLOCK", "router": "freerouting", "bare_errors": 15, "open": 10, "status": "not_eligible"}
+{"board": "retroreflectors_FLAMENCOFLOCK", "router": "freerouting", "bare_errors": 3, "open": 18, "status": "not_eligible"}
+{"board": "retroreflectors_RUMBAFLOCK", "router": "freerouting", "bare_errors": 13, "open": 9, "status": "not_eligible"}
+{"board": "retroreflectors_SALSAFLOCK", "router": "freerouting", "bare_errors": 13, "open": 40, "status": "not_eligible"}
+{"board": "reworkctf_reworkctf", "router": "freerouting", "bare_errors": 6, "open": 319, "status": "not_eligible"}
+{"board": "rfcx-sentinel-pcb_MPPT", "router": "freerouting", "bare_errors": 45, "open": 156, "status": "not_eligible"}
+{"board": "rfidBoard_POE", "router": "freerouting", "bare_errors": 86, "open": 300, "status": "not_eligible"}
+{"board": "rgb-led_rgb_led", "router": "freerouting", "bare_errors": 73, "open": 11, "status": "not_eligible"}
+{"board": "rotary-encoder-breakout_rotary-encoder-breakout", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "royer_royer", "router": "freerouting", "bare_errors": 4, "open": 46, "status": "not_eligible"}
+{"board": "roz_roz-power-board", "router": "freerouting", "bare_errors": 214, "open": 191, "status": "not_eligible"}
+{"board": "rvi_v2x_hardware_V2X", "router": "freerouting", "bare_errors": 30, "open": 479, "status": "not_eligible"}
+{"board": "sbc_sbc", "router": "freerouting", "bare_errors": 24, "open": 410, "status": "not_eligible"}
+{"board": "server_lader_server_lader", "router": "freerouting", "bare_errors": 9, "open": 155, "status": "not_eligible"}
+{"board": "shieldfoxuino_sigfoxuino", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "shieldfoxuino_sigfoxuino - sauvegarde", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "slushengine-modelx_slushengine_modelx", "router": "freerouting", "bare_errors": 46, "open": 550, "status": "not_eligible"}
+{"board": "smart-meter_SmartMeter", "router": "freerouting", "bare_errors": 55, "open": 350, "status": "not_eligible"}
+{"board": "split-pcb-throughole_splanck throughhole", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "ssr-wifi_adapter", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "starfish_starfish", "router": "freerouting", "bare_errors": 6, "open": 112, "status": "not_eligible"}
+{"board": "stm32-lpc__autosave-stm32-lpc", "router": "freerouting", "bare_errors": 38, "open": 79, "status": "not_eligible"}
+{"board": "stm32-lpc_stm32-lpc", "router": "freerouting", "bare_errors": 38, "open": 79, "status": "not_eligible"}
+{"board": "stm32_nucleo-64_proto_shield_nucleo_pb", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "technoshield-ui-hw_technoshield", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "teensy-touch_teensy-touch", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "teensy-weather-badge_teensyi2c", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "teensy-wifi-weather-logger_teensyi2c", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "temp_logger_esp8266_temp_logger", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "temperature-alarm_controller", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "thegrid_pole_panellised", "router": "freerouting", "bare_errors": 124, "open": 56, "status": "not_eligible"}
+{"board": "thegrid_shield", "router": "freerouting", "bare_errors": 4, "open": 69, "status": "not_eligible"}
+{"board": "thingBot-LoRa_thingBot-LoRa_v1P0", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "thingBot-LoRa_thingBot-LoRa_v1P1", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "ti_cc3200_quadcopter_cc3200_quad", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "tinyDriverP_tinybot", "router": "freerouting", "bare_errors": 53, "open": 73, "status": "not_eligible"}
+{"board": "tinyFISH_tinyFISH", "router": "freerouting", "bare_errors": 90, "open": 176, "status": "not_eligible"}
+{"board": "tinyisp-micro_tinyispmicro", "router": "freerouting", "bare_errors": 2, "open": 53, "status": "not_eligible"}
+{"board": "typec-charger_TypeC-DC-Charger", "router": "freerouting", "bare_errors": 341, "open": 232, "status": "not_eligible"}
+{"board": "uC3Moy_uC3Moy", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "uSKY_uSKY", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "wavegen_rev3", "router": "freerouting", "bare_errors": 327, "open": 475, "status": "not_eligible"}
+{"board": "wavegen_waveform-generator", "router": "freerouting", "bare_errors": 10, "open": 146, "status": "not_eligible"}
+{"board": "wifi-iot-core-hw_wifi-iot-core-hw", "router": "freerouting", "bare_errors": 117, "open": 138, "status": "not_eligible"}
+{"board": "wifiLCD_wifilcd", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "wifi_pants_wifi_pants", "router": "freerouting", "bare_errors": 16, "open": 153, "status": "not_eligible"}
+{"board": "wifi_pstn_cid_tel_interf", "router": "freerouting", "bare_errors": 6, "open": 114, "status": "not_eligible"}
+{"board": "wordclock_ledboard2", "router": "freerouting", "bare_errors": 400, "open": 310, "status": "not_eligible"}
+{"board": "wt-rpm_rasp_side", "router": "freerouting", "bare_errors": 69, "open": 151, "status": "not_eligible"}
+{"board": "xt_ide_slot_8_support_slot_8_support", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "xwhatits-capsense-controller_beamspring-usb", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "xwhatits-capsense-controller_displaywriter-usb", "router": "freerouting", "bare_errors": 4, "open": 231, "status": "not_eligible"}
+{"board": "xwhatits-capsense-controller_model-f-usb", "router": "freerouting", "bare_errors": 17, "open": 213, "status": "not_eligible"}
+{"board": "yamsek.kicad_matrix_mcp23017", "router": "freerouting", "bare_errors": 44, "open": 38, "status": "not_eligible"}
+{"board": "z2amiller_sensorboard", "status": "error", "clean": false, "routability": 0, "reason": "assert \"\"traits\"\" failed in Get(): create wxApp before calling this\nTraceback (most recent call last):\n  File \"<string>\", line 14, in <module>\nValueError: The board needs a closed Edge.Cuts outline.\n\n"}
+{"board": "zx-sizif-512-ext_sizif512ext", "router": "freerouting", "bare_errors": 241, "open": 498, "status": "not_eligible"}
+{"board": "zx-sizif-xxs_sizif-xxs", "router": "freerouting", "bare_errors": 204, "open": 279, "status": "not_eligible"}
+{"board": "zx-tsid_zx-tsid", "router": "freerouting", "bare_errors": 107, "open": 210, "status": "not_eligible"}
