@@ -43,3 +43,7 @@ def child(p,t):
         r=child(c,t)
         if r: return r
 def push(b): e=wx.CommandEvent(wx.wxEVT_BUTTON,b.GetId()); e.SetEventObject(b); b.GetEventHandler().ProcessEvent(e)
+def panel():
+    import manurouter
+    from manurouter import panel as p
+    return next((w for w in wx.GetTopLevelWindows() if isinstance(w,p.Window)),None)

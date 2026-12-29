@@ -142,6 +142,18 @@ The model only drafts. Code then checks the draft against the board and the word
 
 ManuRouter asks the server to hold the answer to the draft's JSON shape and to skip the model's reasoning pass, and falls back to a plain request when the server rejects those options.
 
+**Which model.** Any server with an OpenAI-compatible address can be used, but not any model does the job. Another model, Gemma 4 12B, wrote 360 messages in 12 voices and five languages. They were scored once, after all changes:
+
+| Model | Right by itself | Right after ManuRouter's checks |
+|---|---:|---:|
+| Qwen3.5 9B | 162 of 360 | 352 of 360 |
+| Qwen3.5 4B | 327 of 360 | 348 of 360 |
+| Gemma 4 E4B | 331 of 360 | 332 of 360 |
+| Qwen3.5 2B | 86 of 360 | 128 of 360 |
+| Rules, no model | 84 of 360 | 100 of 360 |
+
+The checks look up nets, drop wishes and limits without words to support them, and stop unknown names. For wording or languages the checks do not know, the model must quote the request, and code looks for the quote. The remaining harm is mostly accepting a request for other work: 8 times with the 4B model and once with the 9B model. The 9B model also added one unwanted net. Cloud models are untested. See [the runs](../results/requests_by_another_model.json).
+
 **How the work is split.** Code finds the net and component names in the request and looks up the nets on each component. The model gets only those names and gives each one a role: reroute, keep, mentioned or unclear. It must answer for every name and quote the words it relied on. It never searches the board, so board size does not matter to it.
 
 `experiments/bench_intent.py` builds requests on PCBench boards, one board per request, so the right answer is known. An untuned Qwen3.5 9B at UD-Q4_K_XL on an M4 Pro, against a control that uses name matching and cue words only:

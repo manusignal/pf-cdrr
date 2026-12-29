@@ -26,8 +26,10 @@ Carried forward, in order of impact on real projects. See the [measured limits](
 - [x] Build a folder without references to the build machine and run it with the development folders blocked.
 - [x] Add a button that opens the board in ManuRouter and places an approved repair on the open board.
 - [ ] Rebuild the engine for older macOS versions.
-- [ ] Get a licence answer for distributing the engine.
-- [ ] Sign and notarize the package.
+- [x] Release under GPL version 3 or later.
+- [x] Install without an Apple Developer account, by a Terminal command.
+- [x] Describe, search, compare and apply inside KiCad, with a choice of language model.
+- [ ] Publish the engine source next to the first release.
 - [ ] Install it on a second Mac.
 - [ ] Try KiCad 10's demo projects. They have pours, and two have custom rule files, though those two exceed four layers.
 

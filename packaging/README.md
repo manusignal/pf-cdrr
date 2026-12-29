@@ -15,11 +15,18 @@ The package starts without one, and the video below was recorded that way. To de
 
 ## Using the button
 
-[A 91-second video](../visuals/manurouter_kicad_button.mp4) shows it in KiCad 10.0.9. A script pressed the real controls. The 30-second search plays at eight times speed and says so. Everything else is in real time.
+[An earlier 91-second video](../visuals/manurouter_kicad_button.mp4) shows the browser review from KiCad. A script pressed the real controls. The 30-second search plays at eight times speed and says so. Everything else is in real time.
 
-1. Save the board and press the button. ManuRouter starts if needed and opens the board in the browser. The first start can take a minute.
-2. Choose and approve a repair in the browser.
-3. Press the button again and confirm. The repair is placed on the open board. Refill the zones with B, run the design rules check and save.
+1. Save the board and press the button. A window opens in the PCB editor. The first start can take a minute. Nets of selected tracks and parts, and nets that are broken, are already checked.
+2. Describe what you want and choose **Read request**, or check the nets, layers and parts to avoid by hand.
+3. Choose **Find routes**. Each route that passes KiCad's checks is listed with a preview.
+4. Choose **Apply to board**. Refill the zones with B, run the design rules check and save. For another change, press the button again after saving.
+
+**Open in browser** shows the full review. A repair approved there is offered the next time you press the button.
+
+[A 74-second video](../visuals/manurouter_in_kicad.mp4) shows this in KiCad 10.0.9.
+
+**Language model...** sets the model for written requests: none, one on this computer, or a service with your own key. **Look on this computer** finds Ollama, LM Studio and llama.cpp at their usual addresses. **Save and test** sends a small sample request. Models outside your own network need https. The key is stored in the workspace in a file only you can read.
 
 The button refuses when tracks, vias or parts differ from the saved file, when a track to be removed is missing or locked, and when ManuRouter has not checked this exact file. It never saves the board.
 
@@ -38,6 +45,6 @@ Writing a repair with KiCad 10 to a project last saved in KiCad 9 upgrades the b
 ## Before anyone else can use it
 
 - **macOS version.** Six of our own libraries were compiled for macOS 26 and will not load on earlier versions. They need a rebuild with an older deployment target. The package is for Apple silicon only.
-- **Signing.** The libraries carry an ad-hoc signature. macOS blocks such a download on other computers until the package is signed and notarized with an Apple Developer account.
-- **Licence.** The engine contains KiCad's router and board code, which is under GPL version 3 or later. Distributing this folder carries that licence's obligations for the engine, including offering its source. How far they extend to the rest of the app needs a lawyer's answer.
+- **Signing.** macOS blocks unsigned software that arrives through a browser. `packaging/install.sh` fetches the package with curl instead, which works without an Apple Developer account. It was tested from a local server on the build machine. An account is only needed for a download that opens with a double click.
+- **Licence.** The project is under GPL version 3 or later, like the KiCad code in its engine. A release must offer the matching source, including the engine's. See [the notice](../NOTICE.md).
 - **No second computer.** Nobody has installed it on another Mac. Windows and Linux are not covered.
