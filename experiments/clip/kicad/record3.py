@@ -1,10 +1,10 @@
 """One take across KiCad and the browser. Every press goes to the real control."""
 import json, shutil, subprocess, sys, threading, time, urllib.request
 from pathlib import Path
-sys.path.insert(0,'/Users/manusignal/Work/floor/tmp')
+sys.path.insert(0,'/tmp/manurouter_clip')
 from kwin import windows, grab, ask; from mario import Fox
 import base64
-T=Path('/Users/manusignal/Work/floor/tmp'); W=Path('/private/tmp/routedemo'); OUT=T/'clip3'; shutil.rmtree(OUT,ignore_errors=True); OUT.mkdir()
+T=Path('/tmp/manurouter_clip'); W=Path('/private/tmp/routedemo'); OUT=T/'clip3'; shutil.rmtree(OUT,ignore_errors=True); OUT.mkdir()
 A=T/'kicad/m10.0.9/KiCad/KiCad.app/Contents'; R=(120,60,1440,894); B='http://127.0.0.1:8752'
 frames,clicks,caps,marks=[],[],[],[]
 def api(p): return json.load(urllib.request.urlopen(B+p))
@@ -15,7 +15,7 @@ subprocess.run([str(A/'Frameworks/Python.framework/Versions/Current/bin/python3'
 subprocess.run([str(W/'ManuRouter/manurouter'),'--workspace',str(W/'ws'),'--pilot-report'],env={'PATH':'/usr/bin:/bin','HOME':str(W),'ROUTE_KICAD_APP':str(A.parent)},capture_output=True)
 subprocess.run(['bash',str(T/'kstart.sh')]); time.sleep(16); pid=int(subprocess.run(['pgrep','-f','MacOS/pcbnew'],capture_output=True,text=True).stdout.split()[0])
 print(ask("exec(open('/private/tmp/routedemo/lib.py').read(),globals()); f=frame(); f.SetSize(120,60,1440,894); f.Raise(); out=[w.GetTitle() for w in wx.GetTopLevelWindows() if w.IsShown()]")); time.sleep(2); ask("menu('Zoom to Fit'); out=1"); time.sleep(1.5)
-f=Fox('/Users/manusignal/Work/floor/tmp/ffp7'); f.cmd('WebDriver:SetWindowRect',dict(width=1440,height=980))
+f=Fox('/tmp/manurouter_clip/ffp7'); f.cmd('WebDriver:SetWindowRect',dict(width=1440,height=980))
 mode='kicad'; stop=False
 def camera():
     while not stop:

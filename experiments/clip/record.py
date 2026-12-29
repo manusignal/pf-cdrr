@@ -1,10 +1,10 @@
 """Record the flow in real time. Also log where each click lands and what is happening, for the overlay."""
 import base64, json, shutil, sys, time
 from pathlib import Path
-sys.path.insert(0, '/Users/manusignal/Work/floor/tmp')
+sys.path.insert(0, '/tmp/manurouter_clip')
 from mario import Fox
-OUT = Path('/Users/manusignal/Work/floor/tmp/clip2'); shutil.rmtree(OUT, ignore_errors=True); OUT.mkdir()
-f = Fox('/Users/manusignal/Work/floor/tmp/ffp6'); frames, clicks, caps = [], [], []
+OUT = Path('/tmp/manurouter_clip/clip2'); shutil.rmtree(OUT, ignore_errors=True); OUT.mkdir()
+f = Fox('/tmp/manurouter_clip/ffp6'); frames, clicks, caps = [], [], []
 def snap():
     data = base64.b64decode(f.cmd('WebDriver:TakeScreenshot', dict(full=False))['value'])
     p = OUT/f'f{len(frames):05d}.png'; p.write_bytes(data); frames.append((p.name, time.time()))

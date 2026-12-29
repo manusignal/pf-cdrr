@@ -3,7 +3,7 @@ import json, subprocess, sys
 from bisect import bisect_right
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
-D = Path('/Users/manusignal/Work/floor/tmp/clip4'); log = json.loads((D/'log.json').read_text())
+D = Path('/tmp/manurouter_clip/clip4'); log = json.loads((D/'log.json').read_text())
 F, K = log['frames'], log['caps']; C = [(t-.34, r) for t, r in log['clicks']]; t0, t1 = F[0][1], F[-1][1]+.5; T0=next(t for t,c in K if c.startswith('Search for'))+2.2; T1=next(t for t,c in K if 'passed. KiCad' in c)-.4; SP=8
 def real(v):
     a,d=T0-t0,(T1-T0)/SP

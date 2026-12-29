@@ -3,7 +3,7 @@ import json, subprocess, sys
 from bisect import bisect_right
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
-D=Path('/Users/manusignal/Work/floor/tmp/clip5'); log=json.loads((D/'log.json').read_text()); F,K=log['frames'],log['caps']; M={n:t for t,n in log['marks']}
+D=Path('/tmp/manurouter_clip/clip5'); log=json.loads((D/'log.json').read_text()); F,K=log['frames'],log['caps']; M={n:t for t,n in log['marks']}
 C=[(t-.34,r) for t,r in log['clicks']]; t0,t1=F[0][1],F[-1][1]+.4; times=[f[1] for f in F]; W,H,BAR=1440,894,92; HH=H+BAR; SP=8
 font=lambda s: ImageFont.truetype('/System/Library/Fonts/SFNS.ttf',s); big,small=font(30),font(19); Y=(255,214,64); G=(184,243,106)
 fast=(M['fast'],M['normal']); 

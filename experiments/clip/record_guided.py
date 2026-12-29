@@ -1,5 +1,5 @@
 import re
-s=open('/Users/manusignal/Work/floor/tmp/record2.py').read()
+s=open('/tmp/manurouter_clip/record2.py').read()
 s=s.replace("tmp/clip2'","tmp/clip4'").replace('ffp6','ffp8')
 i=s.index("    say('Part D1 was moved"); j=s.index('finally: f.close()')
 s=s[:i]+'''    say('Net /IRDA runs on the top of this board: 24 mm, passing right by part C8.'); f.js("selected='/TMS'") if False else None; hold(4)

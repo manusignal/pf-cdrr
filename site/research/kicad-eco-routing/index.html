@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>We moved one part on 1,182 open-source PCBs and asked a tool to fix the routing · ManuSignal</title>
+<meta name="description" content="Moving a component by 1–2 mm on 1,182 open-source KiCad boards: 818 of 973 attempted changes repaired and verified by KiCad 9 DRC, cutting median removed track from 136 mm to 9.7 mm." />
+<meta property="og:title" content="We moved one part on 1,182 open-source PCBs and asked a tool to fix the routing" />
+<meta property="og:description" content="818 of 973 attempted KiCad engineering changes repaired and verified by KiCad DRC, with a fair comparison against Freerouting 2.6.0 and what still fails." />
+<meta property="og:image" content="https://manusignal.com/research/kicad-eco-routing/visuals/manurouter_typed_request.gif" />
+<meta property="og:type" content="article" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  /* Design System from ui-ux-pro-max-skill MASTER.md (Dark Mode OLED + Developer Mono) */
+  :root {
+    --color-background: #0B1120;
+    --color-surface: #0F172A;
+    --color-card: #162033;
+    --color-muted: #1E293B;
+    --color-border: #334155;
+    --color-border-subtle: #1F2D42;
+    --color-foreground: #F8FAFC;
+    --color-body: #CBD5E1;
+    --color-muted-foreground: #94A3B8;
+    --color-accent: #22C55E;
+    --color-accent-hover: #16A34A;
+    --color-on-accent: #052E16;
+    --color-info: #38BDF8;
+    --color-ring: #38BDF8;
+    --font-heading: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --font-body: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 32px;
+    --space-2xl: 48px;
+    --space-3xl: 64px;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --t-ui: 180ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  .skip-link {
+    position: absolute; left: -9999px; top: 8px; z-index: 100;
+    background: var(--color-accent); color: var(--color-on-accent);
+    padding: 10px 16px; border-radius: var(--radius-sm); font-weight: 700;
+  }
+  .skip-link:focus { left: 12px; }
+  :focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
+
+  a { color: var(--color-info); text-decoration: none; transition: color var(--t-ui); }
+  a:hover { text-decoration: underline; color: #7DD3FC; }
+  svg.ico { width: 16px; height: 16px; flex-shrink: 0; }
+
+  nav {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(11, 17, 32, 0.90);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+  .nav-inner {
+    max-width: 1080px; margin: 0 auto; padding: 0 24px; height: 60px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .brand {
+    display: inline-flex; align-items: center; gap: 10px;
+    color: var(--color-foreground); font-family: var(--font-heading);
+    font-weight: 700; font-size: 14.5px; letter-spacing: -0.02em;
+  }
+  .brand:hover { text-decoration: none; color: #fff; }
+  .brand-pill {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: rgba(34, 197, 94, 0.14); color: var(--color-accent);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+  }
+  .nav-links { display: flex; align-items: center; gap: 6px; }
+  .nav-links a {
+    color: var(--color-muted-foreground); font-size: 13.5px; font-weight: 500;
+    padding: 8px 10px; border-radius: var(--radius-sm); min-height: 36px;
+    display: inline-flex; align-items: center; gap: 5px;
+    transition: color var(--t-ui), background var(--t-ui);
+  }
+  .nav-links a:hover { color: var(--color-foreground); background: var(--color-muted); text-decoration: none; }
+
+  .wrap { max-width: 1000px; margin: 0 auto; padding: var(--space-2xl) 24px 96px; }
+  .prose { max-width: 72ch; }
+
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--font-heading); font-size: 12px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-accent);
+    margin-bottom: var(--space-md);
+  }
+  h1 {
+    font-family: var(--font-heading);
+    font-size: clamp(24px, 3.6vw, 38px);
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+    color: var(--color-foreground);
+    margin: 0 0 18px;
+    max-width: 34ch;
+    text-wrap: balance;
+  }
+  .lead {
+    font-size: 18px; line-height: 1.6; color: var(--color-body);
+    margin: 0 0 28px; max-width: 68ch;
+  }
+  .lead strong { color: var(--color-foreground); font-weight: 600; }
+
+  .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: var(--space-xl); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 44px; padding: 0 18px; border-radius: var(--radius-md);
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    border: 1px solid var(--color-border); background: var(--color-card); color: var(--color-foreground);
+    transition: background var(--t-ui), border-color var(--t-ui), color var(--t-ui);
+  }
+  .btn:hover { text-decoration: none; background: var(--color-muted); border-color: #64748B; color: #fff; }
+  .btn.primary {
+    background: var(--color-accent); color: var(--color-on-accent); border-color: var(--color-accent);
+    font-family: var(--font-heading); font-weight: 700; font-size: 13.5px;
+  }
+  .btn.primary:hover { background: var(--color-accent-hover); border-color: var(--color-accent-hover); color: var(--color-on-accent); }
+
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px; margin: 0 0 var(--space-2xl);
+  }
+  .kpi {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+  }
+  .kpi .num {
+    font-family: var(--font-heading); font-size: 25px; font-weight: 700;
+    letter-spacing: -0.02em; color: var(--color-foreground); font-variant-numeric: tabular-nums;
+  }
+  .kpi .num.accent { color: var(--color-accent); }
+  .kpi .num.info { color: var(--color-info); }
+  .kpi .lbl { font-size: 13px; color: var(--color-muted-foreground); margin-top: 4px; line-height: 1.4; }
+
+  h2 {
+    scroll-margin-top: 80px;
+    font-family: var(--font-heading);
+    font-size: clamp(19px, 2.4vw, 23px);
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    color: var(--color-foreground);
+    margin: var(--space-3xl) 0 var(--space-md);
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+  p { margin: 0 0 var(--space-md); color: var(--color-body); }
+  ul { margin: 0 0 var(--space-lg); padding-left: 22px; color: var(--color-body); }
+  li { margin-bottom: 10px; }
+  li strong { color: var(--color-foreground); }
+
+  code {
+    font-family: var(--font-heading); font-size: 0.86em;
+    background: var(--color-card); border: 1px solid var(--color-border-subtle);
+    padding: 2px 6px; border-radius: 5px; color: #E2E8F0;
+  }
+
+  .callout {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-subtle);
+    border-left: 3px solid var(--color-accent);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    padding: 16px 20px; margin: var(--space-lg) 0;
+    max-width: 72ch;
+  }
+  .callout p { margin: 0; color: var(--color-body); }
+  .callout strong { color: var(--color-foreground); }
+
+  figure {
+    margin: var(--space-xl) 0;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 14px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+  }
+  figure video, figure img {
+    width: 100%; height: auto; display: block;
+    border-radius: var(--radius-sm); background: #070B14;
+  }
+  figcaption {
+    font-size: 13.5px; color: var(--color-muted-foreground);
+    margin-top: 12px; line-height: 1.5; max-width: 82ch;
+  }
+  figcaption strong { color: var(--color-foreground); }
+
+  .table-wrap {
+    overflow-x: auto; margin: var(--space-lg) 0 var(--space-xl);
+    border: 1px solid var(--color-border-subtle); border-radius: var(--radius-md);
+    background: var(--color-surface); max-width: 780px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--color-border-subtle); }
+  th {
+    background: var(--color-card); color: var(--color-muted-foreground);
+    font-family: var(--font-heading); font-size: 11.5px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap;
+  }
+  td { color: var(--color-body); font-variant-numeric: tabular-nums; }
+  tr:last-child td { border-bottom: none; }
+  tr.hl td { background: rgba(34, 197, 94, 0.08); color: var(--color-foreground); font-weight: 600; }
+  td.num, th.num { text-align: right; }
+
+  .cta-card {
+    margin-top: var(--space-2xl);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 24px 26px;
+    max-width: 72ch;
+  }
+  .cta-card h2 {
+    margin: 0 0 12px; padding-bottom: 0; border-bottom: none;
+    font-size: 20px;
+  }
+
+  footer {
+    margin-top: var(--space-3xl); padding-top: var(--space-lg);
+    border-top: 1px solid var(--color-border-subtle);
+    font-size: 13.5px; color: var(--color-muted-foreground);
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px;
+  }
+  .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+
+  @media (max-width: 900px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .nav-links a.hide-sm { display: none; }
+  }
+  @media (max-width: 680px) {
+    .wrap { padding: var(--space-xl) 16px 64px; }
+    .nav-inner { padding: 0 16px; }
+    .kpi-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .nav-links a.hide-mobile { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to article</a>
+
+<nav aria-label="Primary navigation">
+  <div class="nav-inner">
+    <a class="brand" href="https://manusignal.com">
+      ManuSignal <span class="brand-pill">ManuRouter</span>
+    </a>
+    <div class="nav-links">
+      <a href="#results">Results</a>
+      <a href="#routers" class="hide-mobile">vs. Freerouting</a>
+      <a href="#kicad" class="hide-sm">KiCad 10 Video</a>
+      <a href="#limits">Limits</a>
+      <a href="../pcb-routing/">WASM Demo</a>
+      <a href="https://github.com/manusignal/pf-cdrr" target="_blank" rel="noopener">
+        GitHub
+        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<main id="main" class="wrap">
+  <div class="eyebrow">ManuSignal Engineering Note · KiCad 9 &amp; 10 · GPLv3 Open Source</div>
+  <h1>We moved one part on 1,182 open-source PCBs and asked a tool to fix the routing</h1>
+  <p class="lead">
+    Rerouting after a small engineering change is a chore every board designer knows. A part moves two millimeters and the copper around it has to be repaired by hand.
+    We measured how often software can repair that change on real open-source KiCad boards, <strong>keep the designer's surviving copper</strong>, and have <strong>KiCad's own DRC</strong> agree that nothing got worse.
+  </p>
+
+  <div class="cta-row">
+    <a class="btn primary" href="https://github.com/manusignal/pf-cdrr" target="_blank" rel="noopener">
+      View ManuRouter on GitHub (GPLv3)
+    </a>
+    <a class="btn" href="#kicad">
+      Watch 74s KiCad 10 Demo
+    </a>
+    <a class="btn" href="../pcb-routing/">
+      Try Browser WASM Core (Zero Install)
+    </a>
+    <a class="btn" href="#pilot">
+      Replay 2 of Your ECOs
+    </a>
+  </div>
+
+  <div class="kpi-grid" aria-label="Headline benchmark measurements">
+    <div class="kpi">
+      <div class="num accent">818 / 973</div>
+      <div class="lbl">Attempted PCBench repairs verified by KiCad DRC (84.1%)</div>
+    </div>
+    <div class="kpi">
+      <div class="num info">9.7 mm</div>
+      <div class="lbl">Median removed track (down from 136 mm rerouting whole nets)</div>
+    </div>
+    <div class="kpi">
+      <div class="num">898 / 1,056</div>
+      <div class="lbl">Real human-routed boards that fail spotless DRC before any edit</div>
+    </div>
+    <div class="kpi">
+      <div class="num">0 nm</div>
+      <div class="lbl">Drift allowed on untouched copper, checked against KiCad UUIDs</div>
+    </div>
+  </div>
+
+  <figure id="kicad">
+    <video controls preload="metadata" playsinline poster="visuals/manurouter_typed_request.gif">
+      <source src="visuals/manurouter_in_kicad.mp4" type="video/mp4" />
+      <img src="visuals/manurouter_typed_request.gif" alt="ManuRouter describing, searching, comparing, and applying a KiCad repair" />
+    </video>
+    <figcaption>
+      <strong>Inside KiCad 10.0.9 (74 seconds, real controls):</strong> Describe a change or select broken nets, compare up to three KiCad-DRC-verified copper diffs side by side, and apply the approved revision back to the open board. Every number below comes from saved runs in <code>results/eco_pcbench_v2.json</code>, <code>results/eco_router_comparison.json</code>, and <code>results/eco_pcbench_v2_audit.json</code>.
+    </figcaption>
+  </figure>
+
+  <h2 id="test">The test</h2>
+  <div class="prose">
+    <p>
+      We took <strong>PCBench</strong>, 1,182 open-source KiCad boards with their designers' own routing. On each board we moved one small component by 1 to 2 mm to a spot clear of other parts. The part and direction come from a seed derived from the board's name. <strong>ManuRouter</strong> then had to reconnect the board by editing only the nets the move broke.
+    </p>
+    <p>KiCad 9's own design rule check judged every candidate. A repair counted only when:</p>
+    <ul>
+      <li>no connection was left open and nothing was shorted,</li>
+      <li>no rule violation appeared that the board did not already have on the exact same item UUIDs, and</li>
+      <li>every track and via outside the edited nets remained byte-for-byte identical at integer nanometer precision.</li>
+    </ul>
+  </div>
+
+  <h2 id="results">What happened</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Outcome on 1,182 PCBench boards</th><th class="num">Boards</th></tr>
+      </thead>
+      <tbody>
+        <tr class="hl"><td>Repaired, verified by KiCad DRC</td><td class="num">818</td></tr>
+        <tr><td>Attempted, no acceptable repair found</td><td class="num">155</td></tr>
+        <tr><td>Outside scope (mostly boards without a closed Edge.Cuts outline)</td><td class="num">126</td></tr>
+        <tr><td>The move broke nothing</td><td class="num">83</td></tr>
+        <tr><td><strong>Total</strong></td><td class="num"><strong>1,182</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="prose">
+    <p>That is <strong>818 of 973</strong> attempted changes (<strong>84.1%</strong>), and 69.2% of all boards including out-of-scope layouts. Median search took 32 seconds on PCBench running nine boards in parallel.</p>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Board size (pads)</th><th class="num">Repaired</th><th class="num">Rate</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Under 100 pads</td><td class="num">332 / 344</td><td class="num">96.5%</td></tr>
+        <tr><td>100 to 299 pads</td><td class="num">356 / 409</td><td class="num">87.0%</td></tr>
+        <tr><td>300 to 999 pads</td><td class="num">121 / 203</td><td class="num">59.6%</td></tr>
+        <tr><td>1,000 or more pads</td><td class="num">9 / 17</td><td class="num">52.9%</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="prose">
+    <p>
+      Four-layer boards did worse than two-layer ones: <strong>63 of 100</strong>. All <strong>136</strong> boards that started with zero rule violations were repaired. On a separate set of 677 D3 boards routed by PF-CDRR instead of a person, the same test repaired <strong>524 of 608</strong> attempted changes (<strong>86.2%</strong>).
+    </p>
+  </div>
+
+  <h2 id="routers">Is that good? We tested two other routers in the same harness</h2>
+  <div class="prose">
+    <p>
+      We gave the exact same 973 repairs to <strong>Freerouting 2.6.0</strong> and to a plain version of our own router with conflict search switched off. Only the routing step changed. Each router got ManuRouter's process around it: remove only broken copper, retry, fall back to whole nets when needed, and let KiCad judge.
+    </p>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Router (same 973 repairs, same harness)</th><th class="num">Repaired</th><th class="num">Median removed track (697 shared)</th></tr>
+      </thead>
+      <tbody>
+        <tr class="hl"><td>ManuRouter (PF-CDRR + conflict search)</td><td class="num">817 / 973 (84.0%)</td><td class="num">8.9 mm</td></tr>
+        <tr><td>Same engine, conflict search &amp; restarts off</td><td class="num">773 / 973 (79.4%)</td><td class="num">9.4 mm</td></tr>
+        <tr><td>Freerouting 2.6.0 (best of two tries, edge rule added)</td><td class="num">735 / 973 (75.5%)</td><td class="num">11.7 mm</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <p>
+      <strong>The honest lesson:</strong> the process around the router matters more than the router. Rerouting whole nets with our own engine reached only <strong>71.3%</strong> (694/973). Giving Freerouting the board edge rule that KiCad's export omits and keeping surviving copper lifted it to 75.5%—and it solved 13 boards that ManuRouter missed (while missing 95 that ManuRouter solved) and used fewer vias. Our router was developed while looking at failures on these boards; Freerouting was not.
+    </p>
+  </div>
+
+  <h2>Keeping the designer's copper (136 mm &rarr; 9.7 mm)</h2>
+  <div class="prose">
+    <p>
+      Our first version ripped up every affected net from scratch. It repaired 694 of the 973 changes, and a typical repair tore out <strong>136 mm</strong> of good track to follow a 2 mm component move.
+    </p>
+    <p>
+      The current version removes only the segments and vias involved in a break or violation, reconnects the gap from whatever copper remains, and preserves KiCad item UUIDs on untouched segments. Among boards repaired by both versions, median removed track dropped to <strong>9.7 mm</strong>.
+    </p>
+  </div>
+
+  <h2>Most real boards do not pass DRC before you touch them</h2>
+  <div class="prose">
+    <p>
+      <strong>898 of the 1,056</strong> boards we could open in the first run reported KiCad errors before any edit—mostly edge clearance, courtyard overlap, pad clearance, and solder mask bridges. A tool that demands a spotless board rejects nearly every real design in production.
+    </p>
+    <p>
+      ManuRouter compares the finished board against its input violation by violation using KiCad's item UUIDs. Existing violations on untouched items may carry over; any new violation, any open connection, any short, or any violation touching a selected net rejects the candidate.
+    </p>
+  </div>
+
+  <h2>Optional guidance &amp; local language-model request reader</h2>
+  <div class="prose">
+    <p>
+      Routing, checking, and the KiCad button require no language model. When connected to a local OpenAI-compatible server (Ollama, LM Studio, or llama.cpp), ManuRouter can also draft scope and routing guidance (layers to use, components to stay away from, drag-marked keepout areas) from a sentence. Code finds the exact board net and component names, the model only assigns roles and must quote the request, and code verifies every constraint before you confirm.
+    </p>
+    <p>
+      Scored once on <strong>360 requests written by a different model (Gemma 4 12B) across 12 voices and 5 languages</strong>, deterministic checks lifted a local <code>Qwen3.5 9B</code> model from <strong>162/360</strong> raw to <strong>352/360 (97.8%)</strong> (and <code>Qwen3.5 4B</code> from 327 to <strong>348/360</strong>, vs. 100/360 for rules alone).
+    </p>
+  </div>
+
+  <figure>
+    <video controls preload="metadata" playsinline>
+      <source src="visuals/manurouter_guided.mp4" type="video/mp4" />
+    </video>
+    <figcaption>
+      <strong>Guided repair (62 seconds):</strong> Moving <code>/IRDA</code> onto the bottom layer and away from <code>C8</code>, verified by KiCad rule areas on a private copy. Across 192 boards where the existing trace violated the instruction, ManuRouter complied on <strong>113/192 (59%)</strong> layer switches (vs. 24 for ordinary reroutes) and <strong>150/192 (78%)</strong> keep-away instructions (vs. 39).
+    </figcaption>
+  </figure>
+
+  <h2>We audited our own checker</h2>
+  <div class="prose">
+    <p>
+      We drew 20 repaired boards at random, reran them, and verified all 47 resulting candidates with an independent script (<code>results/eco_pcbench_v2_audit.json</code>). None had an open connection or a new DRC error, and protected copper was identical in all 47. On three boards, the component move itself had left a loose track stub on a net that remained connected elsewhere, and ManuRouter did not flag it.
+    </p>
+  </div>
+
+  <h2 id="limits">What this does not show</h2>
+  <div class="prose">
+    <ul>
+      <li><strong>Synthetic moves, not recorded ECOs.</strong> Nobody recorded these moves in a real project, and no layout engineer judged route aesthetics. KiCad says they are legal, which is a lower bar than ship-ready.</li>
+      <li><strong>Development set bias.</strong> We fixed bugs while inspecting failures on these same PCBench boards, so this is not an unseen-data score and favors our router over Freerouting.</li>
+      <li><strong>Run-to-run variance.</strong> Repeating 90 repaired boards repaired 88 of them again.</li>
+      <li><strong>Scope limits.</strong> The 1,182-board corpus has no copper pours or <code>.kicad_dru</code> files (both work and are tested on our KiCad 9/10 sample projects, including refilled pours and thermal spoke protection, but are untested at scale). Boards are 2- and 4-layer designs with straight tracks and through vias; arcs, blind vias, and high-speed SI signoff are outside this preview.</li>
+      <li><strong>Platform status.</strong> The packaged KiCad 9/10 plugin currently targets Apple Silicon macOS (early preview, untested on a second Mac). Linux and Windows packages are not built yet; the source and benchmark scripts are open under GPLv3.</li>
+    </ul>
+  </div>
+
+  <div id="pilot" class="cta-card">
+    <h2>Tell us we are wrong (or send a messy public KiCad repo)</h2>
+    <p>
+      If you reroute KiCad 9 or 10 boards after engineering changes and would spend two hours replaying a couple of your own past changes locally on your machine—nothing leaves your computer—write to <a href="mailto:hello@manusignal.com">hello@manusignal.com</a> (please do not attach private board files).
+    </p>
+    <p style="margin-bottom:0;">
+      Want to test it in 10 seconds first? Send us a link to any <strong>public open-source KiCad repo</strong> with a component move you want repaired and we will run ManuRouter and share the KiCad-verified copper diff, or play with the zero-install <a href="../pcb-routing/">240 KB WebAssembly routing core</a> in your browser.
+    </p>
+  </div>
+
+  <footer>
+    <div>&copy; 2026 ManuSignal · ManuRouter (GPLv3+) · Verified with KiCad 9 &amp; 10 DRC</div>
+    <div class="footer-links">
+      <a href="https://github.com/manusignal/pf-cdrr" target="_blank" rel="noopener">GitHub</a>
+      <a href="../pcb-routing/">Bare-Board WASM Demo</a>
+      <a href="https://github.com/manusignal/pf-cdrr/blob/main/route/README.md" target="_blank" rel="noopener">ManuRouter Docs</a>
+      <a href="https://github.com/manusignal/pf-cdrr/blob/main/route/PILOT.md" target="_blank" rel="noopener">Pilot Protocol</a>
+    </div>
+  </footer>
+</main>
+</body>
+</html>

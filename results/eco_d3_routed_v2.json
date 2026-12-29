@@ -24326,7 +24326,7 @@
      "keep": true,
      "seconds": 39.9,
      "result": "failed",
-     "why": "[wx-assert] /Users/manusignal/Work/floor/vendor/PCBWorld/build_rl/kicad_src/pcbnew/router/pns_link_holder.h:44 Link(): \""
+     "why": "[wx-assert] kicad_src/pcbnew/router/pns_link_holder.h:44 Link(): \""
     },
     {
      "guide": "balanced",
@@ -33778,7 +33778,7 @@
      "guide": "balanced",
      "seconds": 45.9,
      "result": "failed",
-     "why": "[wx-assert] /Users/manusignal/Work/floor/vendor/PCBWorld/build_rl/kicad_src/pcbnew/router/pns_node.cpp:1422 AssembleLine"
+     "why": "[wx-assert] kicad_src/pcbnew/router/pns_node.cpp:1422 AssembleLine"
     },
     {
      "guide": "length",
@@ -33790,7 +33790,7 @@
      "guide": "vias",
      "seconds": 62.2,
      "result": "failed",
-     "why": "[wx-assert] /Users/manusignal/Work/floor/vendor/PCBWorld/build_rl/kicad_src/pcbnew/router/pns_node.cpp:1422 AssembleLine"
+     "why": "[wx-assert] kicad_src/pcbnew/router/pns_node.cpp:1422 AssembleLine"
     }
    ],
    "search_s": 207.4,

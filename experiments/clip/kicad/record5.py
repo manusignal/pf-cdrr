@@ -1,10 +1,10 @@
 """One take across KiCad and the browser. Every press goes to the real control."""
 import json, shutil, subprocess, sys, threading, time, urllib.request
 from pathlib import Path
-sys.path.insert(0,'/Users/manusignal/Work/floor/tmp')
+sys.path.insert(0,'/tmp/manurouter_clip')
 from kwin import windows, grab, ask; from mario import Fox
 import base64
-T=Path('/Users/manusignal/Work/floor/tmp'); W=Path('/private/tmp/routedemo'); OUT=T/'clip5'; shutil.rmtree(OUT,ignore_errors=True); OUT.mkdir()
+T=Path('/tmp/manurouter_clip'); W=Path('/private/tmp/routedemo'); OUT=T/'clip5'; shutil.rmtree(OUT,ignore_errors=True); OUT.mkdir()
 A=T/'kicad/m10.0.9/KiCad/KiCad.app/Contents'; R=(120,60,1440,894); B='http://127.0.0.1:8752'
 frames,clicks,caps,marks=[],[],[],[]
 def api(p): return json.load(urllib.request.urlopen(B+p))
