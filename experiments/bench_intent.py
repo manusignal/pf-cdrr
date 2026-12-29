@@ -144,7 +144,7 @@ def load(path):
                 name = json.loads(net[-1]) if net else ""
                 pads.append([ref, "", name] + [0] * 12)
                 nets.add(name)
-    return dict(nets=sorted(nets - {""}), locked=[], open_nets=[], pads=pads, parts=parts, native={})
+    return dict(nets=sorted(nets - {""}), locked=[], open_nets=[], cu_layers=[[0, "F.Cu"], [2, "B.Cu"]], pads=pads, parts=parts, native={})
 
 
 def make(scene, ask, rng):

@@ -10,6 +10,7 @@ const iconPaths={
   keyboard:'M2 5h20v14H2zM6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8',
   net:'M6 15v-3l8-7h2M3 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0M16 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
   pass:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 5-6',warn:'M12 8v5m0 3h.1M12 2 2 21h20z',
+  area:'M4 4h4M12 4h4M20 4v4M20 12v4M20 20h-4M12 20H8M4 20v-4M4 12V8M9 9l6 6M15 9l-6 6',
   check:'M4 13l5 5L20 6',close:'M6 6l12 12M6 18 18 6',back:'M4 11h10a6 6 0 0 1 0 12M4 11l6-6M4 11l6 6',
   lock:'M6 10h12v11H6zM8 10V7a4 4 0 1 1 8 0v3m-4 5v2',
   focus:'M12 3v4m0 10v4M3 12h4m10 0h4M19 12a7 7 0 1 1-14 0 7 7 0 1 1 14 0',
@@ -22,7 +23,7 @@ const button=(text,act,cls='')=>'<button data-act="'+act+'" class="'+cls+'">'+te
 const actionLabel={apply:'Written to KiCad project',import:'Original imported',propose:'Repair proposed',approve:'Repair approved',reject:'Proposal rejected',not_selected:'Not selected',rollback:'Repair rolled back'};
 const palette={added:'#46f5cc',removed:'#ff8468',same:'#72849c'};
 const canvas=$('pcb'),ctx=canvas.getContext('2d'),dialog=$('dialog'),pop=$('popover');
-let board=null,projects=[],mode='diff',layer=null,selected='',nets=[],busy=false,timer,draftToken=null;
+let board=null,projects=[],mode='diff',layer=null,selected='',nets=[],busy=false,timer,draftToken=null,marks=[],marking=false,corner=null;
 let W=0,H=0,scale=1,base=1,ox=0,oy=0,drag=null,hits=[],bounds;
 const mm=n=>n/1e6, length=n=>n.toFixed(1), signed=(n,d=1)=>(n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(d);
 function toast(text) {
@@ -104,6 +105,11 @@ function circle(x,y,r,color){
     for(const rings of islands){trace(rings);ctx.fill('evenodd')}
   }
   ctx.globalAlpha=1;
+  // Areas new tracks should avoid. Marked by hand before a repair, or used in the one on screen.
+  for(const [x,y,u,v] of report.guided?.boxes||(hits?marks:[])){
+    ctx.setLineDash([6,4]);ctx.lineWidth=1.6;ctx.strokeStyle='#f6c376';ctx.fillStyle='#f6c37622';
+    ctx.fillRect(X(x),Y(y),(u-x)*scale,(v-y)*scale);ctx.strokeRect(X(x),Y(y),(u-x)*scale,(v-y)*scale);ctx.setLineDash([]);
+  }
   for(const [,name,,ids,keepout,,,,rings] of board.layout.zones||[]){
     if(layer!==null&&!ids.includes(layer))continue;
     trace(rings.flat());ctx.setLineDash(keepout?[3,4]:[9,5]);ctx.lineWidth=1;
@@ -187,25 +193,37 @@ function nearest(x,y){
 canvas.onwheel=e=>{if(!board)return;e.preventDefault();$('hover').hidden=true;zoom(Math.exp(-e.deltaY*.002),e.offsetX,e.offsetY)};
 canvas.onpointerdown=e=>{
   if(!board)return;canvas.setPointerCapture(e.pointerId);$('hover').hidden=true;
+  if(marking){corner=[Math.round((e.offsetX-ox)/scale),Math.round((e.offsetY-oy)/scale)];marks.push([...corner,...corner]);return}
   drag={x:e.offsetX,y:e.offsetY,ox,oy};
 };
 canvas.onpointermove=e=>{
   if(!board)return;
   const x=e.offsetX,y=e.offsetY;
   $('cursor').textContent='X '+mm((x-ox)/scale).toFixed(2)+'   Y '+mm((y-oy)/scale).toFixed(2)+' mm';
+  if(corner){
+    const u=Math.round((x-ox)/scale),v=Math.round((y-oy)/scale);
+    marks[marks.length-1]=[Math.min(corner[0],u),Math.min(corner[1],v),Math.max(corner[0],u),Math.max(corner[1],v)];draw();return;
+  }
   if(drag){ox=drag.ox+x-drag.x;oy=drag.oy+y-drag.y;draw();return}
   const h=nearest(x,y);
   const t=$('hover');t.hidden=!h;
   if(h){t.textContent=h.net+'\n'+h.label;t.style.left=Math.max(4,Math.min(W-t.offsetWidth-6,x+15))+'px';t.style.top=Math.max(4,y-t.offsetHeight-10)+'px'}
 };
 canvas.onpointerup=e=>{
+  if(corner){
+    corner=null;const [x,y,u,v]=marks[marks.length-1];
+    if(u-x<2e5||v-y<2e5)marks.pop();else toast('Area marked. New tracks will stay out of it.');
+    setMarking(false);draw();return;
+  }
   if(drag&&Math.hypot(e.offsetX-drag.x,e.offsetY-drag.y)<4){
     const h=nearest(e.offsetX,e.offsetY);
     if(h&&nets.includes(h.net))isolate(h.net);else if(selected)isolate('');
   }
   drag=null;
 };
-canvas.onlostpointercapture=()=>drag=null;
+canvas.onlostpointercapture=()=>{drag=null;if(corner){corner=null;marks.pop();setMarking(false);draw()}};
+function setMarking(on){marking=on;$('mark').setAttribute('aria-pressed',on);canvas.style.cursor=on?'crosshair':''}
+$('mark').onclick=()=>setMarking(!marking);
 canvas.onpointerleave=()=>{$('hover').hidden=true;$('cursor').textContent=''};
 $('plus').onclick=()=>zoom(1.3);$('minus').onclick=()=>zoom(1/1.3);
 $('fit').onclick=$('pct').onclick=()=>fit();
@@ -239,7 +257,8 @@ function render(next,overview=true){
   document.querySelector('main').hidden=false;
   $('hint').textContent='Scroll to zoom · Drag to pan';
   $('cursor').textContent='';
-  board=next;pop.hidden=true;$('empty').hidden=!!board;
+  if(next?.id!==board?.id)marks=[];
+  setMarking(false);board=next;pop.hidden=true;$('empty').hidden=!!board;
   for(const id of ['history','export','layers','plus','minus','fit','pct'])$(id).disabled=!board;
   if(!board){$('boardInfo').textContent='No board open';$('panel').innerHTML='';$('actions').innerHTML='';setMode('before');return}
   const {name,layout,report,status,parent,rid,head}=board;
@@ -281,6 +300,7 @@ function render(next,overview=true){
   }
   html+=check(kicad?'Router DRC errors':'KiCad DRC errors',change(board.prior.errors,drc.errors),!drc.errors);
   html+=check('Connectivity',change(percent(board.prior.connectivity),percent(drc.connectivity)),drc.connectivity===1);
+  if(report.guided)html+=check('Guidance',guideText(report.guided));
   if(!original)html+=check('Protected nets',report.protected.length+' unchanged')+check('Component placement','Unchanged');
   if(layout.zones){
     const pours=layout.zones.filter(z=>!z[4]).length,keep=layout.zones.length-pours;
@@ -305,6 +325,7 @@ function render(next,overview=true){
   $('actions').innerHTML=pending?
     '<p>Approval updates only the local working copy.</p><div class="inline">'+button(board.choices?.length>1?'Reject all':'Reject','reject')+button(icon('check')+' Approve '+ref(rid),'approve','primary')+'</div>':
     '<div class="inline">'+button(icon('plus')+' New repair','new','primary')+'</div>'+(original?'':button(icon('back')+' Roll back to '+ref(parent),'rollback','wide'))+project;
+  $('mark').hidden=pending;
   setMode(original?'before':pending?'diff':'after');fit();
   if(overview&&pending&&board.choices?.length)compareRepairs();
 }
@@ -359,6 +380,7 @@ function details(){
     if(k.shown.length)html+='<ul class="violations">'+k.shown.map(v=>'<li>'+esc(v.text)+'<br><small>'+v.items.map(esc).join(' · ')+'</small></li>').join('')+'</ul>'+
       (k.errors+k.unconnected>k.shown.length?'<p>Showing the first '+k.shown.length+'.</p>':'');
   }
+  if(r.guided)html+='<h3>Guidance</h3><p>'+esc(guideText(r.guided))+'. KiCad found no new track or via that breaks it.</p>';
   if(r.kept)html+='<p>This repair removed only the tracks and vias that took part in a violation or were left unused, and reconnected the nets from the track that remained.</p>';
   if(r.spokes)html+='<p>An earlier search on this board was rejected by KiCad after the refill. This one kept the router clear of '+r.spokes+' thermal spokes.</p>';
   if(r.zones?.length)html+='<h3>Refilled zones</h3>'+r.zones.map(z=>{
@@ -399,18 +421,34 @@ function chooseNets(){
   draftToken=null;
   const ask=board.assistant?'<label>Describe the change<textarea id="ask" rows="3" maxlength="2000" placeholder="Example: I moved D1. Reroute its nets, keep GND as it is and add no more than two vias."></textarea></label>'+
     '<div class="draftRow">'+button('Draft the scope','draft')+'<small>A language model reads the request with the net and component names. You confirm the nets below.</small></div><div id="drafted"></div>':'';
-  modal('New repair',ask+'<p>Choose the nets ManuRouter may edit. Each search can leave some untouched. Nets with an open connection, a short or a track in a KiCad DRC error are preselected. Opens and shorts must be included. Violations on copper you leave unselected are carried over unchanged.</p><input aria-label="Find nets" id="search" type="search" placeholder="Filter by exact name or pattern text"><div id="picklist">'+names.map((n,i)=>
+  const coppers=board.layout.cu_layers.map(l=>l[1]);
+  const steer='<details class="guide"'+(marks.length?' open':'')+'><summary>Guide the routing</summary><div class="layerPick"><span>New tracks on</span>'+coppers.map(n=>'<label><input type="checkbox" class="onLayer" value="'+esc(n)+'" checked>'+esc(n)+'</label>').join('')+'</div>'+
+    '<label>Stay away from components<input type="text" id="avoid" spellcheck="false" placeholder="U3, ANT1"></label>'+
+    '<div class="draftRow"><span id="markCount"></span>'+button('Clear areas','unmark','quiet mini')+'</div>'+
+    '<small>On a layer you rule out, short pieces up to 2 mm remain possible at pads. Tracks that are already there may stay. KiCad checks that no new track breaks the guidance.</small></details>';
+  modal('New repair',ask+steer+'<p>Choose the nets ManuRouter may edit. Each search can leave some untouched. Nets with an open connection, a short or a track in a KiCad DRC error are preselected. Opens and shorts must be included. Violations on copper you leave unselected are carried over unchanged.</p><input aria-label="Find nets" id="search" type="search" placeholder="Filter by exact name or pattern text"><div id="picklist">'+names.map((n,i)=>
     '<label class="picker"><input type="checkbox" value="'+i+'" '+(locked.includes(n)?'disabled':needed.includes(n)?'checked':'')+'>'+esc(n)+(locked.includes(n)?icon('lock'):'')+'</label>').join('')+'</div>',button('Compare repairs','run','primary'));
   const submit=dialog.querySelector('[data-act=run]');
   submit.disabled=true;
   $('picklist').onchange=()=>{
-    const n=dialog.querySelectorAll(':checked').length;
+    const n=dialog.querySelectorAll('#picklist :checked').length;
     submit.disabled=!n;submit.textContent='Compare repairs'+(n?' ('+n+')':'');
   };
-  $('picklist').onchange();
+  $('picklist').onchange();showMarks();
   $('search').oninput=()=>dialog.querySelectorAll('.picker').forEach((label,i)=>label.hidden=!names[i].toLowerCase().includes($('search').value.toLowerCase()));
   (board.assistant?$('ask'):$('search')).focus();
 }
+function showMarks(){
+  $('markCount').textContent=marks.length?marks.length+(marks.length===1?' marked area':' marked areas')+' to avoid':'No area marked. Use Mark area on the board.';
+  dialog.querySelector('[data-act=unmark]').hidden=!marks.length;
+}
+function readGuide(){
+  const boxes=[...dialog.querySelectorAll('.onLayer')],on=boxes.filter(b=>b.checked).map(b=>b.value);
+  if(!on.length)throw new Error('Allow at least one copper layer.');
+  const avoid=$('avoid').value.split(/[\s,;]+/).filter(Boolean),layers=on.length<boxes.length?on:[];
+  return layers.length||avoid.length||marks.length?{layers,avoid,areas:marks}:null;
+}
+const guideText=g=>[g.layers?.length?'New tracks on '+g.layers.join(', '):'',g.avoid?.length?'Away from '+g.avoid.join(', '):'',g.areas?.length?g.areas.length+(g.areas.length===1?' marked area avoided':' marked areas avoided'):''].filter(Boolean).join(' · ');
 async function draftScope(){
   const out=$('drafted'),names=board.layout.nets;
   out.innerHTML='<div class="loading"></div>';draftToken=null;
@@ -424,7 +462,7 @@ async function draftScope(){
   }
   draftToken=d.token;
   const limit=[d.objective?'Prefer '+({minimal:'minimal disruption',length:'shortest routing',vias:'fewest vias'})[d.objective]:'',
-    d.limits.vias!==undefined?'at most '+d.limits.vias+' added vias':'',d.limits.length_mm!==undefined?'at most '+d.limits.length_mm+' mm added':''].filter(Boolean).join(' · ');
+    d.limits.vias!==undefined?'at most '+d.limits.vias+' added vias':'',d.limits.length_mm!==undefined?'at most '+d.limits.length_mm+' mm added':'',guideText(d.guide||{})].filter(Boolean).join(' · ');
   out.innerHTML='<h3>Drafted scope</h3>'+d.editable.map(e=>'<div class="file">'+esc(e.net)+'<span class="spacer"></span><small>'+esc(e.because)+'</small></div>').join('')+
     (d.protected.length?'<p>Protected: '+d.protected.map(esc).join(' · ')+'</p>':'')+(limit?'<p>'+esc(limit)+'</p>':'')+list(d.notes,'violations');
   const chosen=new Set(d.editable.map(e=>e.net)),kept=new Set(d.protected);
@@ -433,6 +471,9 @@ async function draftScope(){
     if(el.disabled&&!kept.has(n))return;
     el.checked=chosen.has(n);el.disabled=kept.has(n)||board.layout.locked.includes(n);
   });
+  if(d.guide?.layers||d.guide?.avoid)dialog.querySelector('.guide').open=true;
+  dialog.querySelectorAll('.onLayer').forEach(b=>b.checked=!d.guide?.layers||d.guide.layers.includes(b.value));
+  $('avoid').value=(d.guide?.avoid||[]).join(', ');
   $('picklist').onchange();
 }
 function confirmAction(action){
@@ -464,6 +505,7 @@ async function perform(action){
   if(action==='open')return openBoard();
   if(action==='new')return chooseNets();
   if(action==='draft')return draftScope();
+  if(action==='unmark'){marks=[];draw();return showMarks()}
   if(action==='details')return details();
   if(action==='compare')return compareRepairs();
   if(action==='focus')return fit(true);
@@ -486,8 +528,8 @@ async function perform(action){
       const target=action==='confirm-write'?board.head:board.original;
       call=api('apply',{id,version,rid:target});message=ref(target)+' written to the KiCad project';
     }else if(action==='run'){
-      const names=Array.from(dialog.querySelectorAll(':checked'),el=>board.layout.nets[el.value]);
-      call=api('repair',draftToken?{id,version,nets:names,draft:draftToken}:{id,version,nets:names});message='Comparison ready';
+      const guide=readGuide(),names=Array.from(dialog.querySelectorAll('#picklist :checked'),el=>board.layout.nets[el.value]);
+      call=api('repair',{id,version,nets:names,...(draftToken?{draft:draftToken}:{}),...(guide?{guide}:{})});message='Comparison ready';
     }else if(action.startsWith('confirm-')){
       const decision=action.slice(8);
       call=api('decision',{id,version,rid,action:decision});message={approve:'Repair approved · Working copy updated',reject:'Proposal rejected · Working copy unchanged',rollback:'Previous revision restored'}[decision];

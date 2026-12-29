@@ -384,6 +384,33 @@ class ProjectTest(unittest.TestCase):
             with self.assertRaisesRegex(search.NoRepair, "between pads"):
                 search.generate(self.pcb, b"{}", shorted, ["A"])
 
+    def test_guidance_covers_every_selected_net_and_is_validated(self):
+        calls = []
+
+        def candidate(pcb, pro, before, names, goal, dru=None, **extra):
+            calls.append((names, goal, extra.get("keep", False), extra["guide"]["layers"]))
+            raise board.Rejected({"against_guidance": 2})
+
+        two = dict(scene(track(0, 2), track(4, 6, "B")))
+        two["native"]["keys"] = []
+        with patch.object(board, "repair", side_effect=candidate):
+            with self.assertRaisesRegex(search.NoRepair, "follows the guidance"):
+                search.generate(self.pcb, b"{}", two, ["A", "B"], guide=dict(layers=["B.Cu"]))
+            self.assertEqual(calls, [(["A", "B"], goal, False, ["B.Cu"]) for goal in ("balanced", "length", "vias")])
+            calls.clear()
+            with self.assertRaises(search.NoRepair):
+                search.generate(self.pcb, b"{}", dict(two, open_nets=["A"]), ["A"], guide=dict(layers=["B.Cu"]))
+            self.assertTrue(calls[0][2])
+        pad = ["U1", "1", "A", 10, 10, 2, 2, 0, 0, 0, 0, 10, 10, [0], 0]
+        placed = dict(two, pads=[pad], parts=[["U1", 0, 0, 0, 0]])
+        self.assertIsNone(board.guidance(dict(layers=["F.Cu", "B.Cu"]), placed, ["A"]))
+        self.assertEqual(board.guidance(dict(avoid=["U1"], margin=0), placed, ["B"])["boxes"], [[9, 9, 11, 11]])
+        for bad, reason in ((dict(layers=["In1.Cu"]), "no copper layer"), (dict(avoid=["U9"]), "no single component"),
+                            (dict(avoid=["U1"]), "cannot stay away"), (dict(areas=[[0, 0, 20, 20]]), "cannot stay away"),
+                            (dict(areas=[[5, 5, 1, 1]]), "two corners"), (dict(margin="1"), "not usable")):
+            with self.assertRaisesRegex(ValueError, reason):
+                board.guidance(bad, placed, ["A"])
+
     def test_failed_search_reports_every_attempt(self):
         with patch.object(board, "repair", side_effect=RuntimeError("PNS could not complete the native board.")):
             with self.assertRaises(search.NoRepair) as caught:
@@ -533,6 +560,33 @@ class NativeProject(unittest.TestCase):
             # The stand-in copper stays in the router's copy. Ground is identical to the input.
             ground = lambda s: sorted(map(tuple, (t for t in s["tracks"] if t[0] == "GND")))
             self.assertEqual(ground(again), ground(before))
+
+    def test_guided_routing_is_judged_by_kicad(self):
+        sample = Path(os.environ["ROUTE_TEST_BOARD"])
+        pcb, project = sample.read_bytes(), sample.with_suffix(".kicad_pro").read_bytes()
+        before = board.prepare(pcb, project)
+        for data, after, report in search.generate(pcb, project, before, ["/TMS"], guide=dict(layers=["B.Cu"], avoid=["C10"])):
+            added = report["geometry"]["added"]["tracks"]
+            top = sum(abs(t[5] - t[3]) + abs(t[6] - t[4]) for t in added if t[1] == 0) / board.NM
+            self.assertLess(top, 8)
+            x, y, u, v = report["guided"]["boxes"][0]
+            self.assertFalse([t for t in added for a, b in (t[3:5], t[5:7]) if x < a < u and y < b < v])
+            # No trace of the temporary areas on the board the user gets.
+            self.assertNotIn(board.GUIDE.encode(), data)
+            self.assertNotIn("zones", board.prepare(data, project))
+        # The check itself notices a track on the wrong side.
+        with tempfile.TemporaryDirectory() as d:
+            source = board.stage(d, "s", pcb, project)
+            areas = board.guide_areas(source, board.guidance(dict(layers=["B.Cu"]), before, ["/TMS"]), ["/TMS"], None)
+            bottom = [t for t in before["tracks"] if t[0] == "/TMS" and t[1] == 2]
+            on = lambda layer: dict(vias=[], tracks=[[t[0], layer, *t[3:]] for t in bottom])
+            self.assertEqual(board.strays(source, areas, on(2)), 0)
+            self.assertGreater(board.strays(source, areas, on(0)), 0)
+            # An area to avoid counts on every layer.
+            t = max(bottom, key=lambda t: abs(t[4] - t[6]) + abs(t[5] - t[7]))
+            x, y = (t[4] + t[6]) // 2, (t[5] + t[7]) // 2
+            spot = [[[0, 2], [[x - 10**6, y - 10**6], [x + 10**6, y - 10**6], [x + 10**6, y + 10**6], [x - 10**6, y + 10**6]], True]]
+            self.assertGreater(board.strays(source, spot, on(2)), 0)
 
     def test_pads_joined_only_by_the_pour(self):
         """Ground tracks on the pour layer are removed, so the pour is the only connection."""

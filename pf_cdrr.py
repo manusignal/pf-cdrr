@@ -142,8 +142,33 @@ def _make_cpp_grid(engine: KiCadEngine, cache: cs.BoardGeometryCache) -> pf_core
                 hl = 0
                 is_thru = True
         pad_tuples.append((p.x_mm, p.y_mm, p.width_mm, p.height_mm, int(p.net_code), int(hl), is_thru))
+    pad_tuples += _keepout_strips(engine, cache, x0, y0, step)
     grid.set_pads(pad_tuples, pad_halo_scale=0.40)
     return grid
+
+
+def _keepout_strips(engine, cache, x0: float, y0: float, step: float) -> list[tuple]:
+    """Rule areas that forbid tracks, as blocked strips on the planning grid, one per row and span."""
+    strips, halo = [], cache.default_clearance * 0.40
+    for area in cache.keepouts:
+        if not area.keepout_tracks or len(area.pts) < 3:
+            continue
+        try:
+            layer = engine.layer_map.board_to_human(area.layer) or 0
+        except KeyError:
+            continue
+        edges = list(zip(area.pts, [*area.pts[1:], area.pts[0]]))
+        low, high = min(p[1] for p in area.pts), max(p[1] for p in area.pts)
+        row = y0 + (math.floor((low - y0) / step) + 0.5) * step
+        while row < high:
+            cuts = sorted(a[0] + (row - a[1]) * (b[0] - a[0]) / (b[1] - a[1])
+                          for a, b in edges if (a[1] <= row) != (b[1] <= row))
+            for left, right in zip(cuts[::2], cuts[1::2]):
+                width = (right - left - 2 * halo) / 0.9
+                if width > 0:
+                    strips.append(((left + right) / 2, row, width, step * 0.2, 0, int(layer), False))
+            row += step
+    return strips
 
 
 def _net_params(

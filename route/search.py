@@ -77,9 +77,10 @@ def over(m, limits):
     return None
 
 
-def generate(pcb, project, before, names, dru=None, limits=None, prefer=None):
+def generate(pcb, project, before, names, dru=None, limits=None, prefer=None, guide=None):
     pool, attempts = [], []
     queue = [(scope, goal, frozenset()) for scope, goal in plan(before, names)]
+    guide = board.guidance(guide, before, names) if guide else None
     found = before.get("native") or {}
     if found.get("pad_shorts"):
         raise NoRepair(f"KiCad reports {found['pad_shorts']} short(s) between pads, with no track involved. Routing cannot "
@@ -87,6 +88,13 @@ def generate(pcb, project, before, names, dru=None, limits=None, prefer=None):
     if "keys" in found and (before.get("open_nets") or found.get("nets") or set(found.get("suggested", [])) & set(names)):
         # Something is broken. First reconnect it from the copper that is still good.
         queue.insert(0, (*queue[0][:2], frozenset({"keep"})))
+    if guide:
+        # Guidance is about every selected net, so no search may leave one out. Good copper can
+        # stay only when all of them are broken, since nothing else would be rerouted.
+        whole = tuple(sorted(set(names)))
+        broken = set(before.get("open_nets", [])) | set(found.get("nets", [])) | set(found.get("suggested", []))
+        first = [(whole, "balanced", frozenset({"keep"}))] if queue[0][2] and set(names) <= broken else []
+        queue = first + [(whole, goal, frozenset()) for goal in ("balanced", "length", "vias")]
     protect = frozenset()
     while queue and len(pool) < 3 and len(attempts) < LIMIT:
         scope, goal, aids = queue.pop(0)
@@ -96,6 +104,8 @@ def generate(pcb, project, before, names, dru=None, limits=None, prefer=None):
         started = monotonic()
         try:
             extra = {} if dru is None else {"dru": dru}
+            if guide:
+                extra["guide"] = guide
             for aid in sorted(aids):
                 extra[aid] = record[aid] = True
             data, scene, report = board.repair(pcb, project, before, list(scope), goal, **extra)
@@ -142,6 +152,9 @@ def generate(pcb, project, before, names, dru=None, limits=None, prefer=None):
     if not pool:
         if all(a["result"] == "unchanged" for a in attempts):
             raise NoRepair("All searches reproduced the working board. No changes needed.", attempts)
+        if guide:
+            raise NoRepair(f"No verified repair follows the guidance in {len(attempts)} attempts. Allow another layer or a "
+                           "smaller area to avoid, or select fewer nets.", attempts)
         if any(a["result"] == "over_limit" for a in attempts):
             raise NoRepair(f"No verified repair within the stated limits in {len(attempts)} attempts.", attempts)
         raise NoRepair(f"No distinct verified repair in {len(attempts)} attempts. Check the editable nets and design rules.",

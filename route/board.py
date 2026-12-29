@@ -179,6 +179,153 @@ print(json.dumps(dict(spokes=len(stubs))))
 """)["spokes"]
 
 
+GUIDE = "__guide__"
+ESCAPE = 2.0   # mm of track allowed on an unwanted layer around each pad or remaining track end
+MARGIN = 1.0   # mm kept free around a component to avoid
+
+
+def guidance(guide, scene, names):
+    """Check guidance against the board. Return it complete, or raise with the reason."""
+    if not guide:
+        return None
+    known, order = {name: lid for lid, name in scene["cu_layers"]}, [name for _, name in scene["cu_layers"]]
+    layers, avoid, areas = guide.get("layers") or [], guide.get("avoid") or [], guide.get("areas") or []
+    margin = guide.get("margin", MARGIN)
+    if (not isinstance(layers, list) or not isinstance(avoid, list) or not isinstance(areas, list)
+            or isinstance(margin, bool) or not isinstance(margin, (int, float)) or not 0 <= margin <= 50):
+        raise ValueError("The routing guidance is not usable.")
+    for name in layers:
+        if name not in known:
+            raise ValueError(f"There is no copper layer named {name}. This board has {', '.join(order)}.")
+    if set(layers) == set(order):
+        layers = []
+    boxes = []
+    for ref in avoid:
+        pads = [p for p in scene["pads"] if p[0] == ref]
+        if not pads or sum(part[0] == ref for part in scene["parts"]) != 1:
+            raise ValueError(f"There is no single component named {ref} to stay away from.")
+        reach = [max(p[5], p[6]) / 2 + margin * NM for p in pads]
+        boxes.append((ref, [int(min(p[3] - r for p, r in zip(pads, reach))), int(min(p[4] - r for p, r in zip(pads, reach))),
+                            int(max(p[3] + r for p, r in zip(pads, reach))), int(max(p[4] + r for p, r in zip(pads, reach)))]))
+    for area in areas:
+        if not isinstance(area, list) or len(area) != 4 or not all(type(v) is int for v in area) or (
+                area[2] <= area[0] or area[3] <= area[1]):
+            raise ValueError("An area to avoid needs two corners.")
+        boxes.append(("the marked area", area))
+    for label, (x, y, u, v) in boxes:
+        inside = sorted({p[2] for p in scene["pads"] if p[2] in names and x < p[3] < u and y < p[4] < v})
+        if inside:
+            raise ValueError(f"{', '.join(inside[:4])} has a pad inside {label}, so it cannot stay away from it.")
+    if not layers and not boxes:
+        return None
+    return dict(layers=sorted(set(layers), key=order.index), avoid=list(avoid), margin=margin, areas=[list(a) for a in areas],
+                boxes=[box for _, box in boxes])
+
+
+def guide_areas(source, guide, names, rip):
+    """The areas new copper must stay out of, as [layers, outline points, forbid vias].
+
+    They are fixed once, from the board before routing. On an unwanted layer short pieces stay
+    possible around the pads of the edited nets and the ends of the track that remains.
+    ``rip`` lists the removed items, or None when the nets are cleared completely.
+    """
+    return eco._run_py_isolated(f"""
+import json, pcbnew as k
+board = k.LoadBoard({str(source)!r})
+names, use, boxes, rip = set({sorted(names)!r}), {guide["layers"]!r}, {guide["boxes"]!r}, {rip!r}
+copper = [int(l) for l in board.GetEnabledLayers().CuStack()]
+areas = [[copper, [[x, y], [u, y], [u, v], [x, v]], True] for x, y, u, v in boxes]
+if use:
+    edge = board.GetBoardEdgesBoundingBox(); grow = 1000000
+    left, top, right, bottom = edge.GetLeft() - grow, edge.GetTop() - grow, edge.GetRight() + grow, edge.GetBottom() + grow
+    for layer in copper:
+        if board.GetLayerName(layer) in use:
+            continue
+        poly = k.SHAPE_POLY_SET(); poly.NewOutline()
+        for x, y in ((left, top), (right, top), (right, bottom), (left, bottom)):
+            poly.Append(int(x), int(y))
+        spots = []
+        for f in board.GetFootprints():
+            for p in f.Pads():
+                if p.GetNetname() in names and p.IsOnLayer(layer):
+                    size, at = p.GetSize(layer), p.ShapePos(layer)
+                    spots.append((at.x, at.y, max(size.x, size.y) // 2))
+        for t in board.GetTracks():
+            if (rip is not None and t.GetNetname() in names and not isinstance(t, k.PCB_VIA)
+                    and t.GetLayer() == layer and t.m_Uuid.AsString() not in rip):
+                spots += [(e.x, e.y, 0) for e in (t.GetStart(), t.GetEnd())]
+        for x, y, half in spots:
+            r = half + int({ESCAPE!r} * 1e6)
+            hole = k.SHAPE_POLY_SET(); hole.NewOutline()
+            for dx, dy in ((1, .414), (.414, 1), (-.414, 1), (-1, .414), (-1, -.414), (-.414, -1), (.414, -1), (1, -.414)):
+                hole.Append(int(x + dx * r), int(y + dy * r))
+            poly.BooleanSubtract(hole)
+        poly.Fracture()
+        for i in range(poly.OutlineCount()):
+            ring = poly.Outline(i)
+            areas.append([[layer], [[ring.CPoint(n).x, ring.CPoint(n).y] for n in range(ring.PointCount())], False])
+print(json.dumps(areas))
+""")
+
+
+def add_guide(source, target, areas, only=None):
+    """Write the areas onto a private copy as KiCad rule areas. The user's board never gets them.
+
+    With ``only`` the copy holds no other track than that, for checking new copper by itself.
+    """
+    data = Path(target).with_suffix(".guide.json")
+    data.write_text(json.dumps(dict(areas=areas, only=only)))
+    with project_kept(target):
+        eco._run_py_isolated(f"""
+import json, pcbnew as k
+board = k.LoadBoard({str(source)!r})
+with open({str(data)!r}) as stream:
+    task = json.load(stream)
+held = []
+if task["only"]:
+    held = list(board.GetTracks())
+    for t in held:
+        board.Remove(t)
+    nets = {{n.GetNetname(): n for n in board.GetNetsByName().values()}}
+    for net, layer, width, x, y, u, v in task["only"]["tracks"]:
+        t = k.PCB_TRACK(board)
+        t.SetStart(k.VECTOR2I(x, y)); t.SetEnd(k.VECTOR2I(u, v)); t.SetWidth(width); t.SetLayer(layer); t.SetNet(nets[net])
+        board.Add(t)
+    for net, x, y, width, drill, top, bottom in task["only"]["vias"]:
+        t = k.PCB_VIA(board)
+        t.SetPosition(k.VECTOR2I(x, y)); t.SetWidth(width); t.SetDrill(drill); t.SetLayerPair(top, bottom); t.SetNet(nets[net])
+        board.Add(t)
+for layers, points, vias in task["areas"]:
+    zone = k.ZONE(board)
+    zone.SetIsRuleArea(True)
+    zone.SetZoneName({GUIDE!r})
+    zone.SetDoNotAllowTracks(True); zone.SetDoNotAllowVias(vias)
+    for setter in ("SetDoNotAllowPads", "SetDoNotAllowFootprints", "SetDoNotAllowCopperPour", "SetDoNotAllowZoneFills"):
+        if hasattr(zone, setter):
+            getattr(zone, setter)(False)
+    wanted = k.LSET()
+    for l in layers:
+        wanted.AddLayer(l)
+    zone.SetLayerSet(wanted)
+    zone.Outline().NewOutline()
+    for x, y in points:
+        zone.Outline().Append(x, y)
+    board.Add(zone)
+if not k.SaveBoard({str(target)!r}, board):
+    raise ValueError("Could not save the guided copy.")
+print(json.dumps(True))
+""")
+
+
+def strays(source, areas, added):
+    """How many new tracks and vias KiCad finds inside an area the guidance rules out."""
+    copy = Path(source).with_name("guided.kicad_pcb")
+    copy.with_suffix(".kicad_pro").write_bytes(Path(source).with_suffix(".kicad_pro").read_bytes())
+    add_guide(source, copy, areas, added)
+    return sum(1 for v in native.run(copy)["violations"] if v["type"] == "items_not_allowed"
+               and any(item["description"].startswith(("Track", "Via")) for item in v["items"]))
+
+
 def inspect(path):
     """Snapshot one board file with its sibling project and optional rule file."""
     scene = snapshot(path)
@@ -427,7 +574,7 @@ def clean(scene):
     return scene["drc"] == CLEAN and result.get("errors") == 0 and result.get("unconnected") == 0
 
 
-def repair(pcb, pro, before, names, goal="balanced", dru=None, spokes=False, mask=False, keep=False):
+def repair(pcb, pro, before, names, goal="balanced", dru=None, spokes=False, mask=False, keep=False, guide=None):
     if not names or not set(names) <= set(before["nets"]) - set(before["locked"]):
         raise ValueError("Choose editable nets present on this board.")
     # Keep mode removes only the items that take part in a violation and reconnects the rest.
@@ -447,7 +594,9 @@ def repair(pcb, pro, before, names, goal="balanced", dru=None, spokes=False, mas
         pours = sorted({z[2] for z in before.get("zones", []) if not z[4] and z[2]} - set(names))
         hinted = pro
         opening = before.get("mask", 0) / NM if mask else 0
-        if zoned or dru is not None or opening:
+        guide = guidance(guide, before, names)
+        areas = guide_areas(src, guide, names, rip) if guide else None
+        if zoned or dru is not None or opening or guide:
             hinted, passed = hints.project(pro, dru.decode()) if dru is not None else (pro, None)
             if opening:
                 # A track inside a pad's solder mask opening would be exposed next to that pad.
@@ -459,11 +608,17 @@ def repair(pcb, pro, before, names, goal="balanced", dru=None, spokes=False, mas
                 guarded = guard(src, work, pours, min((c.get("clearance", 0) for c in classes), default=0) * NM)
             elif zoned:
                 refill(src, work, strip=True)
+            if guide:
+                add_guide(work, work, areas)
+        # Copper that stays may lie inside an area. The audit counts it, the final check does not.
+        allowed = before["drc"]["errors"]
+        if guide:
+            allowed = max(allowed, evaluate(work, work.with_suffix(".kicad_pro"))["errors"])
         result = eco.run_specctra_eco(
             work, root/"proposal.ses", project_path=work.with_suffix(".kicad_pro"), out_pcb_path=dst,
             engine="pns", lock_existing=True, eco_rip_nets=names,
             enable_highspeed=False, verify_roundtrip=True, time_budget_s=45, routing_goal=goal,
-            inherit_violations=True, allowed_errors=before["drc"]["errors"], eval_project_path=src.with_suffix(".kicad_pro"),
+            inherit_violations=True, allowed_errors=allowed, eval_project_path=src.with_suffix(".kicad_pro"),
             **({"pour_nets": pours} if pours else {}), eco_rip_items=rip,
         )
         # PNS sets temporary item locks. Transplant only the permitted copper
@@ -549,6 +704,10 @@ print(json.dumps(dict(saved=True)))
         comparison = compare(before, after, names)
         if not comparison["changes"]:
             raise ValueError("The solver reproduced the existing copper. Try a different selection.")
+        if guide:
+            found = strays(src, areas, comparison["geometry"]["added"])
+            if found:
+                raise Rejected({"against_guidance": found})
         report = {**comparison, "selected": names, "audit": audit, "seconds": result["total_elapsed_s"]}
         if after["native"]["errors"]:
             report["carried"] = after["native"]["errors"]
@@ -556,6 +715,8 @@ print(json.dumps(dict(saved=True)))
             report["rules"] = passed
         if keep:
             report["kept"] = True
+        if guide:
+            report["guide_areas"], report["guided"] = areas, guide
         if guarded:
             report["spokes"] = guarded
         if opening:

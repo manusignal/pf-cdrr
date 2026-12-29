@@ -247,7 +247,7 @@ class Workspace:
         self.drafts[token] = dict(result, pid=pid, version=version)
         return dict(result, token=token)
 
-    def propose(self, pid, version, nets, token=None):
+    def propose(self, pid, version, nets, token=None, guide=None):
         if type(version) is not int or not isinstance(nets, list) or not all(isinstance(n, str) for n in nets):
             raise ValueError("Supply exact net names and a current version.")
         with self.db() as db:
@@ -255,6 +255,8 @@ class Workspace:
             if pending:
                 raise Conflict("Resolve the pending proposal first.")
         extra, origin = {}, None
+        if guide is not None and not isinstance(guide, dict):
+            raise ValueError("The routing guidance is not usable.")
         if token is not None:
             asked = self.drafts.get(token)
             if not asked or (asked["pid"], asked["version"]) != (pid, version):
@@ -270,6 +272,9 @@ class Workspace:
                                                        "notes", "model")},
                           added_by_reviewer=sorted(set(nets) - drafted), removed_by_reviewer=sorted(drafted - set(nets)))
             extra = dict(limits=asked["limits"] or None, prefer=asked["objective"])
+            origin["guide"] = asked.get("guide")
+        if guide:
+            extra["guide"] = guide
         # No lock while PNS runs. Check the base version again before recording a result.
         pool = search.generate(base["pcb"], p["pro"], json.loads(base["scene"]), sorted(set(nets)), p["dru"], **extra)
         with self.db() as db:
@@ -458,7 +463,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not self.server.job.acquire(blocking=False):
                     raise Conflict("Another repair is running. Try again shortly.")
                 try:
-                    store.propose(pid, data["version"], data["nets"], data.get("draft"))
+                    store.propose(pid, data["version"], data["nets"], data.get("draft"), data.get("guide"))
                 finally:
                     self.server.job.release()
             elif path == "/api/draft":

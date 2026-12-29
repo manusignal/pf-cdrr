@@ -11,6 +11,8 @@ import re
 from urllib import request as http
 from urllib.error import HTTPError, URLError
 
+import board
+
 GOALS = ("minimal", "length", "vias")
 # Words that must appear in a request before a preference is taken from it.
 SIGNS = dict(minimal=r"minim|disrupt|disturb|least|as little|little (change|impact)|few\w* (net|change)",
@@ -28,12 +30,14 @@ WORD = r"A-Za-z0-9_"
 SYSTEM = """You read an engineer's request to a PCB tool that can do one thing: reroute nets. Software has already found every net and component name in the request. For each name, in order, first copy the few words of the request that decide what should happen to it, then give its role:
 - "reroute": the engineer wants this net rerouted, or wants this component reconnected because it was moved, turned, replaced or changed.
 - "keep": the engineer says this must not change, is final, approved, frozen, critical or off limits.
+- "avoid": only for a component. The new tracks should stay away from it, go around it or not pass near it.
 - "mentioned": it only says where something is. Nothing should happen to it.
 - "unclear": the request says both that it should change and that it should stay.
 A request often names one net to reroute and another to keep. Read which is which with care.
 Then fill in the rest:
 - "task": "reroute" when the engineer wants routing done or redone, in any wording, including restoring connections. "other" when the request is for something else, such as moving, adding, swapping, deleting, renaming or widening things.
 - "missing": the words for anything the engineer wants rerouted that is not in the list of names, such as an unknown name or a group of signals. Otherwise null.
+- "layer": the copper layers from the list below on which the engineer wants the new tracks. "Top" or "front" means the first, "bottom" or "back" the last, "inner" the ones between. When told to stay off a layer, give the others. An empty list when no layer is mentioned.
 - "objective": "length" for short paths, "vias" for few or no unnecessary vias, "minimal" for little change to the layout, null when no wish is stated. A maximum is a limit, not an objective.
 - "max_added_vias" and "max_added_length_mm": the stated maximum. Zero when no extra via is allowed. Otherwise null.
 Answer with one JSON object and nothing else."""
@@ -58,7 +62,7 @@ def facts(scene, text=None):
         nets_that_must_be_repaired_anyway=sorted(set(scene.get("open_nets", [])) | set(found.get("nets", []))))
 
 
-ROLES = ("reroute", "keep", "mentioned", "unclear")
+ROLES = ("reroute", "keep", "avoid", "mentioned", "unclear")
 
 
 def labels(text, scene):
@@ -69,27 +73,29 @@ def labels(text, scene):
     return {f"{kind} {name}": (kind, name) for kind, name in sorted(names, key=lambda item: (text.find(item[1]), item[0]))}
 
 
-def shape(names):
+def shape(names, layers=()):
     """The answer must give a role for each name, so none can be skipped or invented."""
-    role = dict(type="object", additionalProperties=False, required=["words", "role"],
-                properties=dict(words=dict(type="string", maxLength=90), role=dict(enum=list(ROLES))))
+    role = lambda label: dict(type="object", additionalProperties=False, required=["words", "role"], properties=dict(
+        words=dict(type="string", maxLength=90),
+        role=dict(enum=[r for r in ROLES if r != "avoid" or label.startswith("component ")])))
     rest = dict(task=dict(enum=["reroute", "other"]), missing=dict(type=["string", "null"]),
+                layer=dict(type="array", items=dict(enum=list(layers) or [""])),
                 objective=dict(enum=[*GOALS, None]), max_added_vias=dict(type=["integer", "null"]),
                 max_added_length_mm=dict(type=["number", "null"]))
-    listed = dict(type="object", additionalProperties=False, required=list(names), properties={n: role for n in names})
+    listed = dict(type="object", additionalProperties=False, required=list(names), properties={n: role(n) for n in names})
     return dict(type="object", additionalProperties=False, required=["names", *rest], properties=dict(names=listed, **rest))
 
 
-def strict(names):
+def strict(names, layers=()):
     """Sent first. The answer is held to the shape above and the model skips its reasoning pass.
     A server that rejects these options gets the plain request instead."""
-    return dict(response_format=dict(type="json_schema", json_schema=dict(name="roles", strict=True, schema=shape(names))),
+    return dict(response_format=dict(type="json_schema", json_schema=dict(name="roles", strict=True, schema=shape(names, layers))),
                 chat_template_kwargs=dict(enable_thinking=False))
 
 
 def as_draft(answer, names, scene):
     """Turn roles into the draft that ``resolve`` checks."""
-    draft = dict(editable=[], protected=[], parts=[], questions=[], task=answer.get("task"),
+    draft = dict(editable=[], protected=[], parts=[], questions=[], avoid=[], layers=answer.get("layer") or [], task=answer.get("task"),
                  **{k: answer.get(k) for k in ("objective", "max_added_vias", "max_added_length_mm")})
     given = answer.get("names")
     for label, (kind, name) in names.items():
@@ -99,6 +105,8 @@ def as_draft(answer, names, scene):
             draft["editable" if kind == "net" else "parts"].append(name)
         elif role == "keep":
             draft["protected"] += [name] if kind == "net" else sorted({p[2] for p in scene["pads"] if p[0] == name and p[2]})
+        elif role == "avoid" and kind == "component":
+            draft["avoid"].append(name)
         elif role != "mentioned":
             draft["questions"].append(dict(kind="contradiction", term=name, question=f"Should {name} change or stay?"))
     if answer.get("missing"):
@@ -113,11 +121,11 @@ def ask(text, scene, endpoint, model=None, key=None, timeout=None):
     ROUTE_LLM_TIMEOUT sets the wait in seconds. ROUTE_LLM_EXTRA holds a JSON object merged into
     the request and replaces the default options above.
     """
-    names = labels(text, scene)
+    names, layers = labels(text, scene), [name for _, name in scene["cu_layers"]]
     timeout = timeout or float(os.environ.get("ROUTE_LLM_TIMEOUT", 300))
     body = dict(temperature=0, max_tokens=1500, messages=[
         dict(role="system", content=SYSTEM),
-        dict(role="user", content="Names found, in order: " + (", ".join(names) or "none") + "\n\nRequest:\n" + text)])
+        dict(role="user", content="Names found, in order: " + (", ".join(names) or "none") + "\nCopper layers, top to bottom: " + ", ".join(layers) + "\n\nRequest:\n" + text)])
     if model:
         body["model"] = model
     chosen = os.environ.get("ROUTE_LLM_EXTRA")
@@ -125,7 +133,7 @@ def ask(text, scene, endpoint, model=None, key=None, timeout=None):
     if key:
         headers["Authorization"] = "Bearer " + key
     answer = None
-    for extra in ([json.loads(chosen)] if chosen else [strict(names), {}]):
+    for extra in ([json.loads(chosen)] if chosen else [strict(names, layers), {}]):
         call = http.Request(endpoint.rstrip("/") + "/chat/completions", json.dumps({**body, **extra}).encode(), headers)
         try:
             with http.urlopen(call, timeout=timeout) as reply:
@@ -267,6 +275,23 @@ def resolve(text, draft, scene):
         # Models tend to fill in a preference. Keep one only when the request words support it.
         notes.append(f"Dropped the preference for {objective}. The request states none.")
         objective = None
+    guide = {}
+    order = [name for _, name in scene.get("cu_layers", [])]
+    layers = [n for n in (draft.get("layers") or []) if n in order]
+    if layers and set(layers) != set(order):
+        # Keep a layer only when the request speaks of one.
+        if re.search(r"\b(top|bottom|front|back|inner|inside|outer|component side|solder side|layers?|side)\b|\.Cu\b", text, re.I):
+            guide["layers"] = sorted(set(layers), key=order.index)
+        else:
+            notes.append("Dropped a layer. The request mentions none.")
+    away = [ref for ref in names("avoid") if counts.get(ref) == 1 and mentions(text, ref)] if draft.get("avoid") else []
+    if away:
+        guide["avoid"] = away
+    if guide and not problems:
+        try:
+            board.guidance(guide, scene, {item["net"] for item in scope})
+        except ValueError as exc:
+            problems.append(str(exc))
     limits = {}
     for key, value in (("vias", number("max_added_vias", True)), ("length_mm", number("max_added_length_mm", False))):
         if value is None:
@@ -286,7 +311,7 @@ def resolve(text, draft, scene):
         problems.append("The request names no net to reroute. ManuRouter reroutes nets. It does not move parts or change rules."
                         + (" Nets that need repair anyway are preselected below." if scope else ""))
     return dict(text=text, editable=scope, protected=[n for n in protected if n in nets],
-                objective=objective, limits=limits, problems=problems, notes=notes, ready=not problems)
+                objective=objective, limits=limits, guide=guide, problems=problems, notes=notes, ready=not problems)
 
 
 def draft(text, scene, endpoint, model=None, key=None):

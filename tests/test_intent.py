@@ -186,6 +186,21 @@ class ResolveTest(unittest.TestCase):
         odd["nets"] = odd["nets"] + ["/USB_D+", "P0.21"]
         self.assertTrue(intent.resolve("Reroute /USB_D+ and P0.21.", model(editable=["/USB_D+", "P0.21"]), odd)["ready"])
 
+    def test_guidance_is_checked_against_words_and_board(self):
+        names = intent.labels("Reroute SIG on the bottom, stay clear of U1.", layout())
+        self.assertNotIn("avoid", intent.shape(names)["properties"]["names"]["properties"]["net SIG"]["properties"]["role"]["enum"])
+        self.assertIn("avoid", intent.shape(names)["properties"]["names"]["properties"]["component U1"]["properties"]["role"]["enum"])
+        far = layout()
+        far["cu_layers"] = [[0, "F.Cu"], [2, "B.Cu"]]
+        far["open_nets"] = []
+        got = intent.resolve("Reroute SIG on the bottom layer.", model(editable=["SIG"], layers=["B.Cu"]), far)
+        self.assertEqual((got["ready"], got["guide"]), (True, {"layers": ["B.Cu"]}))
+        got = intent.resolve("Reroute SIG.", model(editable=["SIG"], layers=["B.Cu"]), far)
+        self.assertEqual((got["guide"], len(got["notes"])), ({}, 1))
+        # SIG has a pad on R1 itself.
+        got = intent.resolve("Reroute SIG, stay away from R1.", model(editable=["SIG"], avoid=["R1"]), far)
+        self.assertIn("cannot stay away", got["problems"][0])
+
     def test_a_limit_is_not_a_preference(self):
         got = self.check("Reroute SIG, at most 2 new vias.", editable=["SIG"], objective="vias", max_added_vias=2)
         self.assertEqual((got["objective"], got["limits"]), (None, {"vias": 2}))
