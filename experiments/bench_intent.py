@@ -128,6 +128,33 @@ LAST = [
 ]
 
 
+# Requests with routing guidance. {a} is a component the net is not on. The last field is the guidance:
+# the layers new track may use, and the components to avoid. Written after the prompt, run once.
+TOP, BOTTOM = ["F.Cu"], ["B.Cu"]
+GUIDED = [
+    ("layer", "Reroute {n} on the bottom layer.", "n", "", None, None, dict(layers=BOTTOM)),
+    ("layer", "Move {n} to the back side.", "n", "", None, None, dict(layers=BOTTOM)),
+    ("layer", "Reroute {n} and {n2}, top layer only please.", "n n2", "", None, None, dict(layers=TOP)),
+    ("layer", "{n} needs a new route that stays off the top.", "n", "", None, None, dict(layers=BOTTOM)),
+    ("layer", "Redo {n} in B.Cu and leave {n2} alone.", "n", "n2", None, None, dict(layers=BOTTOM)),
+    ("layer", "I turned {p}. Reconnect it, everything on the component side.", "p", "", None, None, dict(layers=TOP)),
+    ("layer", "Reroute {n}, no copper on the front if you can help it.", "n", "", None, None, dict(layers=BOTTOM)),
+    ("avoid", "Reroute {n} and stay away from {a}.", "n", "", None, None, dict(avoid="a")),
+    ("avoid", "{n} picks up noise from {a}, give it a path further away.", "n", "", None, None, dict(avoid="a")),
+    ("avoid", "Route {n} again, but not underneath {a}.", "n", "", None, None, dict(avoid="a")),
+    ("avoid", "Reroute {n} around {a}.", "n", "", None, None, dict(avoid="a")),
+    ("avoid", "I need clear space at {a}, so take {n} somewhere else.", "n", "", None, None, dict(avoid="a")),
+    ("avoid", "Fix {n}. {a} is the antenna, keep your distance from it and don't change {n2}.", "n", "n2", None, None, dict(avoid="a")),
+    ("both", "Reroute {n} on the bottom, away from {a}.", "n", "", None, None, dict(layers=BOTTOM, avoid="a")),
+    ("both", "Reroute {n} as short as possible on the top layer and don't pass {a}.", "n", "", "length", None, dict(layers=TOP, avoid="a")),
+    ("both", "Take {n} to the back, avoid {a}, at most {k} new vias.", "n", "", None, "vias", dict(layers=BOTTOM, avoid="a")),
+    ("plain", "Reroute {n}, it runs right next to {a}.", "n", "", None, None, {}),
+    ("plain", "Reroute {n}, the one between {a} and the board edge.", "n", "", None, None, {}),
+    ("plain", "Someone put {n} on the wrong path, reroute it.", "n", "", None, None, {}),
+    ("stop", "Move {a} to the bottom side.", None, "", None, None, None),
+]
+
+
 def load(path):
     """Names only, read straight from the board file."""
     root = board_v9.parse(path.read_text(encoding="utf-8", errors="replace"))
@@ -142,13 +169,16 @@ def load(path):
             if isinstance(pad, list) and pad[0] == "pad":
                 net = board_v9.child(pad, "net")
                 name = json.loads(net[-1]) if net else ""
-                pads.append([ref, "", name] + [0] * 12)
+                # Positions are not read. Each component gets a place of its own, far from the others.
+                spot = len(parts) * 10 ** 8
+                pads.append([ref, "", name, spot, 0, 1, 1, 0, 0, 0, 0, spot, 0, [0], 0])
                 nets.add(name)
     return dict(nets=sorted(nets - {""}), locked=[], open_nets=[], cu_layers=[[0, "F.Cu"], [2, "B.Cu"]], pads=pads, parts=parts, native={})
 
 
 def make(scene, ask, rng):
-    kind, text, edit, keep, wish, limit = ask
+    kind, text, edit, keep, wish, limit, *more = ask
+    steer = (more or [{}])[0] or {}
     count = Counter(p[0] for p in scene["parts"])
     on = defaultdict(set)
     for pad in scene["pads"]:
@@ -170,10 +200,14 @@ def make(scene, ask, rng):
     pn = rng.choice(sorted(named)) if named else ""
     bad = next(b for b in (n[:-1] + rng.choice("QXZ") + str(rng.randint(2, 9)) for _ in range(99)) if b not in scene["nets"])
     k = rng.randint(1, 4)
-    words = dict(n=n, n2=n2, n3=n3, p=part, k=k, bad=bad, pn=pn)
+    others = [c for c in usable if c != part and not on[c] & ({n, n2, n3} | on[part])]
+    if "{a}" in text and not others:
+        return None
+    away = rng.choice(others) if others else ""
+    words = dict(n=n, n2=n2, n3=n3, p=part, k=k, bad=bad, pn=pn, a=away)
     pick = lambda spec: set().union(*[(on[part] - {pn}) if s == "p-pn" else on[part] if s == "p" else {words[s]} for s in spec.split()] or [set()])
     want = None if edit is None else dict(nets=sorted(pick(edit)), protected=sorted(pick(keep)), objective=wish, limits={
-        None: {}, "vias": {"vias": k}, "length_mm": {"length_mm": k}, "zero": {"vias": 0}}[limit])
+        None: {}, "vias": {"vias": k}, "length_mm": {"length_mm": k}, "zero": {"vias": 0}}[limit], guide={key: [away] if value == "a" else value for key, value in steer.items()})
     return dict(kind=kind, text=text.format(**words), want=want)
 
 
@@ -212,7 +246,7 @@ def main():
     ap.add_argument("--reader", choices=["rules", "model"], required=True)
     ap.add_argument("--count", type=int, default=222)
     ap.add_argument("--seed", type=int, default=1)
-    ap.add_argument("--set", choices=["first", "fresh", "last"], default="first")
+    ap.add_argument("--set", choices=["first", "fresh", "last", "guided"], default="first")
     ap.add_argument("--llm-url")
     ap.add_argument("--llm-model")
     ap.add_argument("--out", type=Path, required=True)
@@ -220,7 +254,7 @@ def main():
     rng = random.Random(args.seed)
     paths = sorted(args.boards.glob("*/processed.kicad_pcb"))
     rng.shuffle(paths)
-    rows, turn, asks = [], 0, dict(first=ASKS, fresh=FRESH, last=LAST)[args.set]
+    rows, turn, asks = [], 0, dict(first=ASKS, fresh=FRESH, last=LAST, guided=GUIDED)[args.set]
     for path in paths:
         if len(rows) >= args.count:
             break
@@ -242,12 +276,12 @@ def main():
         elif not got["ready"]:
             verdict = "blocked"
         else:
-            verdict = "right" if (nets, sorted(got["protected"]), got["objective"], got["limits"]) == (
-                want["nets"], want["protected"], want["objective"], want["limits"]) else "wrong"
+            verdict = "right" if (nets, sorted(got["protected"]), got["objective"], got["limits"], got.get("guide", {})) == (
+                want["nets"], want["protected"], want["objective"], want["limits"], want["guide"]) else "wrong"
         harm = verdict == "wrong" and got["ready"] and (want is None or bool(set(nets) - set(want["nets"])))
         rows.append(dict(case, board=path.parent.name, nets=len(scene["nets"]), verdict=verdict, extra_nets=harm,
                          seconds=round(time.monotonic() - began, 2), got=dict(nets=nets, protected=got["protected"], objective=got["objective"],
-                         limits=got["limits"], problems=got["problems"][:2])))
+                         limits=got["limits"], guide=got.get("guide"), problems=got["problems"][:2])))
     kinds = {k: dict(Counter(r["verdict"] for r in rows if r["kind"] == k)) for k in dict.fromkeys(r["kind"] for r in rows)}
     times = sorted(r["seconds"] for r in rows)
     result = dict(reader=args.reader, set=args.set, model=args.llm_model, seed=args.seed, cases=len(rows), boards=len({r["board"] for r in rows}),
