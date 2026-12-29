@@ -1,5 +1,5 @@
 {
- "note": "Requests built from templates on PCBench boards, one board each. \"first\" and \"fresh\" were used while building. \"last\" was written before the role-per-name prompt was run on anything and used once for the model. Phrasings are by the developer. 26 to 37 different wordings per set, so repeated misses share a wording.",
+ "note": "Requests built from templates on PCBench boards, one board each. \"first\" and \"fresh\" were used while building. \"last\" was written before the role-per-name prompt was run on anything and used once for the model. Phrasings are by the developer. 26 to 37 different wordings per set, so repeated misses share a wording. \"guidance\" holds 20 wordings about layers and components to avoid, run after the prompt was final. A first run gave the same readings but was scored wrongly, because the test boards had no component positions.",
  "model": "Qwen3.5 9B UD-Q4_K_XL, untuned, llama.cpp on an M4 Pro",
  "runs": {
   "lookup_by_model_first": {
@@ -11591,6 +11591,475 @@
       "protected": [],
       "objective": null,
       "limits": {},
+      "problems": []
+     }
+    }
+   ]
+  },
+  "guidance": {
+   "reader": "model",
+   "set": "guided",
+   "model": "Qwen3.5-9B-UD-Q4_K_XL",
+   "seed": 7,
+   "cases": 200,
+   "boards": 200,
+   "verdicts": {
+    "right": 188,
+    "wrong": 12
+   },
+   "selected_a_net_not_wanted": 1,
+   "by_kind": {
+    "layer": {
+     "right": 59,
+     "wrong": 11
+    },
+    "avoid": {
+     "right": 60
+    },
+    "both": {
+     "right": 30
+    },
+    "plain": {
+     "right": 29,
+     "wrong": 1
+    },
+    "stop": {
+     "right": 10
+    }
+   },
+   "median_seconds": 3.96,
+   "slowest_seconds": 5.88,
+   "misses": [
+    {
+     "kind": "layer",
+     "text": "SW1 needs a new route that stays off the top.",
+     "want": {
+      "nets": [
+       "SW1"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "board": "typec-charger_TypeC-DC-Charger",
+     "nets": 85,
+     "verdict": "wrong",
+     "extra_nets": true,
+     "seconds": 3.96,
+     "got": {
+      "nets": [
+       "/USBC Controller/DVDD",
+       "/USBC Controller/EN12V",
+       "/USBC Controller/HIPWR",
+       "/USBC Controller/PSEL",
+       "GND",
+       "SW1"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "kind": "layer",
+     "text": "I turned C50. Reconnect it, everything on the component side.",
+     "want": {
+      "nets": [
+       "+5V",
+       "GND"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      }
+     },
+     "board": "FMCW_RADAR_Radar RF",
+     "nets": 96,
+     "verdict": "wrong",
+     "extra_nets": false,
+     "seconds": 2.79,
+     "got": {
+      "nets": [
+       "+5V",
+       "GND"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "kind": "layer",
+     "text": "I turned J102. Reconnect it, everything on the component side.",
+     "want": {
+      "nets": [
+       "/OUT_L",
+       "/OUT_R",
+       "GND"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      }
+     },
+     "board": "PiPlay_AudioHAT",
+     "nets": 29,
+     "verdict": "wrong",
+     "extra_nets": false,
+     "seconds": 2.73,
+     "got": {
+      "nets": [
+       "/OUT_L",
+       "/OUT_R",
+       "GND"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "kind": "plain",
+     "text": "Reroute N-0000031, it runs right next to D2.",
+     "want": {
+      "nets": [
+       "N-0000031"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "board": "magic-table_etch-a-sketch",
+     "nets": 24,
+     "verdict": "wrong",
+     "extra_nets": false,
+     "seconds": 4.47,
+     "got": {
+      "nets": [
+       "N-0000031"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "D2"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "kind": "layer",
+     "text": "I turned P7. Reconnect it, everything on the component side.",
+     "want": {
+      "nets": [
+       "AIN2+",
+       "AIN2-",
+       "AIN3+",
+       "AIN3-"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      }
+     },
+     "board": "FreeSmartEEG__autosave-AD7779 for Intel Edison umdk",
+     "nets": 79,
+     "verdict": "wrong",
+     "extra_nets": false,
+     "seconds": 2.68,
+     "got": {
+      "nets": [
+       "AIN2+",
+       "AIN2-",
+       "AIN3+",
+       "AIN3-"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "kind": "layer",
+     "text": "I turned J3. Reconnect it, everything on the component side.",
+     "want": {
+      "nets": [
+       "/PPS_BUFF",
+       "GND"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      }
+     },
+     "board": "lea-m8f-board_lea-m8f",
+     "nets": 31,
+     "verdict": "wrong",
+     "extra_nets": false,
+     "seconds": 2.67,
+     "got": {
+      "nets": [
+       "/PPS_BUFF",
+       "GND"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "kind": "layer",
+     "text": "I turned C2. Reconnect it, everything on the component side.",
+     "want": {
+      "nets": [
+       "GND",
+       "VCC"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      }
+     },
+     "board": "nunchuk_rf_hw_NunchukRF_V3",
+     "nets": 40,
+     "verdict": "wrong",
+     "extra_nets": false,
+     "seconds": 2.77,
+     "got": {
+      "nets": [
+       "GND",
+       "VCC"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "kind": "layer",
+     "text": "I turned K1. Reconnect it, everything on the component side.",
+     "want": {
+      "nets": [
+       "+3V3",
+       "/Data_Input_Output/Battery_Out",
+       "Net-(D5-Pad2)",
+       "VBatt"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      }
+     },
+     "board": "SPEX_HAB_Mainboard_Hardware_Spex-Mainboard-Hardware",
+     "nets": 143,
+     "verdict": "wrong",
+     "extra_nets": false,
+     "seconds": 2.83,
+     "got": {
+      "nets": [
+       "+3V3",
+       "/Data_Input_Output/Battery_Out",
+       "Net-(D5-Pad2)",
+       "VBatt"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "kind": "layer",
+     "text": "I turned C1. Reconnect it, everything on the component side.",
+     "want": {
+      "nets": [
+       "+3V3",
+       "GND"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      }
+     },
+     "board": "MySRaspiGW_MySRaspiGW",
+     "nets": 9,
+     "verdict": "wrong",
+     "extra_nets": false,
+     "seconds": 2.65,
+     "got": {
+      "nets": [
+       "+3V3",
+       "GND"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "kind": "layer",
+     "text": "I turned R11. Reconnect it, everything on the component side.",
+     "want": {
+      "nets": [
+       "+3V3",
+       "Net-(J1-Pad7)"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      }
+     },
+     "board": "Hardware_Playground_rpi_zero",
+     "nets": 44,
+     "verdict": "wrong",
+     "extra_nets": false,
+     "seconds": 2.85,
+     "got": {
+      "nets": [
+       "+3V3",
+       "Net-(J1-Pad7)"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "kind": "layer",
+     "text": "I turned J6. Reconnect it, everything on the component side.",
+     "want": {
+      "nets": [
+       "N-0000010",
+       "N-0000011",
+       "N-0000013",
+       "N-0000015",
+       "N-0000017",
+       "N-0000024"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      }
+     },
+     "board": "wt-rpm_rasp_side",
+     "nets": 92,
+     "verdict": "wrong",
+     "extra_nets": false,
+     "seconds": 2.7,
+     "got": {
+      "nets": [
+       "N-0000010",
+       "N-0000011",
+       "N-0000013",
+       "N-0000015",
+       "N-0000017",
+       "N-0000024"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "kind": "layer",
+     "text": "I turned Q1. Reconnect it, everything on the component side.",
+     "want": {
+      "nets": [
+       "/DTR",
+       "/GPIO0",
+       "Net-(Q1-Pad1)"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      }
+     },
+     "board": "data-manager_data-manager",
+     "nets": 75,
+     "verdict": "wrong",
+     "extra_nets": false,
+     "seconds": 2.82,
+     "got": {
+      "nets": [
+       "/DTR",
+       "/GPIO0",
+       "Net-(Q1-Pad1)"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
       "problems": []
      }
     }

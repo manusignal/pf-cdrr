@@ -100,6 +100,27 @@ Known limits of the KiCad integration, all measured on D3 0520 variants.
 - **Keepouts are enforced by KiCad DRC.** In one run with a keepout beside the moved part, one of three attempts passed with no new copper inside it. Router behavior around keepouts is otherwise unmeasured.
 - The change has been verified by KiCad command line DRC and by reopening the written file through ManuRouter. The packaged button has also placed it on a board open in the KiCad 10 editor, where KiCad's own check found no errors.
 
+## Guide the routing
+
+**New repair** has a section to guide new track, by hand or from a written request.
+
+- **Layers.** New track may use only the layers you leave checked. On the others, pieces up to 2 mm stay possible around the pads of the edited nets and the ends of track that remains.
+- **Components to stay away from.** New track and vias keep 1 mm from the box around the pads of each component you name.
+- **Marked areas.** Choose **Mark area** and drag on the board. New track and vias stay out, on every layer.
+
+Guidance applies to every selected net. Track that is already there may stay when a broken net is reconnected, and only new copper is held to the guidance. A request that cannot be met, such as staying away from a component the net connects to, is refused at once.
+
+The areas become KiCad rule areas on a private copy for the router. Afterwards KiCad checks a second copy that holds only the new copper and the areas. One track or via inside an area rejects the candidate. The board you get never contains these areas. [A 62-second video](../visuals/manurouter_guided.mp4) shows a written request moving /IRDA from the top to the bottom and away from C8.
+
+`experiments/benchmark_guide.py` gave one net per board an instruction that its current route breaks. All other nets stayed fixed.
+
+| Instruction | Followed | An ordinary reroute would have complied |
+|---|---:|---:|
+| Use only the other layer | 113 of 192 (59%) | 24 |
+| Stay away from a component it passes | 150 of 192 (78%) | 39 |
+
+Almost every miss is a net the router could not complete under the instruction. Some of those are impossible with all other nets fixed. The boards have two layers, so inner layers are untested. See [the runs](../results/guide_v1.json).
+
 ## Start from a written request
 
 This part is optional. Repairs, checks, ranking and the KiCad button use no language model. Without one the text box is hidden and the broken nets are preselected as usual.
@@ -131,7 +152,9 @@ ManuRouter asks the server to hold the answer to the draft's JSON shape and to s
 | Fresh wording, used for the redesign | 80 of 208 | 203 of 208 |
 | Last wording, used once | 87 of 208 | 190 of 208 |
 
-A draft took a median of 3.6 seconds. In the last set no net the engineer wanted kept was offered for rerouting. All 8 requests of the form "Connect A to B", which asks for a netlist change, were wrongly accepted, and all 8 with "the most direct route" lost that preference. The wordings are the developer's own, 26 in the last set, and not real change notes. Before the redesign the model swapped "reroute" and "keep" in some requests, which is why a person confirms the list. See [the runs](../results/intent_many_boards.json).
+A draft took a median of 3.6 seconds. A further set of 200 requests with guidance, such as "Reroute SIG on the bottom, away from U3", scored 188 on wording used once. All 10 requests saying "on the component side" lost that instruction.
+
+In the last set no net the engineer wanted kept was offered for rerouting. All 8 requests of the form "Connect A to B", which asks for a netlist change, were wrongly accepted, and all 8 with "the most direct route" lost that preference. The wordings are the developer's own, 26 in the last set, and not real change notes. Before the redesign the model swapped "reroute" and "keep" in some requests, which is why a person confirms the list. See [the runs](../results/intent_many_boards.json).
 
 ## Engineering change benchmark
 

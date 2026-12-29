@@ -67,7 +67,9 @@ The [pilot protocol](PILOT.md) holds the qualification criteria, the agreement, 
 - [x] Score a model on many boards. 190 of 208 on wording used once, against 87 for a control without a model.
 - [ ] Score it on requests written by someone else. Tune a model only if real requests show errors that the design cannot fix.
 - [ ] Refuse "Connect A to B", and recognize "direct" as a wish for short tracks.
-- [ ] Let the router follow richer guidance, such as a layer or an area to avoid. The model can only pass on what the router can obey.
+- [x] Let the router follow guidance on layers, components to avoid and marked areas.
+- [ ] Offer a softer form when strict guidance fails, and say how far the best route departs from it.
+- [ ] Add width and spacing wishes. Test guidance on four-layer boards.
 - [x] Stop a small model from blocking a valid request with a question about something ManuRouter does not need. Questions are typed and checked against the request.
 
 **Exit check** — Ambiguous requests cannot modify copper. A reviewer can trace each approved constraint to the original request. Both hold in the tests. Group names such as "the JTAG signals" are not resolved to nets.
