@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT))
 import specctra_eco as eco  # noqa: E402
 
 WORLD, PREFIX = eco.PCBWORLD_ROOT, Path(sys.prefix).resolve()
-APP = ["route", "kicad_manurouter_plugin", "board_v9.py", "specctra_eco.py", "pf_cdrr.py", "cdrr_solver.py", "pf_core", "LICENSE"]
+APP = ["route", "kicad_manurouter_plugin", "board_v9.py", "specctra_eco.py", "pf_cdrr.py", "cdrr_solver.py", "pf_core", "LICENSE", "NOTICE.md"]
 PACKAGES = ["numpy", "gymnasium", "farama_notifications", "yaml", "cloudpickle", "typing_extensions.py"]
 WORLD_PARTS = ["pcb_world", "eval", "configs", "methods/__init__.py", "methods/_shared", "LICENSE", "Notice.md"]
 SKIP = shutil.ignore_patterns("__pycache__", "*.pyc", "tests", "test", "*.a", "*.cpp", "*.h", "idlelib", "ensurepip",
