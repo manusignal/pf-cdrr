@@ -120,6 +120,14 @@ def live_state(board, pcbnew):
     return state
 
 
+def selected(board):
+    """Nets of whatever is selected in the editor, so a click on a track is enough to choose it."""
+    nets = {t.GetNetname() for t in board.GetTracks() if t.IsSelected()}
+    for part in board.GetFootprints():
+        nets |= {p.GetNetname() for p in part.Pads() if p.IsSelected() or part.IsSelected()}
+    return sorted(n for n in nets if n)
+
+
 def unsaved(board, pcbnew, path):
     """True when tracks, vias or parts on screen differ from the saved file."""
     saved, live = saved_state(path), live_state(board, pcbnew)

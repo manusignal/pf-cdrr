@@ -38,8 +38,10 @@ Then fill in the rest:
 - "task": "reroute" when the engineer wants routing done or redone, in any wording, including restoring connections. "other" when the request is for something else, such as moving, adding, swapping, deleting, renaming or widening things.
 - "missing": the words for anything the engineer wants rerouted that is not in the list of names, such as an unknown name or a group of signals. Otherwise null.
 - "layer": the copper layers from the list below on which the engineer wants the new tracks. "Top" or "front" means the first, "bottom" or "back" the last, "inner" the ones between. When told to stay off a layer, give the others. An empty list when no layer is mentioned.
-- "objective": "length" for short paths, "vias" for few or no unnecessary vias, "minimal" for little change to the layout, null when no wish is stated. A maximum is a limit, not an objective.
+- "objective": "length" for short paths, "vias" for few or no unnecessary vias, "minimal" for little change to the layout, null when no wish is stated. A stated maximum is a limit, not an objective.
 - "max_added_vias" and "max_added_length_mm": the stated maximum. Zero when no extra via is allowed. Otherwise null.
+- "layer_words", "objective_words" and "limit_words": the exact words of the request that say so, copied in the language of the request, or null when there are none. Without such words the matching answer must be empty or null.
+The request may be in any language.
 Answer with one JSON object and nothing else."""
 
 
@@ -79,8 +81,9 @@ def shape(names, layers=()):
         words=dict(type="string", maxLength=90),
         role=dict(enum=[r for r in ROLES if r != "avoid" or label.startswith("component ")])))
     rest = dict(task=dict(enum=["reroute", "other"]), missing=dict(type=["string", "null"]),
-                layer=dict(type="array", items=dict(enum=list(layers) or [""])),
-                objective=dict(enum=[*GOALS, None]), max_added_vias=dict(type=["integer", "null"]),
+                layer_words=dict(type=["string", "null"]), layer=dict(type="array", items=dict(enum=list(layers) or [""])),
+                objective_words=dict(type=["string", "null"]), objective=dict(enum=[*GOALS, None]),
+                limit_words=dict(type=["string", "null"]), max_added_vias=dict(type=["integer", "null"]),
                 max_added_length_mm=dict(type=["number", "null"]))
     listed = dict(type="object", additionalProperties=False, required=list(names), properties={n: role(n) for n in names})
     return dict(type="object", additionalProperties=False, required=["names", *rest], properties=dict(names=listed, **rest))
@@ -96,7 +99,8 @@ def strict(names, layers=()):
 def as_draft(answer, names, scene):
     """Turn roles into the draft that ``resolve`` checks."""
     draft = dict(editable=[], protected=[], parts=[], questions=[], avoid=[], layers=answer.get("layer") or [], task=answer.get("task"),
-                 **{k: answer.get(k) for k in ("objective", "max_added_vias", "max_added_length_mm")})
+                 **{k: answer.get(k) for k in ("objective", "max_added_vias", "max_added_length_mm")},
+                 words={k: answer.get(k + "_words") for k in ("layer", "objective", "limit")})
     given = answer.get("names")
     for label, (kind, name) in names.items():
         item = given.get(label) if isinstance(given, dict) else None
@@ -267,11 +271,26 @@ def resolve(text, draft, scene):
     for name in protected:
         if name in nets and not mentions(text, name):
             notes.append(f"{name} is marked protected by the model. The request does not name it.")
+    # Preferences, limits and layers must rest on words of the request. English is recognized
+    # directly. For any other wording or language the model has to quote it, and code finds the quote.
+    names_used = [n for n in nets | set(counts) if n and mentions(text, n)]
+    plain = lambda words: re.sub(r"\s+", " ", words).strip(" .,;:!?\"'“”。，；：！？").lower()
+
+    def quoted(kind):
+        words = (draft.get("words") or {}).get(kind)
+        if not isinstance(words, str) or len(plain(words)) < 2 or plain(words) not in plain(text):
+            return False
+        for name in names_used:
+            words = words.replace(name, "")
+        return len(plain(words)) >= 2
+
     objective = draft.get("objective")
     if objective is not None and objective not in GOALS:
         problems.append("The stated objective is not one ManuRouter offers.")
         objective = None
-    elif objective and not re.search(SIGNS[objective], text, re.I):
+    elif objective == "vias" and draft.get("max_added_vias") is not None and not re.search(SIGNS["vias"], text, re.I):
+        objective = None  # A maximum was stated, and the model counted it twice.
+    elif objective and not re.search(SIGNS[objective], text, re.I) and not quoted("objective"):
         # Models tend to fill in a preference. Keep one only when the request words support it.
         notes.append(f"Dropped the preference for {objective}. The request states none.")
         objective = None
@@ -280,7 +299,7 @@ def resolve(text, draft, scene):
     layers = [n for n in (draft.get("layers") or []) if n in order]
     if layers and set(layers) != set(order):
         # Keep a layer only when the request speaks of one.
-        if re.search(r"\b(top|bottom|front|back|inner|inside|outer|component side|solder side|layers?|side)\b|\.Cu\b", text, re.I):
+        if re.search(r"\b(top|bottom|front|back|inner|inside|outer|component side|solder side|layers?|side)\b|\.Cu\b", text, re.I) or quoted("layer"):
             guide["layers"] = sorted(set(layers), key=order.index)
         else:
             notes.append("Dropped a layer. The request mentions none.")
@@ -300,7 +319,7 @@ def resolve(text, draft, scene):
         # "No vias" and "without adding any vias" mean zero. A "not" elsewhere in the request does not.
         unit = r"vias?\b" if key == "vias" else r"(?:track|trace|length|longer|mm)\b"
         none = value == 0 and re.search(rf"(?:\b(?:no|zero|without|not|none|single)\b|n't)[^.;,]{{0,30}}?\b{unit}", text, re.I)
-        if none or any(re.search(rf"(?<![\w.]){re.escape(word)}(?![\w]|\.\d)", text, re.I) for word in spelled):
+        if none or quoted("limit") or any(re.search(rf"(?<![\w.]){re.escape(word)}(?![\w]|\.\d)", text, re.I) for word in spelled):
             limits[key] = value
         else:
             notes.append(f"Dropped a limit of {value:g}. The request does not state that number.")

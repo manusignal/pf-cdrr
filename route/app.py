@@ -20,12 +20,16 @@ from urllib.parse import urlsplit, quote
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
+import assistant
 import board
 import intent
 import native
 import search
 
 LIMIT = 35 * 1024 * 1024
+
+
+Settings = assistant.Settings
 
 
 class Conflict(ValueError):
@@ -39,8 +43,8 @@ def now():
 class Workspace:
     def __init__(self, path, assistant=None):
         self.path = path
-        # Endpoint of the language model that drafts a scope from a written request. Optional.
-        self.assistant = assistant
+        # The language model that reads written requests. Optional.
+        self.settings = Settings(Path(path).parent, assistant)
         self.drafts = {}
         with self.db() as db:
             db.executescript("""
@@ -232,6 +236,23 @@ class Workspace:
                     source=source, rules=p["dru"] is not None, assistant=bool(self.assistant),
                     original=original, status=current["status"], parent=current["parent"],
                     history=history, layout=scene, report=report, prior=prior, choices=choices)
+
+    @property
+    def assistant(self):
+        return self.settings.load()
+
+    def try_assistant(self):
+        """One small request, to tell the user whether the chosen model can do the job."""
+        chosen = self.assistant
+        if not chosen:
+            raise ValueError("Choose a model first.")
+        sample = dict(nets=["CLK", "DATA"], locked=[], open_nets=[], native={}, cu_layers=[[0, "F.Cu"], [2, "B.Cu"]],
+                      parts=[["U7", 0, 0, 0, 0]], pads=[["U7", "1", "OTHER", 9 * board.NM, 0, 1, 1, 0, 0, 0, 0, 0, 0, [0], 0]])
+        got = intent.draft("Reroute CLK on the bottom layer, stay away from U7 and keep DATA as it is.", sample, **chosen)
+        good = (got["ready"], [e["net"] for e in got["editable"]], got["protected"], got["guide"]) == (
+            True, ["CLK"], ["DATA"], {"layers": ["B.Cu"], "avoid": ["U7"]})
+        return dict(works=good, message="The model understood a test request." if good else
+                    "The model answered, but misread a simple test request. Try another model.")
 
     def draft(self, pid, version, text):
         """Ask the language model for a scope and check it. Changes nothing on the board."""
@@ -453,6 +474,15 @@ class Handler(BaseHTTPRequestHandler):
                                 base64.b64decode(rules, validate=True) if rules else None)
             elif path == "/api/open":
                 pid = store.open(data.get("path"))
+            elif path == "/api/assistant":
+                kept = store.settings
+                if data.get("do") == "save":
+                    kept.save(data.get("endpoint"), data.get("model"), data.get("key"))
+                elif data.get("do") == "test":
+                    return self.send_data(store.try_assistant())
+                elif data.get("do") == "find":
+                    return self.send_data(assistant.nearby())
+                return self.send_data(kept.describe())
             elif path == "/api/session":
                 return self.send_data(store.session(data.get("path")))
             elif path == "/api/apply":

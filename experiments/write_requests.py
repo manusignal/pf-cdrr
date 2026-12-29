@@ -1,0 +1,118 @@
+"""Let one language model write requests in many voices, so that neither the developer nor the tested model wrote them.
+
+    python3 experiments/write_requests.py --boards DIR --llm-url URL --count 400 --out FILE
+
+The meaning is drawn at random on a real board and handed to the writer as plain facts. A
+sentence is kept only when code finds exactly the intended names in it. The writer can still
+get the meaning wrong, so misses need a look by eye.
+"""
+import argparse
+import json
+from pathlib import Path
+import random
+import re
+import sys
+import urllib.request
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from bench_intent import intent, load
+
+VOICES = ["a terse senior PCB designer", "a chatty hardware intern", "an engineer whose first language is not English, with small grammar mistakes",
+          "someone typing fast on a phone, lower case and abbreviations, but names copied exactly", "a formal project lead", "an annoyed engineer late at night",
+          "a hobbyist who explains the background first", "an engineer writing in German", "an engineer writing in Spanish", "an engineer writing in French",
+          "an engineer writing in simplified Chinese", "a polite customer who puts the request at the end of a longer message"]
+OTHER = ["move component {p} a bit to the left", "delete net {n}", "make net {n} wider", "add a test point to net {n}", "replace component {p} with a cheaper part",
+         "tell them how long net {n} is", "rename net {n}", "rotate component {p}"]
+
+
+def invent(scene, rng):
+    on = {}
+    for pad in scene["pads"]:
+        if pad[2]:
+            on.setdefault(pad[0], set()).add(pad[2])
+    plain = [n for n in scene["nets"] if re.fullmatch(r"[/+]?[A-Za-z][A-Za-z0-9_/.]{2,18}", n) and not n.lower().startswith(("net-", "unconnected", "n-"))]
+    parts = [p for p in on if re.fullmatch(r"[A-Z]{1,3}\d{1,3}", p) and 2 <= len(on[p]) <= 6 and p not in scene["nets"]]
+    rng.shuffle(plain)
+    rng.shuffle(parts)
+    if len(plain) < 6 or len(parts) < 3:
+        return None
+    if rng.random() < .15:
+        words = rng.choice(OTHER)
+        name = plain[0] if "{n}" in words else parts[0]
+        return dict(want=None, names=[name], told=["They want you to " + words.format(n=plain[0], p=parts[0]) + ". They do not ask for rerouting."])
+    want, told, names = dict(nets=set(), protected=[], objective=None, limits={}, guide={}), [], []
+    if rng.random() < .35:
+        part = parts[0]
+        want["nets"] |= on[part]
+        names.append(part)
+        told.append(f"Component {part} was {rng.choice(['moved', 'rotated', 'replaced', 'shifted'])} and its connections must be rerouted.")
+    else:
+        nets = plain[:rng.choice([1, 1, 2])]
+        want["nets"] |= set(nets)
+        names += nets
+        told.append(" and ".join(f"Net {n}" for n in nets) + " must be rerouted.")
+    if rng.random() < .4:
+        keep = next((n for n in plain[2:] if n not in want["nets"]), None)
+        if keep:
+            want["protected"] = [keep]
+            names.append(keep)
+            told.append(f"Net {keep} must not be changed.")
+    if rng.random() < .3:
+        side = rng.choice(["top", "bottom"])
+        want["guide"]["layers"] = ["F.Cu" if side == "top" else "B.Cu"]
+        told.append(f"New tracks may only run on the {side} side of the board.")
+    if rng.random() < .3:
+        away = next((p for p in parts[1:] if not on[p] & want["nets"]), None)
+        if away:
+            want["guide"]["avoid"] = [away]
+            names.append(away)
+            told.append(f"New tracks must stay away from component {away}.")
+    if rng.random() < .25:
+        want["objective"] = rng.choice(["length", "vias", "minimal"])
+        told.append(dict(length="The tracks should be as short as possible.", vias="They want as few vias as possible.",
+                         minimal="As little as possible should change.")[want["objective"]])
+    elif rng.random() < .25:
+        k = rng.randint(1, 4)
+        want["limits"] = {"vias": k}
+        told.append(f"At most {k} vias may be added.")
+    want["nets"] = sorted(want["nets"] - set(want["protected"]))
+    return dict(want=want, names=names, told=told)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--boards", type=Path, required=True)
+    ap.add_argument("--llm-url", required=True)
+    ap.add_argument("--count", type=int, default=400)
+    ap.add_argument("--out", type=Path, required=True)
+    args = ap.parse_args()
+    rng, rows, dropped = random.Random(41), [], 0
+    paths = sorted(args.boards.glob("*/processed.kicad_pcb"))
+    rng.shuffle(paths)
+    for path in paths:
+        if len(rows) >= args.count:
+            break
+        scene = load(path)
+        case = invent(scene, rng)
+        if not case:
+            continue
+        voice = VOICES[(len(rows) + dropped) % len(VOICES)]
+        prompt = (f"You are {voice}. Write one chat message to a colleague who lays out circuit boards. The message must say all of this and nothing that "
+                  "contradicts it:\n- " + "\n- ".join(case["told"]) + "\n\nUse your own words and vary them. Copy these names exactly, character by character, "
+                  "without quotes: " + ", ".join(case["names"]) + ". Mention no other net, component or number. Answer with the message only.")
+        body = dict(temperature=1.0, max_tokens=300, messages=[dict(role="user", content=prompt)], chat_template_kwargs=dict(enable_thinking=False))
+        call = urllib.request.Request(args.llm_url + "/chat/completions", json.dumps(body).encode(), {"Content-Type": "application/json"})
+        text = json.load(urllib.request.urlopen(call, timeout=300))["choices"][0]["message"]["content"].strip().strip('"')
+        found = intent.facts(scene, text)
+        if set(found["nets_named_in_the_request"]) | set(found["components_named_in_the_request"]) != set(case["names"]):
+            dropped += 1
+            continue
+        rows.append(dict(board=path.parent.name, voice=voice, text=text, **case))
+        if len(rows) % 50 == 0:
+            print(len(rows), "kept", dropped, "dropped", flush=True)
+    args.out.write_text(json.dumps(dict(writer=args.llm_url, dropped=dropped, requests=rows), indent=1, ensure_ascii=False) + "\n")
+    print(len(rows), "requests,", dropped, "dropped because a name was missing or added")
+
+
+if __name__ == "__main__":
+    main()

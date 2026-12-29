@@ -201,6 +201,17 @@ class ResolveTest(unittest.TestCase):
         got = intent.resolve("Reroute SIG, stay away from R1.", model(editable=["SIG"], avoid=["R1"]), far)
         self.assertIn("cannot stay away", got["problems"][0])
 
+    def test_other_languages_need_a_quote_from_the_request(self):
+        text = "Bitte SIG neu verlegen, möglichst kurz und nur unten, höchstens eine Durchkontaktierung."
+        board_ = dict(layout(), cu_layers=[[0, "F.Cu"], [2, "B.Cu"]], open_nets=[])
+        draft = dict(model(editable=["SIG"], objective="length", max_added_vias=1), layers=["B.Cu"], task="reroute")
+        words = dict(layer="nur unten", objective="möglichst kurz", limit="höchstens eine Durchkontaktierung")
+        got = intent.resolve(text, dict(draft, words=words), board_)
+        self.assertEqual((got["objective"], got["limits"], got["guide"]), ("length", {"vias": 1}, {"layers": ["B.Cu"]}))
+        for fake in (None, dict(layer="only bottom", objective="as short as possible", limit="one via"), dict(layer="SIG", objective="SIG", limit="")):
+            got = intent.resolve(text, dict(draft, words=fake), board_)
+            self.assertEqual((got["objective"], got["limits"], got["guide"], len(got["notes"])), (None, {}, {}, 3))
+
     def test_a_limit_is_not_a_preference(self):
         got = self.check("Reroute SIG, at most 2 new vias.", editable=["SIG"], objective="vias", max_added_vias=2)
         self.assertEqual((got["objective"], got["limits"]), (None, {"vias": 2}))
