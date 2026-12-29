@@ -27,7 +27,11 @@ PART_NETS = 8
 TEXT_LIMIT = 2000
 WORD = r"A-Za-z0-9_"
 
-SYSTEM = """You read an engineer's request to a PCB tool that can do one thing: reroute nets. Software has already found every net and component name in the request. For each name, in order, first copy the few words of the request that decide what should happen to it, then give its role:
+SYSTEM = """You read an engineer's request to a PCB tool that can do one thing: reroute nets. Software has already found every net and component name in the request.
+First decide the "task", and copy into "task_words" the few words that ask for it:
+- "reroute": the engineer wants tracks routed, redone or reconnected, in any wording. This includes a component that has already been moved, turned or replaced and now needs its connections back.
+- "other": the engineer asks for anything else, such as to turn, move, swap, add, remove, rename or widen something, to pour or fill copper, or asks a question. Turning or moving a component is not routing. It stays "other" when the request adds that no rerouting is needed.
+Then for each name, in order, first copy the few words of the request that decide what should happen to it, then give its role:
 - "reroute": the engineer wants this net rerouted, or wants this component reconnected because it was moved, turned, replaced or changed.
 - "keep": the engineer says this must not change, is final, approved, frozen, critical or off limits.
 - "avoid": only for a component. The new tracks should stay away from it, go around it or not pass near it.
@@ -35,7 +39,6 @@ SYSTEM = """You read an engineer's request to a PCB tool that can do one thing: 
 - "unclear": the request says both that it should change and that it should stay.
 A request often names one net to reroute and another to keep. Read which is which with care.
 Then fill in the rest:
-- "task": "reroute" when the engineer wants routing done or redone, in any wording, including restoring connections. "other" when the request is for something else, such as moving, adding, swapping, deleting, renaming or widening things.
 - "missing": the words for anything the engineer wants rerouted that is not in the list of names, such as an unknown name or a group of signals. Otherwise null.
 - "layer": the copper layers from the list below on which the engineer wants the new tracks. "Top" or "front" means the first, "bottom" or "back" the last, "inner" the ones between. When told to stay off a layer, give the others. An empty list when no layer is mentioned.
 - "objective": "length" for short paths, "vias" for few or no unnecessary vias, "minimal" for little change to the layout, null when no wish is stated. A stated maximum is a limit, not an objective.
@@ -80,13 +83,14 @@ def shape(names, layers=()):
     role = lambda label: dict(type="object", additionalProperties=False, required=["words", "role"], properties=dict(
         words=dict(type="string", maxLength=90),
         role=dict(enum=[r for r in ROLES if r != "avoid" or label.startswith("component ")])))
-    rest = dict(task=dict(enum=["reroute", "other"]), missing=dict(type=["string", "null"]),
+    first = dict(task_words=dict(type=["string", "null"], maxLength=90), task=dict(enum=["reroute", "other"]))
+    rest = dict(missing=dict(type=["string", "null"]),
                 layer_words=dict(type=["string", "null"]), layer=dict(type="array", items=dict(enum=list(layers) or [""])),
                 objective_words=dict(type=["string", "null"]), objective=dict(enum=[*GOALS, None]),
                 limit_words=dict(type=["string", "null"]), max_added_vias=dict(type=["integer", "null"]),
                 max_added_length_mm=dict(type=["number", "null"]))
     listed = dict(type="object", additionalProperties=False, required=list(names), properties={n: role(n) for n in names})
-    return dict(type="object", additionalProperties=False, required=["names", *rest], properties=dict(names=listed, **rest))
+    return dict(type="object", additionalProperties=False, required=[*first, "names", *rest], properties=dict(**first, names=listed, **rest))
 
 
 def strict(names, layers=()):
@@ -235,7 +239,8 @@ def resolve(text, draft, scene):
     # A name spelled in another case is a different name to KiCad. Never correct it silently.
     for name in sorted(nets):
         loose = re.search(rf"(?<![{WORD}/+\-]){re.escape(name)}(?![{WORD}+\-])", text, re.I)
-        if loose and loose[0] != name and loose[0] not in nets and not mentions(text, name):
+        # A net called A is not meant by the word "a".
+        if len(name) > 1 and loose and loose[0] != name and loose[0] not in nets and not mentions(text, name):
             problems.append(f"The request says {loose[0]}. The board has {name}. Use the exact name.")
     for name in sorted(set(editable) & set(protected)):
         problems.append(f"{name} is listed both as editable and as protected.")

@@ -121,6 +121,8 @@ The areas become KiCad rule areas on a private copy for the router. Afterwards K
 
 Almost every miss is a net the router could not complete under the instruction. Some of those are impossible with all other nets fixed. The boards have two layers, so inner layers are untested. See [the runs](../results/guide_v1.json).
 
+**When the layer cannot be kept.** If no route stays on the wanted layer, ManuRouter searches again and allows longer pieces on another one. At least 75% of the new track must still be where you asked, and the result states the share. On the 79 boards without a route this found 12 more, one of them entirely within the instruction. That makes 125 of 192 (65%). The mechanism was designed after seeing those failures. A search that finds nothing now takes longer, about three minutes at the median with six boards at once, and 8 of the 79 boards hit the time limit of the test. See [the reruns](../results/guide_v2.json).
+
 ## Start from a written request
 
 This part is optional. Repairs, checks, ranking and the KiCad button use no language model. Without one the text box is hidden and the broken nets are preselected as usual.
@@ -153,6 +155,15 @@ ManuRouter asks the server to hold the answer to the draft's JSON shape and to s
 | Rules, no model | 84 of 360 | 100 of 360 |
 
 The checks look up nets, drop wishes and limits without words to support them, and stop unknown names. For wording or languages the checks do not know, the model must quote the request, and code looks for the quote. The remaining harm is mostly accepting a request for other work: 8 times with the 4B model and once with the 9B model. The 9B model also added one unwanted net. Cloud models are untested. See [the runs](../results/requests_by_another_model.json).
+
+**Requests for other work.** Most of those messages said that no rerouting was wanted, which gives the answer away. A second set of 360, written the same way, has 144 requests for other work of ten kinds not used in development, half of them without that hint. The model now decides first whether routing is asked for at all:
+
+| Model | Right, before | Right, after | Other work accepted, before | After |
+|---|---:|---:|---:|---:|
+| Qwen3.5 9B | 346 of 360 | 352 of 360 | 5 of 144 | 2 of 144 |
+| Qwen3.5 4B | 341 of 360 | 344 of 360 | 14 of 144 | 7 of 144 |
+
+All nine left were requests to pour copper. The prompt now names that too, which was checked on the same messages and is not an unseen result. See [the runs](../results/requests_non_routing.json).
 
 **How the work is split.** Code finds the net and component names in the request and looks up the nets on each component. The model gets only those names and gives each one a role: reroute, keep, mentioned or unclear. It must answer for every name and quote the words it relied on. It never searches the board, so board size does not matter to it.
 

@@ -96,10 +96,19 @@ def generate(pcb, project, before, names, dru=None, limits=None, prefer=None, gu
         first = [(whole, "balanced", frozenset({"keep"}))] if queue[0][2] and set(names) <= broken else []
         queue = first + [(whole, goal, frozenset()) for goal in ("balanced", "length", "vias")]
     protect = frozenset()
-    while queue and len(pool) < 3 and len(attempts) < LIMIT:
+    # When nothing fits on the wanted layers alone, allow longer pieces elsewhere. The report states the share.
+    wider = [5.0, 12.0] if guide and guide["layers"] else []
+    while len(pool) < 3 and len(attempts) < LIMIT:
+        if not queue:
+            if pool or not wider:
+                break
+            guide = dict(guide, reach=wider.pop(0))
+            queue = [(whole, goal, frozenset()) for goal in ("balanced", "length")]
         scope, goal, aids = queue.pop(0)
         aids = aids | protect
         record = dict(scope=list(scope), guide=goal)
+        if guide and "reach" in guide:
+            record["reach"] = guide["reach"]
         attempts.append(record)
         started = monotonic()
         try:

@@ -385,10 +385,11 @@ class ProjectTest(unittest.TestCase):
                 search.generate(self.pcb, b"{}", shorted, ["A"])
 
     def test_guidance_covers_every_selected_net_and_is_validated(self):
-        calls = []
+        calls, reach = [], []
 
         def candidate(pcb, pro, before, names, goal, dru=None, **extra):
             calls.append((names, goal, extra.get("keep", False), extra["guide"]["layers"]))
+            reach.append(extra["guide"].get("reach"))
             raise board.Rejected({"against_guidance": 2})
 
         two = dict(scene(track(0, 2), track(4, 6, "B")))
@@ -396,7 +397,9 @@ class ProjectTest(unittest.TestCase):
         with patch.object(board, "repair", side_effect=candidate):
             with self.assertRaisesRegex(search.NoRepair, "follows the guidance"):
                 search.generate(self.pcb, b"{}", two, ["A", "B"], guide=dict(layers=["B.Cu"]))
-            self.assertEqual(calls, [(["A", "B"], goal, False, ["B.Cu"]) for goal in ("balanced", "length", "vias")])
+            # First the wanted layer alone, then with longer pieces elsewhere.
+            self.assertEqual(calls, [(["A", "B"], goal, False, ["B.Cu"]) for goal in ("balanced", "length", "vias") + ("balanced", "length") * 2])
+            self.assertEqual(reach, [None] * 3 + [5.0] * 2 + [12.0] * 2)
             calls.clear()
             with self.assertRaises(search.NoRepair):
                 search.generate(self.pcb, b"{}", dict(two, open_nets=["A"]), ["A"], guide=dict(layers=["B.Cu"]))
@@ -407,7 +410,7 @@ class ProjectTest(unittest.TestCase):
         self.assertEqual(board.guidance(dict(avoid=["U1"], margin=0), placed, ["B"])["boxes"], [[9, 9, 11, 11]])
         for bad, reason in ((dict(layers=["In1.Cu"]), "no copper layer"), (dict(avoid=["U9"]), "no single component"),
                             (dict(avoid=["U1"]), "cannot stay away"), (dict(areas=[[0, 0, 20, 20]]), "cannot stay away"),
-                            (dict(areas=[[5, 5, 1, 1]]), "two corners"), (dict(margin="1"), "not usable")):
+                            (dict(areas=[[5, 5, 1, 1]]), "two corners"), (dict(margin="1"), "not usable"), (dict(layers=["B.Cu"], reach=99), "not usable")):
             with self.assertRaisesRegex(ValueError, reason):
                 board.guidance(bad, placed, ["A"])
 

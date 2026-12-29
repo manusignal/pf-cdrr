@@ -29,7 +29,7 @@ def boards(name, split):
     if name == "synthetic":
         return [("%s_%s" % (p.parent.name, p.stem), p) for p in sorted(Path(split).glob("*/board_*.kicad_pcb"))]
     d3 = json.loads((eco.PCBWORLD_ROOT / "configs/datasets/d3.json").read_text())
-    tier = dict(d3a="easy", d3c="hard").get(name)
+    tier = dict(d3a="easy", d3b="medium", d3c="hard").get(name)
     if tier or name == "d3b_test":
         ids = d3[tier]["train"] if tier else json.loads(Path(split).read_text())["medium"]["test"]
         return [(b, DATA / "PCBench/exacad_sorted" / b / "processed_v9_guide_v3.kicad_pcb") for b in ids]
@@ -101,12 +101,12 @@ print(json.dumps(dict(routability=float(r["routability"]), errors=int(r["drv_err
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--set", dest="name", choices=["d3a", "d3b_test", "d3c", "unseen", "synthetic"])
+    ap.add_argument("--set", dest="name", choices=["d3a", "d3b", "d3b_test", "d3c", "unseen", "synthetic"])
     ap.add_argument("--split", help="d3_medium_half.json from the CADET repository, or the folder its generator wrote for synthetic")
     ap.add_argument("--router", choices=["ours", "single", "freerouting"], default="ours")
     ap.add_argument("--budget", type=int, default=45)
     ap.add_argument("--workers", type=int, default=8)
-    ap.add_argument("--only", type=Path)
+    ap.add_argument("--only", type=Path, help="board names or paths, one per line, such as the lists of arXiv:2611.08175")
     ap.add_argument("--out", type=Path)
     ap.add_argument("--one", nargs=3)
     args = ap.parse_args()
@@ -114,7 +114,7 @@ def main():
         print("RESULT " + json.dumps(one(args.one[0], args.one[1], args.router, args.budget, args.one[2] in ("unseen", "synthetic"))))
         return
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    wanted = set(args.only.read_text().split("\n")) if args.only else None
+    wanted = {Path(l.strip()).parent.name or l.strip() for l in args.only.read_text().splitlines()} if args.only else None
 
     def run(item):
         try:

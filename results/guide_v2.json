@@ -1,0 +1,5679 @@
+{
+ "note": "The 79 boards of guide_v1 where the layer instruction found no route, rerun with longer pieces on another layer allowed after the strict searches fail. A candidate needs at least 75% of its new track on the wanted layer and shows its share. The mechanism was designed after seeing these failures.",
+ "asked": 192,
+ "strict_before": 113,
+ "strict_now": 1,
+ "mostly_now": 11,
+ "timed_out": 8,
+ "boards": [
+  {
+   "board": "Practicas-Curso-Kicad_Ejercicio_2",
+   "status": "run",
+   "net": "Net-(C5-Pad2)",
+   "pads": 94,
+   "before": [
+    10.9,
+    0
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    },
+    "seconds": 94.4,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "C4"
+     ]
+    },
+    "seconds": 37.3,
+    "candidates": 1,
+    "added": [
+     2.6,
+     12.0
+    ],
+    "delta": 3.7,
+    "vias": 2,
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "vatx_vatx",
+   "status": "run",
+   "net": "f+12V",
+   "pads": 88,
+   "before": [
+    8.2,
+    18.6
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    },
+    "seconds": 120.6,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "F4"
+     ]
+    },
+    "seconds": 30.3,
+    "candidates": 1,
+    "added": [
+     15.9,
+     13.5
+    ],
+    "delta": 2.6,
+    "vias": 1,
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "iCE40-DIO_ICE40-DIO_Rev_A",
+   "status": "timeout"
+  },
+  {
+   "board": "zx-sizif-128_sizif128",
+   "status": "timeout"
+  },
+  {
+   "board": "LizardBoard_lizard",
+   "status": "run",
+   "net": "Net-(SP1-Pad1)",
+   "pads": 37,
+   "before": [
+    21.8,
+    0
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    },
+    "seconds": 123.4,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "D2"
+     ]
+    },
+    "seconds": 23.1,
+    "candidates": 1,
+    "added": [
+     18.9,
+     0
+    ],
+    "delta": -1.2,
+    "vias": 0,
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "kassenautomat.mdb-interface_mdb-interface",
+   "status": "run",
+   "net": "Net-(IC1-Pad37)",
+   "pads": 258,
+   "before": [
+    30.1,
+    0
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    },
+    "seconds": 418.1,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "solder_mask_bridge": 2
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "solder_mask_bridge": 2
+      }
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 8 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "C11"
+     ]
+    },
+    "seconds": 100.0,
+    "candidates": 1,
+    "added": [
+     6.4,
+     17.9
+    ],
+    "delta": 1.9,
+    "vias": 1,
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "kitspace_Spikeling_V2.2",
+   "status": "run",
+   "net": "/33",
+   "pads": 213,
+   "before": [
+    59.3,
+    0
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    },
+    "seconds": 258.1,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "C2"
+     ]
+    },
+    "seconds": 37.8,
+    "candidates": 1,
+    "added": [
+     65.5,
+     0
+    ],
+    "delta": 6.2,
+    "vias": 0,
+    "free_would_comply": true
+   }
+  },
+  {
+   "board": "Hardware_Playground_hy_adapter",
+   "status": "run",
+   "net": "S$350",
+   "pads": 21,
+   "before": [
+    1.6,
+    10.3
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    },
+    "seconds": 68.7,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "Noname_14"
+     ]
+    },
+    "seconds": 23.3,
+    "candidates": 1,
+    "added": [
+     0,
+     12.1
+    ],
+    "delta": 0.3,
+    "vias": 0,
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "kitspace_level_shifter",
+   "status": "run",
+   "net": "d1_l",
+   "pads": 52,
+   "before": [
+    5.5,
+    29.0
+   ],
+   "layer": {
+    "result": "mostly",
+    "share": 0.914,
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    },
+    "seconds": 61.9,
+    "candidates": 2,
+    "added": [
+     47.1,
+     4.4
+    ],
+    "delta": 17.1,
+    "vias": 1,
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "R7"
+     ]
+    },
+    "seconds": 28.3,
+    "candidates": 1,
+    "added": [
+     5.6,
+     28.8
+    ],
+    "delta": -0.1,
+    "vias": 0,
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "Hardware_Playground_BL_PCB_latest",
+   "status": "run",
+   "net": "AR2",
+   "pads": 359,
+   "before": [
+    0,
+    10.8
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    },
+    "seconds": 168.6,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "Noname_2"
+     ]
+    },
+    "seconds": 46.6,
+    "candidates": 1,
+    "added": [
+     0,
+     9.9
+    ],
+    "delta": -0.9,
+    "vias": 0,
+    "free_would_comply": true
+   }
+  },
+  {
+   "board": "Simple_84_Keyboard_84",
+   "status": "run",
+   "net": "Net-(C2-Pad1)",
+   "pads": 693,
+   "before": [
+    3.0,
+    9.6
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    },
+    "seconds": 416.6,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "C6"
+     ]
+    },
+    "seconds": 183.5,
+    "candidates": 2,
+    "added": [
+     5.6,
+     3.8
+    ],
+    "delta": -2.3,
+    "vias": 0,
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "PoEPi-hardware__autosave-pizero-poe",
+   "status": "run",
+   "net": "/DATA_PAIR_2",
+   "pads": 309,
+   "before": [
+    17.4,
+    0
+   ],
+   "layer": {
+    "result": "mostly",
+    "share": 0.825,
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    },
+    "seconds": 373.5,
+    "candidates": 1,
+    "added": [
+     4.3,
+     20.1
+    ],
+    "delta": 7.0,
+    "vias": 2,
+    "free_would_comply": true
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "R22"
+     ]
+    },
+    "seconds": 103.9,
+    "candidates": 1,
+    "added": [
+     2.7,
+     8.9
+    ],
+    "delta": -5.8,
+    "vias": 2,
+    "free_would_comply": true
+   }
+  },
+  {
+   "board": "MAVRIC_Hardware_pcieduino",
+   "status": "run",
+   "net": "/D7",
+   "pads": 180,
+   "before": [
+    2.7,
+    33.2
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    },
+    "seconds": 272.6,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "none",
+    "guide": {
+     "avoid": [
+      "C5"
+     ]
+    },
+    "seconds": 111.7,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 3 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "Hardware_Playground_nrf52832_uno",
+   "status": "run",
+   "net": "SWO",
+   "pads": 168,
+   "before": [
+    1.6,
+    32.7
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    },
+    "seconds": 244.6,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "C8"
+     ]
+    },
+    "seconds": 46.0,
+    "candidates": 2,
+    "added": [
+     10.2,
+     20.4
+    ],
+    "delta": -3.7,
+    "vias": 0,
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "minima-hardware_FrontPanel",
+   "status": "run",
+   "net": "KEY",
+   "pads": 185,
+   "before": [
+    57.5,
+    48.4
+   ],
+   "free": "No distinct verified repair in 3 attempts. Check the editable nets and design ru",
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    },
+    "seconds": 336.9,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi"
+   },
+   "avoid": {
+    "result": "none",
+    "guide": {
+     "avoid": [
+      "SW3"
+     ]
+    },
+    "seconds": 73.6,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 3 attempts. Allow another layer or a smaller area to avoi"
+   }
+  },
+  {
+   "board": "kitspace_sensor",
+   "status": "run",
+   "net": "GPIO16",
+   "pads": 288,
+   "before": [
+    13.3,
+    14.2
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    },
+    "seconds": 221.4,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "SW2"
+     ]
+    },
+    "seconds": 75.4,
+    "candidates": 1,
+    "added": [
+     14.9,
+     21.7
+    ],
+    "delta": 9.0,
+    "vias": 3,
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "ULPI-Pmod_ULPI-Pmod",
+   "status": "run",
+   "net": "Net-(C5-Pad1)",
+   "pads": 96,
+   "before": [
+    17.5,
+    0
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    },
+    "seconds": 232.6,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "none",
+    "guide": {
+     "avoid": [
+      "C2"
+     ]
+    },
+    "seconds": 59.4,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 3 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "bldc-gimbal-1d_gimbal-board",
+   "status": "run",
+   "net": "/RESET",
+   "pads": 133,
+   "before": [
+    6.9,
+    40.1
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    },
+    "seconds": 175.1,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "none",
+    "guide": {
+     "avoid": [
+      "C1"
+     ]
+    },
+    "seconds": 91.6,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 3 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "stm32_mech_keyboard_TCKB",
+   "status": "timeout"
+  },
+  {
+   "board": "ReST32_ReST",
+   "status": "timeout"
+  },
+  {
+   "board": "MSGEQ7-Breakout-Board_MSGEQ7_Breakout_Board",
+   "status": "run",
+   "net": "OUT",
+   "pads": 35,
+   "before": [
+    17.4,
+    0
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    },
+    "seconds": 111.7,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "R1"
+     ]
+    },
+    "seconds": 27.6,
+    "candidates": 1,
+    "added": [
+     7.1,
+     10.4
+    ],
+    "delta": 0.1,
+    "vias": 1,
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "divergence_meter_dm_nixiebrd",
+   "status": "run",
+   "net": "/AN8",
+   "pads": 332,
+   "before": [
+    0,
+    44.8
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    },
+    "seconds": 513.5,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "none",
+    "guide": {
+     "avoid": [
+      "R1"
+     ]
+    },
+    "seconds": 156.4,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 3 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "Mini-Ultra-8-MHz_RS-MINI-ULTRA-8M",
+   "status": "run",
+   "net": "/D13",
+   "pads": 110,
+   "before": [
+    18.2,
+    0
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    },
+    "seconds": 163.0,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "L1"
+     ]
+    },
+    "seconds": 38.2,
+    "candidates": 3,
+    "added": [
+     10.5,
+     3.3
+    ],
+    "delta": -1.7,
+    "vias": 2,
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "LibreSolar_MPPT_charger_20A",
+   "status": "run",
+   "net": "Net-(D1-Pad2)",
+   "pads": 494,
+   "before": [
+    45.4,
+    37.6
+   ],
+   "free": "No distinct verified repair in 3 attempts. Check the editable nets and design ru",
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "Bottom"
+     ]
+    },
+    "seconds": 475.9,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "session",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "session",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "session",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "session",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi"
+   },
+   "avoid": {
+    "result": "none",
+    "guide": {
+     "avoid": [
+      "R2"
+     ]
+    },
+    "seconds": 67.2,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "session",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "session",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "session",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 3 attempts. Allow another layer or a smaller area to avoi"
+   }
+  },
+  {
+   "board": "pcb-ks0108-128x64-glcd_circuit",
+   "status": "run",
+   "net": "/LCD_DI",
+   "pads": 76,
+   "before": [
+    10.4,
+    0
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    },
+    "seconds": 79.5,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "C4"
+     ]
+    },
+    "seconds": 25.2,
+    "candidates": 1,
+    "added": [
+     9.1,
+     5.7
+    ],
+    "delta": 4.5,
+    "vias": 1,
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "balena-rover-wide-hat_resin-rover",
+   "status": "run",
+   "net": "Net-(J3-Pad2)",
+   "pads": 326,
+   "before": [
+    0,
+    64.2
+   ],
+   "layer": {
+    "result": "mostly",
+    "share": 0.945,
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    },
+    "seconds": 409.4,
+    "candidates": 1,
+    "added": [
+     61.7,
+     3.6
+    ],
+    "delta": 5.7,
+    "vias": 3,
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "C25"
+     ]
+    },
+    "seconds": 42.2,
+    "candidates": 2,
+    "added": [
+     0,
+     58.1
+    ],
+    "delta": -6.1,
+    "vias": 0,
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "stm32-lpc__autosave-stm32-lpc",
+   "status": "run",
+   "net": "/~{WP}",
+   "pads": 127,
+   "before": [
+    12.4,
+    7.8
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    },
+    "seconds": 115.5,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "C1"
+     ]
+    },
+    "seconds": 35.0,
+    "candidates": 1,
+    "added": [
+     8.1,
+     4.7
+    ],
+    "delta": -2.0,
+    "vias": 0,
+    "free_would_comply": true
+   }
+  },
+  {
+   "board": "Hardware_Playground_Touch_Switch_1ch_PCB",
+   "status": "run",
+   "net": "R2_SET",
+   "pads": 202,
+   "before": [
+    0,
+    30.4
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    },
+    "seconds": 194.6,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "none",
+    "guide": {
+     "avoid": [
+      "C12"
+     ]
+    },
+    "seconds": 43.7,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 3 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "TMC261-stepstick_TMC261-stepstick-v1.1",
+   "status": "run",
+   "net": "~{M3_EN}",
+   "pads": 331,
+   "before": [
+    1.6,
+    27.7
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    },
+    "seconds": 118.3,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "C9"
+     ]
+    },
+    "seconds": 33.6,
+    "candidates": 1,
+    "added": [
+     6.8,
+     16.0
+    ],
+    "delta": 10.0,
+    "vias": 0,
+    "free_would_comply": true
+   }
+  },
+  {
+   "board": "kitspace_GPSMux",
+   "status": "run",
+   "net": "RX_232",
+   "pads": 71,
+   "before": [
+    0,
+    10.2
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    },
+    "seconds": 56.5,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "none",
+    "guide": {
+     "avoid": [
+      "C3"
+     ]
+    },
+    "seconds": 23.5,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 3 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "Phased-Array-Microphone-using-FPGA_SateliteMicrophone",
+   "status": "run",
+   "net": "//CS",
+   "pads": 48,
+   "before": [
+    8.1,
+    10.2
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    },
+    "seconds": 70.9,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "R5"
+     ]
+    },
+    "seconds": 14.1,
+    "candidates": 1,
+    "added": [
+     3.8,
+     13.8
+    ],
+    "delta": -0.3,
+    "vias": -1,
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "kitspace_USB-LED-Otter",
+   "status": "run",
+   "net": "SDA",
+   "pads": 78,
+   "before": [
+    0,
+    11.6
+   ],
+   "free": "No distinct verified repair in 3 attempts. Check the editable nets and design ru",
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    },
+    "seconds": 190.7,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi"
+   },
+   "avoid": {
+    "result": "none",
+    "guide": {
+     "avoid": [
+      "R1"
+     ]
+    },
+    "seconds": 67.7,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 3 attempts. Allow another layer or a smaller area to avoi"
+   }
+  },
+  {
+   "board": "hardware-designs_spirit1-board",
+   "status": "run",
+   "net": "N-000003",
+   "pads": 89,
+   "before": [
+    4.7,
+    25.1
+   ],
+   "free": "No distinct verified repair in 3 attempts. Check the editable nets and design ru",
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    },
+    "seconds": 76.9,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi"
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "C21"
+     ]
+    },
+    "seconds": 16.2,
+    "candidates": 1,
+    "added": [
+     14.4,
+     37.4
+    ],
+    "delta": 22.9,
+    "vias": 2
+   }
+  },
+  {
+   "board": "UCCBPCB_USB_CAN_CONVERTER_BASIC",
+   "status": "run",
+   "net": "CAN_RX",
+   "pads": 124,
+   "before": [
+    1.7,
+    12.3
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    },
+    "seconds": 58.1,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "C3"
+     ]
+    },
+    "seconds": 15.8,
+    "candidates": 1,
+    "added": [
+     0.3,
+     22.6
+    ],
+    "delta": 9.6,
+    "vias": 0,
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "E202VAR-Natural-Radio-Receiver_e202var-vlf-radio-receiver",
+   "status": "run",
+   "net": "Net-(C10-Pad1)",
+   "pads": 133,
+   "before": [
+    12.7,
+    0
+   ],
+   "layer": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    },
+    "seconds": 14.3,
+    "candidates": 1,
+    "added": [
+     0,
+     40.8
+    ],
+    "delta": 28.2,
+    "vias": 0,
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "C9"
+     ]
+    },
+    "seconds": 13.7,
+    "candidates": 1,
+    "added": [
+     11.9,
+     0
+    ],
+    "delta": -0.8,
+    "vias": 0,
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "LoRaCatKitty_NodeLoRaGroveKitty",
+   "status": "run",
+   "net": "Net-(D4-Pad2)",
+   "pads": 202,
+   "before": [
+    13.9,
+    24.0
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    },
+    "seconds": 157.8,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "C4"
+     ]
+    },
+    "seconds": 25.6,
+    "candidates": 1,
+    "added": [
+     13.5,
+     18.2
+    ],
+    "delta": -4.3,
+    "vias": 0,
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "ArduinoDueClone_ATSAM3X8EA",
+   "status": "run",
+   "net": "/ATSAM3X8EA-AU/PA20",
+   "pads": 380,
+   "before": [
+    27.0,
+    65.2
+   ],
+   "free": "No distinct verified repair in 3 attempts. Check the editable nets and design ru",
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    },
+    "seconds": 170.6,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi"
+   },
+   "avoid": {
+    "result": "none",
+    "guide": {
+     "avoid": [
+      "C20"
+     ]
+    },
+    "seconds": 123.5,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 3 attempts. Allow another layer or a smaller area to avoi"
+   }
+  },
+  {
+   "board": "kitspace_ideal_diode",
+   "status": "run",
+   "net": "/GATE",
+   "pads": 91,
+   "before": [
+    10.1,
+    20.2
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    },
+    "seconds": 87.2,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "C1"
+     ]
+    },
+    "seconds": 13.7,
+    "candidates": 2,
+    "added": [
+     6.1,
+     17.6
+    ],
+    "delta": -3.6,
+    "vias": 1,
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "bullion_bullion",
+   "status": "run",
+   "net": "CLKOUT",
+   "pads": 108,
+   "before": [
+    14.3,
+    0
+   ],
+   "free": "No distinct verified repair in 4 attempts. Check the editable nets and design ru",
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    },
+    "seconds": 147.8,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 8 attempts. Allow another layer or a smaller area to avoi"
+   },
+   "avoid": {
+    "result": "none",
+    "guide": {
+     "avoid": [
+      "R4"
+     ]
+    },
+    "seconds": 18.5,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 4 attempts. Allow another layer or a smaller area to avoi"
+   }
+  },
+  {
+   "board": "SPEX_HAB_Mainboard_Hardware_Power",
+   "status": "run",
+   "net": "/SwitchVOut",
+   "pads": 369,
+   "before": [
+    13.4,
+    10.9
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    },
+    "seconds": 492.6,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "TH101"
+     ]
+    },
+    "seconds": 69.9,
+    "candidates": 1,
+    "added": [
+     9.6,
+     16.0
+    ],
+    "delta": 1.3,
+    "vias": 0,
+    "free_would_comply": true
+   }
+  },
+  {
+   "board": "EncoderBoard_Enc_Pan_Led",
+   "status": "run",
+   "net": "/LED6",
+   "pads": 150,
+   "before": [
+    0,
+    12.1
+   ],
+   "free": "No distinct verified repair in 4 attempts. Check the editable nets and design ru",
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    },
+    "seconds": 271.7,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 8 attempts. Allow another layer or a smaller area to avoi"
+   },
+   "avoid": {
+    "result": "none",
+    "guide": {
+     "avoid": [
+      "R9"
+     ]
+    },
+    "seconds": 43.1,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 4 attempts. Allow another layer or a smaller area to avoi"
+   }
+  },
+  {
+   "board": "pulse_v1_pulse",
+   "status": "run",
+   "net": "/RST",
+   "pads": 41,
+   "before": [
+    9.8,
+    3.0
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "Back"
+     ]
+    },
+    "seconds": 39.6,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "none",
+    "guide": {
+     "avoid": [
+      "C1"
+     ]
+    },
+    "seconds": 20.5,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 3 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "SAMPad_SAMPad",
+   "status": "timeout"
+  },
+  {
+   "board": "esp32-ethernet_esp32-ethernet",
+   "status": "run",
+   "net": "GPIO16",
+   "pads": 210,
+   "before": [
+    37.7,
+    2.4
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    },
+    "seconds": 279.2,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 8 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "none",
+    "guide": {
+     "avoid": [
+      "C5"
+     ]
+    },
+    "seconds": 151.6,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 4 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "RC2014_RC2014 Tandy Sound Card",
+   "status": "run",
+   "net": "IO_RD",
+   "pads": 195,
+   "before": [
+    79.1,
+    20.9
+   ],
+   "layer": {
+    "result": "mostly",
+    "share": 0.932,
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    },
+    "seconds": 352.6,
+    "candidates": 1,
+    "added": [
+     6.0,
+     82.0
+    ],
+    "delta": -4.4,
+    "vias": -1,
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "none",
+    "guide": {
+     "avoid": [
+      "U3"
+     ]
+    },
+    "seconds": 24.9,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 3 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "MOD-MPU9150_mod-mpu9150",
+   "status": "run",
+   "net": "/SCL",
+   "pads": 65,
+   "before": [
+    10.9,
+    0
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    },
+    "seconds": 66.3,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "R4"
+     ]
+    },
+    "seconds": 10.8,
+    "candidates": 1,
+    "added": [
+     6.5,
+     0
+    ],
+    "delta": -2.2,
+    "vias": 0,
+    "free_would_comply": true
+   }
+  },
+  {
+   "board": "Hardware_Playground_multisensor_cr123",
+   "status": "run",
+   "net": "/C0",
+   "pads": 174,
+   "before": [
+    18.3,
+    4.5
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    },
+    "seconds": 133.9,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "none",
+    "guide": {
+     "avoid": [
+      "X1"
+     ]
+    },
+    "seconds": 88.0,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 3 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "kicad-esp8266-led-shld_ESP8266_LED_shld",
+   "status": "run",
+   "net": "GPIO2",
+   "pads": 113,
+   "before": [
+    31.4,
+    2.8
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    },
+    "seconds": 58.7,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "R2"
+     ]
+    },
+    "seconds": 15.9,
+    "candidates": 1,
+    "added": [
+     26.1,
+     0
+    ],
+    "delta": -2.9,
+    "vias": 0,
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "kitspace_CO2",
+   "status": "run",
+   "net": "A0",
+   "pads": 149,
+   "before": [
+    0,
+    36.0
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    },
+    "seconds": 214.8,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "J2"
+     ]
+    },
+    "seconds": 13.0,
+    "candidates": 1,
+    "added": [
+     0,
+     31.8
+    ],
+    "delta": -1.2,
+    "vias": 0,
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "HID_PID_controller",
+   "status": "run",
+   "net": "N-0000014",
+   "pads": 192,
+   "before": [
+    12.6,
+    0
+   ],
+   "free": "No distinct verified repair in 4 attempts. Check the editable nets and design ru",
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    },
+    "seconds": 40.7,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 8 attempts. Allow another layer or a smaller area to avoi"
+   },
+   "avoid": {
+    "result": "none",
+    "guide": {
+     "avoid": [
+      "Noname_3"
+     ]
+    },
+    "seconds": 20.3,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 4 attempts. Allow another layer or a smaller area to avoi"
+   }
+  },
+  {
+   "board": "clock_lcdb4",
+   "status": "run",
+   "net": "SDA",
+   "pads": 87,
+   "before": [
+    0,
+    57.3
+   ],
+   "layer": {
+    "result": "mostly",
+    "share": 0.939,
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    },
+    "seconds": 169.7,
+    "candidates": 1,
+    "added": [
+     73.8,
+     4.8
+    ],
+    "delta": 22.4,
+    "vias": 3,
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "C1"
+     ]
+    },
+    "seconds": 12.3,
+    "candidates": 1,
+    "added": [
+     0,
+     56.4
+    ],
+    "delta": 0.1,
+    "vias": 0,
+    "free_would_comply": true
+   }
+  },
+  {
+   "board": "74Logic_SA_ADC_SA-ADC",
+   "status": "timeout"
+  },
+  {
+   "board": "kitspace_test-jig",
+   "status": "run",
+   "net": "Net-(J4-Pad1)",
+   "pads": 440,
+   "before": [
+    36.0,
+    0
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    },
+    "seconds": 270.7,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "H2"
+     ]
+    },
+    "seconds": 117.6,
+    "candidates": 1,
+    "added": [
+     21.3,
+     10.6
+    ],
+    "delta": -4.1,
+    "vias": 4,
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "nanoTracer_nanoTracer",
+   "status": "run",
+   "net": "/IA",
+   "pads": 165,
+   "before": [
+    0,
+    49.7
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    },
+    "seconds": 95.0,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "C14"
+     ]
+    },
+    "seconds": 16.2,
+    "candidates": 1,
+    "added": [
+     0,
+     33.9
+    ],
+    "delta": -1.8,
+    "vias": 0,
+    "free_would_comply": true
+   }
+  },
+  {
+   "board": "cnlohr_wiflier_B",
+   "status": "run",
+   "net": "MTR3",
+   "pads": 216,
+   "before": [
+    12.4,
+    0
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    },
+    "seconds": 154.7,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "none",
+    "guide": {
+     "avoid": [
+      "U4"
+     ]
+    },
+    "seconds": 177.5,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 3 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "kitspace_bomanz",
+   "status": "run",
+   "net": "D4",
+   "pads": 102,
+   "before": [
+    6.9,
+    14.2
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    },
+    "seconds": 168.2,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "D3"
+     ]
+    },
+    "seconds": 22.9,
+    "candidates": 1,
+    "added": [
+     10.6,
+     12.2
+    ],
+    "delta": 1.7,
+    "vias": -1,
+    "free_would_comply": true
+   }
+  },
+  {
+   "board": "esp32-cantroller_EltekController",
+   "status": "timeout"
+  },
+  {
+   "board": "avr_ledprojector_avr_ledprojection-0402",
+   "status": "run",
+   "net": "N-000007",
+   "pads": 299,
+   "before": [
+    2.2,
+    10.4
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    },
+    "seconds": 346.3,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "D8"
+     ]
+    },
+    "seconds": 64.2,
+    "candidates": 1,
+    "added": [
+     1.2,
+     9.6
+    ],
+    "delta": -1.8,
+    "vias": 0,
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "esp8266_32x32panel_esp_12_f_595_ORDERED",
+   "status": "run",
+   "net": "D+",
+   "pads": 187,
+   "before": [
+    27.0,
+    0
+   ],
+   "layer": {
+    "result": "mostly",
+    "share": 0.877,
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    },
+    "seconds": 399.6,
+    "candidates": 1,
+    "added": [
+     4.6,
+     32.4
+    ],
+    "delta": 10.8,
+    "vias": 2,
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "none",
+    "guide": {
+     "avoid": [
+      "P3"
+     ]
+    },
+    "seconds": 162.2,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 3 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "laptimer58_Chickadee",
+   "status": "run",
+   "net": "Net-(R10-Pad2)",
+   "pads": 122,
+   "before": [
+    9.2,
+    14.4
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    },
+    "seconds": 289.6,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "C3"
+     ]
+    },
+    "seconds": 35.7,
+    "candidates": 1,
+    "added": [
+     5.9,
+     14.4
+    ],
+    "delta": -1.5,
+    "vias": 0,
+    "free_would_comply": true
+   }
+  },
+  {
+   "board": "bee-light-measurement-matrix_bee-light-measurement-matrix",
+   "status": "run",
+   "net": "Net-(J4-Pad6)",
+   "pads": 226,
+   "before": [
+    6.1,
+    38.6
+   ],
+   "layer": {
+    "result": "mostly",
+    "share": 0.779,
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    },
+    "seconds": 238.8,
+    "candidates": 1,
+    "added": [
+     30.1,
+     8.5
+    ],
+    "delta": -3.3,
+    "vias": 1,
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "R1.2"
+     ]
+    },
+    "seconds": 52.0,
+    "candidates": 1,
+    "added": [
+     9.3,
+     15.3
+    ],
+    "delta": -0.6,
+    "vias": 0,
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "bobc_MS-F100",
+   "status": "run",
+   "net": "/D16",
+   "pads": 165,
+   "before": [
+    0,
+    14.7
+   ],
+   "layer": {
+    "result": "mostly",
+    "share": 0.839,
+    "guide": {
+     "layers": [
+      "Front"
+     ]
+    },
+    "seconds": 142.2,
+    "candidates": 1,
+    "added": [
+     16.9,
+     3.3
+    ],
+    "delta": 5.5,
+    "vias": 1,
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "none",
+    "guide": {
+     "avoid": [
+      "R6"
+     ]
+    },
+    "seconds": 237.5,
+    "attempts": [
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "solder_mask_bridge": 7
+      }
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "solder_mask_bridge": 7
+      }
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "solder_mask_bridge": 7
+      }
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 6 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "elec_turbo_brushless",
+   "status": "run",
+   "net": "ENC_B_2",
+   "pads": 357,
+   "before": [
+    1.7,
+    15.5
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    },
+    "seconds": 355.3,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "C31"
+     ]
+    },
+    "seconds": 85.0,
+    "candidates": 3,
+    "added": [
+     1.6,
+     19.7
+    ],
+    "delta": 4.0,
+    "vias": 0,
+    "free_would_comply": true
+   }
+  },
+  {
+   "board": "juno-chorus-clone_juno-chorus-clone",
+   "status": "run",
+   "net": "N-0000062",
+   "pads": 414,
+   "before": [
+    11.4,
+    3.8
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    },
+    "seconds": 355.9,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "C23"
+     ]
+    },
+    "seconds": 143.2,
+    "candidates": 1,
+    "added": [
+     15.5,
+     0
+    ],
+    "delta": 1.5,
+    "vias": 0,
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "esp8266_envmonitor_environment-monitor-1.2",
+   "status": "run",
+   "net": "/SDA",
+   "pads": 61,
+   "before": [
+    0,
+    30.7
+   ],
+   "layer": {
+    "result": "mostly",
+    "share": 0.817,
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    },
+    "seconds": 69.2,
+    "candidates": 1,
+    "added": [
+     27.1,
+     6.1
+    ],
+    "delta": 2.4,
+    "vias": 1,
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "SW1"
+     ]
+    },
+    "seconds": 29.0,
+    "candidates": 1,
+    "added": [
+     0,
+     31.9
+    ],
+    "delta": 1.1,
+    "vias": 0,
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "kit2-led-cube_led_cube",
+   "status": "run",
+   "net": "Net-(LED4-Pad2)",
+   "pads": 130,
+   "before": [
+    20.8,
+    18.0
+   ],
+   "layer": {
+    "result": "mostly",
+    "share": 0.871,
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    },
+    "seconds": 241.0,
+    "candidates": 1,
+    "added": [
+     4.7,
+     32.1
+    ],
+    "delta": -2.0,
+    "vias": 0,
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "C4"
+     ]
+    },
+    "seconds": 81.0,
+    "candidates": 1,
+    "added": [
+     16.4,
+     20.6
+    ],
+    "delta": -1.8,
+    "vias": 0,
+    "free_would_comply": true
+   }
+  },
+  {
+   "board": "poncho_fpga_fpga-dongle",
+   "status": "timeout"
+  },
+  {
+   "board": "Hardware_Playground_minimal_node_rfm69w",
+   "status": "run",
+   "net": "/RST",
+   "pads": 142,
+   "before": [
+    16.6,
+    4.0
+   ],
+   "free": "No distinct verified repair in 3 attempts. Check the editable nets and design ru",
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    },
+    "seconds": 189.9,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi"
+   },
+   "avoid": {
+    "result": "none",
+    "guide": {
+     "avoid": [
+      "R2"
+     ]
+    },
+    "seconds": 152.3,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 3 attempts. Allow another layer or a smaller area to avoi"
+   }
+  },
+  {
+   "board": "PiZeroHub_PiZeroHub",
+   "status": "run",
+   "net": "/D3-",
+   "pads": 155,
+   "before": [
+    33.5,
+    0
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    },
+    "seconds": 193.2,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "none",
+    "guide": {
+     "avoid": [
+      "C10"
+     ]
+    },
+    "seconds": 109.6,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 3 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "ABOVISP_ABOVISP",
+   "status": "run",
+   "net": "BOOST_EN",
+   "pads": 59,
+   "before": [
+    7.2,
+    9.9
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    },
+    "seconds": 113.4,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "none",
+    "guide": {
+     "avoid": [
+      "C1"
+     ]
+    },
+    "seconds": 57.6,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 3 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "hwstar_ac-power-monitor",
+   "status": "run",
+   "net": "ISAMPLEP",
+   "pads": 164,
+   "before": [
+    44.7,
+    10.6
+   ],
+   "layer": {
+    "result": "mostly",
+    "share": 0.957,
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    },
+    "seconds": 103.8,
+    "candidates": 1,
+    "added": [
+     1.8,
+     40.2
+    ],
+    "delta": -11.3,
+    "vias": 0,
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "C7"
+     ]
+    },
+    "seconds": 38.6,
+    "candidates": 1,
+    "added": [
+     53.7,
+     14.7
+    ],
+    "delta": 14.0,
+    "vias": 0,
+    "free_would_comply": true
+   }
+  },
+  {
+   "board": "Mechaduino-DR_Mechaduino DR 1.01",
+   "status": "run",
+   "net": "/ARDUINO_D6----IN4",
+   "pads": 257,
+   "before": [
+    15.8,
+    1.9
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "Bottom"
+     ]
+    },
+    "seconds": 352.3,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "solder_mask_bridge": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "solder_mask_bridge": 1
+      }
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 8 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "none",
+    "guide": {
+     "avoid": [
+      "J3"
+     ]
+    },
+    "seconds": 143.8,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 3 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "kitspace_Mixtape_Barebone",
+   "status": "run",
+   "net": "NEO",
+   "pads": 55,
+   "before": [
+    14.6,
+    5.3
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    },
+    "seconds": 74.0,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "none",
+    "guide": {
+     "avoid": [
+      "C2"
+     ]
+    },
+    "seconds": 8.6,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 3 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "Protoboard-DIP-for-CHIP_chip-dip-protoboard",
+   "status": "run",
+   "net": "+3.3V",
+   "pads": 274,
+   "before": [
+    12.3,
+    28.1
+   ],
+   "free": "No distinct verified repair in 6 attempts. Check the editable nets and design ru",
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    },
+    "seconds": 41.7,
+    "attempts": [
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "solder_mask_bridge": 3
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "solder_mask_bridge": 3
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "solder_mask_bridge": 3
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "solder_mask_bridge": 3
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "solder_mask_bridge": 3
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "solder_mask_bridge": 3
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "solder_mask_bridge": 3
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "solder_mask_bridge": 3
+      }
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 8 attempts. Allow another layer or a smaller area to avoi"
+   },
+   "avoid": {
+    "result": "none",
+    "guide": {
+     "avoid": [
+      "DNP2"
+     ]
+    },
+    "seconds": 33.0,
+    "attempts": [
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "solder_mask_bridge": 2
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "solder_mask_bridge": 2
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "solder_mask_bridge": 2
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "solder_mask_bridge": 2
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "solder_mask_bridge": 2
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "solder_mask_bridge": 2
+      }
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 6 attempts. Allow another layer or a smaller area to avoi"
+   }
+  },
+  {
+   "board": "SNAP-Badge_SNAP_badge",
+   "status": "run",
+   "net": "/ACC_INT1",
+   "pads": 471,
+   "before": [
+    20.1,
+    0
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    },
+    "seconds": 380.4,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 8 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "C9"
+     ]
+    },
+    "seconds": 111.8,
+    "candidates": 1,
+    "added": [
+     26.0,
+     80.4
+    ],
+    "delta": 86.3,
+    "vias": 4,
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "Hardware_Playground_multisensor_cr2032",
+   "status": "run",
+   "net": "/RFM69W_SS",
+   "pads": 263,
+   "before": [
+    12.3,
+    18.4
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    },
+    "seconds": 51.0,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "V14_17"
+     ]
+    },
+    "seconds": 20.0,
+    "candidates": 1,
+    "added": [
+     10.1,
+     12.9
+    ],
+    "delta": -1.1,
+    "vias": 0,
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "spisolator_spisolator",
+   "status": "run",
+   "net": "/MOSI",
+   "pads": 44,
+   "before": [
+    16.5,
+    2.6
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    },
+    "seconds": 67.1,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "followed",
+    "share": null,
+    "guide": {
+     "avoid": [
+      "R2"
+     ]
+    },
+    "seconds": 13.5,
+    "candidates": 1,
+    "added": [
+     18.2,
+     11.4
+    ],
+    "delta": 15.1,
+    "vias": 2,
+    "free_would_comply": false
+   }
+  },
+  {
+   "board": "LED_Clock_AM_led_clock",
+   "status": "run",
+   "net": "/SDA",
+   "pads": 212,
+   "before": [
+    28.6,
+    20.3
+   ],
+   "free": "No distinct verified repair in 3 attempts. Check the editable nets and design ru",
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    },
+    "seconds": 279.9,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi"
+   },
+   "avoid": {
+    "result": "none",
+    "guide": {
+     "avoid": [
+      "D24"
+     ]
+    },
+    "seconds": 76.3,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 3 attempts. Allow another layer or a smaller area to avoi"
+   }
+  },
+  {
+   "board": "raspberry_pi_pullup_button_pullup_shutdown_button(revB)",
+   "status": "run",
+   "net": "N-000002",
+   "pads": 10,
+   "before": [
+    23.7,
+    0
+   ],
+   "layer": {
+    "result": "none",
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    },
+    "seconds": 24.8,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     },
+     {
+      "result": "native",
+      "why": null,
+      "rejected": {
+       "against_guidance": 1
+      }
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 7 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   },
+   "avoid": {
+    "result": "none",
+    "guide": {
+     "avoid": [
+      "D1"
+     ]
+    },
+    "seconds": 14.6,
+    "attempts": [
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     },
+     {
+      "result": "failed",
+      "why": "unrouted",
+      "rejected": null
+     }
+    ],
+    "reason": "No verified repair follows the guidance in 3 attempts. Allow another layer or a smaller area to avoi",
+    "free_would_comply": false
+   }
+  }
+ ]
+}

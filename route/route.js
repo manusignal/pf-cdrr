@@ -380,7 +380,7 @@ function details(){
     if(k.shown.length)html+='<ul class="violations">'+k.shown.map(v=>'<li>'+esc(v.text)+'<br><small>'+v.items.map(esc).join(' · ')+'</small></li>').join('')+'</ul>'+
       (k.errors+k.unconnected>k.shown.length?'<p>Showing the first '+k.shown.length+'.</p>':'');
   }
-  if(r.guided)html+='<h3>Guidance</h3><p>'+esc(guideText(r.guided))+'. KiCad found no new track or via that breaks it.</p>';
+  if(r.guided)html+='<h3>Guidance</h3><p>'+esc(guideText(r.guided))+(r.guided.share===undefined?'. KiCad found no new track or via that breaks it.</p>':'.</p>');
   if(r.kept)html+='<p>This repair removed only the tracks and vias that took part in a violation or were left unused, and reconnected the nets from the track that remained.</p>';
   if(r.spokes)html+='<p>An earlier search on this board was rejected by KiCad after the refill. This one kept the router clear of '+r.spokes+' thermal spokes.</p>';
   if(r.zones?.length)html+='<h3>Refilled zones</h3>'+r.zones.map(z=>{
@@ -448,7 +448,7 @@ function readGuide(){
   const avoid=$('avoid').value.split(/[\s,;]+/).filter(Boolean),layers=on.length<boxes.length?on:[];
   return layers.length||avoid.length||marks.length?{layers,avoid,areas:marks}:null;
 }
-const guideText=g=>[g.layers?.length?'New tracks on '+g.layers.join(', '):'',g.avoid?.length?'Away from '+g.avoid.join(', '):'',g.areas?.length?g.areas.length+(g.areas.length===1?' marked area avoided':' marked areas avoided'):''].filter(Boolean).join(' · ');
+const guideText=g=>[g.layers?.length?(g.share===undefined?'New tracks on '+g.layers.join(', '):Math.floor(100*g.share)+'% of the new track on '+g.layers.join(', ')+', the rest on another layer. No route was found that stays closer to it'):'',g.avoid?.length?'Away from '+g.avoid.join(', '):'',g.areas?.length?g.areas.length+(g.areas.length===1?' marked area avoided':' marked areas avoided'):''].filter(Boolean).join(' · ');
 async function draftScope(){
   const out=$('drafted'),names=board.layout.nets;
   out.innerHTML='<div class="loading"></div>';draftToken=null;

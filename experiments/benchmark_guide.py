@@ -70,7 +70,7 @@ def one(name, path):
             got = Counter()
             for t in best["geometry"]["added"]["tracks"]:
                 got[t[1]] += dist(t[3:5], t[5:7]) / board.NM
-            out[kind] = dict(result="followed", guide=guide, seconds=round(time.monotonic() - began, 1), candidates=len(pool),
+            out[kind] = dict(result="followed" if "share" not in best["guided"] else "mostly", share=best["guided"].get("share"), guide=guide, seconds=round(time.monotonic() - began, 1), candidates=len(pool),
                              added=[round(got[l[0]], 1) for l in (front, back)], delta=round(best["metrics"]["delta"], 1), vias=best["metrics"]["vias"])
         except ValueError as exc:
             out[kind] = dict(result="none", guide=guide, seconds=round(time.monotonic() - began, 1), attempts=[
@@ -92,6 +92,7 @@ def main():
     ap.add_argument("--out", type=Path)
     ap.add_argument("--count", type=int, default=200)
     ap.add_argument("--workers", type=int, default=9)
+    ap.add_argument("--only", type=Path, help="board names, one per line")
     ap.add_argument("--one", nargs=2)
     args = ap.parse_args()
     if args.one:
@@ -99,6 +100,9 @@ def main():
         return
     paths = sorted(args.boards.glob("*/processed.kicad_pcb"))
     random.Random(2028).shuffle(paths)
+    if args.only:
+        chosen = set(args.only.read_text().splitlines())
+        paths = [p for p in paths if p.parent.name in chosen]
     args.out.mkdir(parents=True, exist_ok=True)
     rows = []
 
@@ -122,7 +126,7 @@ def main():
     summary = dict(status=dict(Counter(r["status"] for r in rows)))
     for kind in ("layer", "avoid"):
         ok = [r[kind] for r in done if r[kind]["result"] == "followed"]
-        summary[kind] = dict(asked=len(done), followed=len(ok), free_reroute_would_comply=sum(bool(r[kind].get("free_would_comply")) for r in done),
+        summary[kind] = dict(asked=len(done), followed=len(ok), mostly=sum(r[kind]["result"] == "mostly" for r in done), free_reroute_would_comply=sum(bool(r[kind].get("free_would_comply")) for r in done),
                              free_reroute_worked=sum("free" not in r for r in done), median_seconds=sorted(r[kind]["seconds"] for r in done)[len(done) // 2])
     (args.out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
     print(json.dumps(summary, indent=1))

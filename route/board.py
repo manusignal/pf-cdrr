@@ -182,6 +182,7 @@ print(json.dumps(dict(spokes=len(stubs))))
 GUIDE = "__guide__"
 ESCAPE = 2.0   # mm of track allowed on an unwanted layer around each pad or remaining track end
 MARGIN = 1.0   # mm kept free around a component to avoid
+MOSTLY = .75   # share of the new track that must be on the wanted layers when longer pieces elsewhere are allowed
 
 
 def guidance(guide, scene, names):
@@ -190,7 +191,9 @@ def guidance(guide, scene, names):
         return None
     known, order = {name: lid for lid, name in scene["cu_layers"]}, [name for _, name in scene["cu_layers"]]
     layers, avoid, areas = guide.get("layers") or [], guide.get("avoid") or [], guide.get("areas") or []
-    margin = guide.get("margin", MARGIN)
+    margin, escape = guide.get("margin", MARGIN), guide.get("reach", ESCAPE)
+    if isinstance(escape, bool) or not isinstance(escape, (int, float)) or not ESCAPE <= escape <= 20:
+        raise ValueError("The routing guidance is not usable.")
     if (not isinstance(layers, list) or not isinstance(avoid, list) or not isinstance(areas, list)
             or isinstance(margin, bool) or not isinstance(margin, (int, float)) or not 0 <= margin <= 50):
         raise ValueError("The routing guidance is not usable.")
@@ -219,7 +222,7 @@ def guidance(guide, scene, names):
     if not layers and not boxes:
         return None
     return dict(layers=sorted(set(layers), key=order.index), avoid=list(avoid), margin=margin, areas=[list(a) for a in areas],
-                boxes=[box for _, box in boxes])
+                boxes=[box for _, box in boxes], **({"reach": escape} if layers and escape > ESCAPE else {}))
 
 
 def guide_areas(source, guide, names, rip):
@@ -255,7 +258,7 @@ if use:
                     and t.GetLayer() == layer and t.m_Uuid.AsString() not in rip):
                 spots += [(e.x, e.y, 0) for e in (t.GetStart(), t.GetEnd())]
         for x, y, half in spots:
-            r = half + int({ESCAPE!r} * 1e6)
+            r = half + int({guide.get("reach", ESCAPE)!r} * 1e6)
             hole = k.SHAPE_POLY_SET(); hole.NewOutline()
             for dx, dy in ((1, .414), (.414, 1), (-.414, 1), (-1, .414), (-1, -.414), (-.414, -1), (.414, -1), (1, -.414)):
                 hole.Append(int(x + dx * r), int(y + dy * r))
@@ -708,6 +711,16 @@ print(json.dumps(dict(saved=True)))
             found = strays(src, areas, comparison["geometry"]["added"])
             if found:
                 raise Rejected({"against_guidance": found})
+            if "reach" in guide:
+                # Longer pieces on another layer were allowed. Measure how much of the new track is where it was wanted.
+                ids, total, there = {lid for lid, name in before["cu_layers"] if name in guide["layers"]}, 0, 0
+                for t in comparison["geometry"]["added"]["tracks"]:
+                    span = dist(t[3:5], t[5:7])
+                    total, there = total + span, there + span * (t[1] in ids)
+                share = there / total if total else 0
+                if share < MOSTLY:
+                    raise Rejected({"against_guidance": 1})
+                guide = dict(guide, share=round(share, 3))
         report = {**comparison, "selected": names, "audit": audit, "seconds": result["total_elapsed_s"]}
         if after["native"]["errors"]:
             report["carried"] = after["native"]["errors"]

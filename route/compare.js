@@ -59,7 +59,7 @@ function compareRepairs(){
     choices.map(c=>metric(ref(c.rid)+' · '+esc(choiceName(c.report)),num(c.report.metrics.score),c.report.recommended)).join('')+
     '<p>A verified working board scores zero. An input with DRC errors or disconnected pads cannot win.</p>'+
     '<p>Minimal disruption prioritizes fewer changed nets, then less removed copper. Shortest routing and fewer vias use the smallest measured totals. Winners are relative to distinct verified results. One candidate may win several goals.</p>'+
-    (r.guided?'<p>Every candidate follows the guidance: '+esc(guideText(r.guided))+'.</p>':'')+
+    (r.guided?'<p>'+(r.guided.share===undefined?'This candidate follows the guidance: ':'This candidate follows the guidance in part: ')+esc(guideText(r.guided))+'.</p>':'')+
     '<h3>'+attempted+' search attempts</h3><ul>'+attempts+'</ul>');
   document.querySelector('main').hidden=true;
   section.hidden=false;

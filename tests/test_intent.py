@@ -305,6 +305,12 @@ class RequestFlowTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "metrics or scope"):
             self.store.decide(self.pid, state["version"], state["choices"][0]["rid"], "approve")
 
+    def test_net_named_like_a_word(self):
+        """A net called A must not turn the word "a" into a misspelled name."""
+        board_scene = scene(track(0, 2), track(4, 6, "B"))
+        got = intent.resolve("Reroute B, just a small change.", dict(editable=["B"], protected=[], parts=[], task="reroute"), board_scene)
+        self.assertEqual((got["ready"], [e["net"] for e in got["editable"]], got["problems"]), (True, ["B"], []))
+
     def test_no_model_configured(self):
         plain = app.Workspace(self.store.path)
         self.assertFalse(plain.state(self.pid)["assistant"])

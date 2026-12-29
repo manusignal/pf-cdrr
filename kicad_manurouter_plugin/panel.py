@@ -14,7 +14,9 @@ HELP = "Example: Reroute /SDA on the bottom layer, stay away from U3 and keep /S
 def guide_text(guide):
     parts = []
     if guide.get("layers"):
-        parts.append("new tracks on " + ", ".join(guide["layers"]))
+        where = ", ".join(guide["layers"])
+        parts.append("new tracks on " + where if "share" not in guide else
+                     "only %d%% of the new track is on %s, no route was found that stays closer to it" % (100 * guide["share"], where))
     if guide.get("avoid"):
         parts.append("away from " + ", ".join(guide["avoid"]))
     return "; ".join(parts)

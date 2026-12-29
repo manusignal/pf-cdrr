@@ -23,9 +23,13 @@ VOICES = ["a terse senior PCB designer", "a chatty hardware intern", "an enginee
           "an engineer writing in simplified Chinese", "a polite customer who puts the request at the end of a longer message"]
 OTHER = ["move component {p} a bit to the left", "delete net {n}", "make net {n} wider", "add a test point to net {n}", "replace component {p} with a cheaper part",
          "tell them how long net {n} is", "rename net {n}", "rotate component {p}"]
+# Held back from development. Used only for the final set.
+OTHER_NEW = ["swap components {p} and {q}", "flip component {p} to the other side of the board", "pour copper on net {n}", "check whether component {p} is in stock",
+             "put component {p} closer to component {q}", "change the value of component {p}", "say which components are on net {n}", "make the clearance of net {n} larger",
+             "remove component {p}", "lock net {n}"]
 
 
-def invent(scene, rng):
+def invent(scene, rng, share=.15, tasks=OTHER, silent=0.0):
     on = {}
     for pad in scene["pads"]:
         if pad[2]:
@@ -36,10 +40,11 @@ def invent(scene, rng):
     rng.shuffle(parts)
     if len(plain) < 6 or len(parts) < 3:
         return None
-    if rng.random() < .15:
-        words = rng.choice(OTHER)
-        name = plain[0] if "{n}" in words else parts[0]
-        return dict(want=None, names=[name], told=["They want you to " + words.format(n=plain[0], p=parts[0]) + ". They do not ask for rerouting."])
+    if rng.random() < share:
+        words = rng.choice(tasks)
+        names = [value for key, value in (("{n}", plain[0]), ("{p}", parts[0]), ("{q}", parts[1])) if key in words]
+        quiet = rng.random() < silent  # Otherwise the writer tends to state that no routing is wanted, which gives the answer away.
+        return dict(want=None, names=names, told=["They want you to " + words.format(n=plain[0], p=parts[0], q=parts[1]) + "." + ("" if quiet else " They do not ask for rerouting.")])
     want, told, names = dict(nets=set(), protected=[], objective=None, limits={}, guide={}), [], []
     if rng.random() < .35:
         part = parts[0]
@@ -85,6 +90,9 @@ def main():
     ap.add_argument("--llm-url", required=True)
     ap.add_argument("--count", type=int, default=400)
     ap.add_argument("--seed", type=int, default=41)
+    ap.add_argument("--other", type=float, default=.15, help="share of requests for something else than routing")
+    ap.add_argument("--silent", type=float, default=0.0, help="share of those that do not say that no routing is wanted")
+    ap.add_argument("--new-tasks", action="store_true")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
     rng, rows, dropped = random.Random(args.seed), [], 0
@@ -94,7 +102,7 @@ def main():
         if len(rows) >= args.count:
             break
         scene = load(path)
-        case = invent(scene, rng)
+        case = invent(scene, rng, args.other, OTHER_NEW if args.new_tasks else OTHER, args.silent)
         if not case:
             continue
         voice = VOICES[(len(rows) + dropped) % len(VOICES)]
