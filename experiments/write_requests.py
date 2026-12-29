@@ -84,9 +84,10 @@ def main():
     ap.add_argument("--boards", type=Path, required=True)
     ap.add_argument("--llm-url", required=True)
     ap.add_argument("--count", type=int, default=400)
+    ap.add_argument("--seed", type=int, default=41)
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
-    rng, rows, dropped = random.Random(41), [], 0
+    rng, rows, dropped = random.Random(args.seed), [], 0
     paths = sorted(args.boards.glob("*/processed.kicad_pcb"))
     rng.shuffle(paths)
     for path in paths:
