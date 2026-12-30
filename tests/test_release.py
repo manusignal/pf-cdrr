@@ -6,6 +6,8 @@ import os
 from pathlib import Path
 import sys
 import tempfile
+import shutil
+import subprocess
 import unittest
 from unittest.mock import patch
 
@@ -17,6 +19,19 @@ from kicad_pfcdrr_plugin import pfcdrr_action_plugin as plugin
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE = ROOT / "examples/0400_sample.dsn"
+
+
+class Videos(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("ffmpeg"), "needs ffmpeg")
+    def test_every_video_decodes(self):
+        """A damaged file downloads fine and still plays nowhere."""
+        root = Path(__file__).resolve().parents[1]
+        videos = [*root.glob("visuals/*.mp4"), *root.glob("site/**/*.mp4")]
+        self.assertTrue(videos)
+        for path in videos:
+            with self.subTest(path.name):
+                done = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-f", "null", "-"], capture_output=True, text=True)
+                self.assertEqual((done.returncode, done.stderr[:200]), (0, ""))
 
 
 class ReleaseTests(unittest.TestCase):
