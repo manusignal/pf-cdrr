@@ -32,7 +32,11 @@ If you reroute KiCad boards after engineering changes and would spend two hours 
 
 ## Run ManuRouter or the KiCad 9/10 plugin
 
-- **From KiCad 9 or 10 (macOS packaging & in-editor panel):** see [packaging/README.md](packaging/README.md).
+- **Install for KiCad 9 or 10** (Mac with Apple silicon and macOS 26, 96 MB, early preview):
+  ```sh
+  curl -fsSL https://github.com/manusignal/pf-cdrr/releases/download/v0.1.0/install.sh | sh
+  ```
+  Restart the PCB editor, open a board and press **ManuRouter**. It installs to `~/Applications/ManuRouter` and adds one plugin folder to KiCad. The [release page](https://github.com/manusignal/pf-cdrr/releases/tag/v0.1.0) has the matching source and checksums. How the button works: [packaging/README.md](packaging/README.md).
 - **Local web workspace (development environment):**
   ```sh
   PCBWORLD_ROOT=/path/to/PCBWorld PYTHON=/path/to/environment/bin/python ./route.sh

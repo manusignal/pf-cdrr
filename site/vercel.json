@@ -1,5 +1,4 @@
 {
-  "cleanUrls": true,
   "headers": [
     {
       "source": "/(.*)\\.wasm",
@@ -32,6 +31,5 @@
         }
       ]
     }
-  ],
-  "trailingSlash": true
+  ]
 }

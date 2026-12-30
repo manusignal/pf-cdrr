@@ -7,19 +7,7 @@ Every claim below matches saved files in `results/eco_pcbench_v2.json`, `results
 ## 0. Deploy `manusignal.com/research/kicad-eco-routing` First (Vercel)
 
 1. Push `release/pf-cdrr` to GitHub (`git push origin main`).
-2. In your `manusignal.com` `vercel.json`, add two rewrites alongside `/research/pcb-routing`:
-
-```json
-{
-  "rewrites": [
-    { "source": "/research/pcb-routing", "destination": "https://pf-cdrr.vercel.app/research/pcb-routing/" },
-    { "source": "/research/pcb-routing/:path*", "destination": "https://pf-cdrr.vercel.app/research/pcb-routing/:path*" },
-    { "source": "/research/kicad-eco-routing", "destination": "https://pf-cdrr.vercel.app/research/kicad-eco-routing/" },
-    { "source": "/research/kicad-eco-routing/:path*", "destination": "https://pf-cdrr.vercel.app/research/kicad-eco-routing/:path*" }
-  ]
-}
-```
-
+2. Deploy `site/` as its own Vercel project named `pf-cdrr`. The website reaches it through `rewrites()` in its `next.config.ts`. Do not add rewrites to the website's `vercel.json`: that file already routes all traffic. The website removes slashes at the end of addresses, so the articles use absolute paths.
 3. Verify both live URLs load cleanly and the two `<video>` clips play before posting.
 
 ---

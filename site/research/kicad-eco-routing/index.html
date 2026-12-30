@@ -274,7 +274,7 @@
       <a href="#routers" class="hide-mobile">vs. Freerouting</a>
       <a href="#kicad" class="hide-sm">KiCad 10 Video</a>
       <a href="#limits">Limits</a>
-      <a href="../pcb-routing/">WASM Demo</a>
+      <a href="/research/pcb-routing">WASM Demo</a>
       <a href="https://github.com/manusignal/pf-cdrr" target="_blank" rel="noopener">
         GitHub
         <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
@@ -298,7 +298,7 @@
     <a class="btn" href="#kicad">
       Watch 74s KiCad 10 Demo
     </a>
-    <a class="btn" href="../pcb-routing/">
+    <a class="btn" href="/research/pcb-routing">
       Try Browser WASM Core (Zero Install)
     </a>
     <a class="btn" href="#pilot">
@@ -326,9 +326,9 @@
   </div>
 
   <figure id="kicad">
-    <video controls preload="metadata" playsinline poster="visuals/manurouter_typed_request.gif">
-      <source src="visuals/manurouter_in_kicad.mp4" type="video/mp4" />
-      <img src="visuals/manurouter_typed_request.gif" alt="ManuRouter describing, searching, comparing, and applying a KiCad repair" />
+    <video controls preload="metadata" playsinline poster="/research/kicad-eco-routing/visuals/manurouter_typed_request.gif">
+      <source src="/research/kicad-eco-routing/visuals/manurouter_in_kicad.mp4" type="video/mp4" />
+      <img src="/research/kicad-eco-routing/visuals/manurouter_typed_request.gif" alt="ManuRouter describing, searching, comparing, and applying a KiCad repair" />
     </video>
     <figcaption>
       <strong>Inside KiCad 10.0.9 (74 seconds, real controls):</strong> Describe a change or select broken nets, compare up to three KiCad-DRC-verified copper diffs side by side, and apply the approved revision back to the open board. Every number below comes from saved runs in <code>results/eco_pcbench_v2.json</code>, <code>results/eco_router_comparison.json</code>, and <code>results/eco_pcbench_v2_audit.json</code>.
@@ -446,7 +446,7 @@
 
   <figure>
     <video controls preload="metadata" playsinline>
-      <source src="visuals/manurouter_guided.mp4" type="video/mp4" />
+      <source src="/research/kicad-eco-routing/visuals/manurouter_guided.mp4" type="video/mp4" />
     </video>
     <figcaption>
       <strong>Guided repair (62 seconds):</strong> Moving <code>/IRDA</code> onto the bottom layer and away from <code>C8</code>, verified by KiCad rule areas on a private copy. Across 192 boards where the existing trace violated the instruction, ManuRouter complied on <strong>113/192 (59%)</strong> layer switches (vs. 24 for ordinary reroutes) and <strong>150/192 (78%)</strong> keep-away instructions (vs. 39).
@@ -477,7 +477,7 @@
       If you reroute KiCad 9 or 10 boards after engineering changes and would spend two hours replaying a couple of your own past changes locally on your machine—nothing leaves your computer—write to <a href="mailto:hello@manusignal.com">hello@manusignal.com</a> (please do not attach private board files).
     </p>
     <p style="margin-bottom:0;">
-      Want to test it in 10 seconds first? Send us a link to any <strong>public open-source KiCad repo</strong> with a component move you want repaired and we will run ManuRouter and share the KiCad-verified copper diff, or play with the zero-install <a href="../pcb-routing/">240 KB WebAssembly routing core</a> in your browser.
+      Want to test it in 10 seconds first? Send us a link to any <strong>public open-source KiCad repo</strong> with a component move you want repaired and we will run ManuRouter and share the KiCad-verified copper diff, or play with the zero-install <a href="/research/pcb-routing">240 KB WebAssembly routing core</a> in your browser.
     </p>
   </div>
 
@@ -485,7 +485,7 @@
     <div>&copy; 2026 ManuSignal · ManuRouter (GPLv3+) · Verified with KiCad 9 &amp; 10 DRC</div>
     <div class="footer-links">
       <a href="https://github.com/manusignal/pf-cdrr" target="_blank" rel="noopener">GitHub</a>
-      <a href="../pcb-routing/">Bare-Board WASM Demo</a>
+      <a href="/research/pcb-routing">Bare-Board WASM Demo</a>
       <a href="https://github.com/manusignal/pf-cdrr/blob/main/route/README.md" target="_blank" rel="noopener">ManuRouter Docs</a>
       <a href="https://github.com/manusignal/pf-cdrr/blob/main/route/PILOT.md" target="_blank" rel="noopener">Pilot Protocol</a>
     </div>

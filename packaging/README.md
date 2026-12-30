@@ -1,5 +1,7 @@
 # Install on another Mac
 
+Users run the command in the [main README](../README.md). This page is about building the package. `packaging/release.sh 0.1.0` builds it together with the matching source, checksums and installer.
+
 `packaging/build_macos.py` assembles one folder of about 280 MB with the app, a private Python and the routing engine. It uses the KiCad 9 or 10 already on the computer for reading, writing and checking boards.
 
 ```sh
@@ -42,7 +44,7 @@ Writing a repair with KiCad 10 to a project last saved in KiCad 9 upgrades the b
 - The packaged folder ran from another location with the development folders blocked from reading. It opened, repaired, approved and wrote the demo project on both versions.
 - The button was pressed through the menu of the real KiCad 10.0.9 PCB editor by a script, before and after an approval. The repair appeared on the open board. In KiCad 9 the same code was run through KiCad's Python, not the editor window.
 
-## Before anyone else can use it
+## Known limits
 
 - **macOS version.** Six of our own libraries were compiled for macOS 26 and will not load on earlier versions. They need a rebuild with an older deployment target. The package is for Apple silicon only.
 - **Signing.** macOS blocks unsigned software that arrives through a browser. `packaging/install.sh` fetches the package with curl instead, which works without an Apple Developer account. It was tested from a local server on the build machine. An account is only needed for a download that opens with a double click.

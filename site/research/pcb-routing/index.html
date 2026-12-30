@@ -334,7 +334,7 @@
     <div class="nav-links">
       <a href="#live-demo">Demo</a>
       <a href="#benchmarks" class="hide-mobile">Results</a>
-      <a href="paper.pdf">Paper</a>
+      <a href="/research/pcb-routing/paper.pdf">Paper</a>
       <a href="#pilot">Pilot</a>
     </div>
   </div>
@@ -345,13 +345,13 @@
   <p class="lead">An STM32 board had one connection left. Every promising path out of pin <code>PB8</code> ran into copper we had already placed. The move that got us unstuck left <strong>two</strong> connections open.</p>
   <div class="cta-row">
     <a class="btn primary" href="#live-demo">Try the browser router ↓</a>
-    <a class="btn" href="paper.pdf">Read the paper (PDF)</a>
+    <a class="btn" href="/research/pcb-routing/paper.pdf">Read the paper (PDF)</a>
     <a class="btn" href="#pilot">Join a KiCad pilot</a>
   </div>
   <figure class="hero">
     <picture>
       <source media="(prefers-reduced-motion: reduce)" srcset="visuals/fig_macro_mcts_copper_rescue.png">
-      <img src="visuals/macro_mcts_nonmonotonic_rescue_0455.gif" alt="STM32 board 0455. The number of open connections rises from one to two, then falls to one and zero.">
+      <img src="/research/pcb-routing/visuals/macro_mcts_nonmonotonic_rescue_0455.gif" alt="STM32 board 0455. The number of open connections rises from one to two, then falls to one and zero.">
     </picture>
     <figcaption><strong>One recorded solution on board 0455.</strong> The final KiCad check found all connections complete and zero counted violations.</figcaption>
   </figure>
@@ -373,13 +373,13 @@
         </div>
         <div style="display:flex;align-items:center;gap:14px;">
           <span class="demo-meta">Sample boards only</span>
-          <a href="demo/index.html" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;">
+          <a href="/research/pcb-routing/demo/index.html" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;">
             Fullscreen
             <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
           </a>
         </div>
       </div>
-      <iframe class="demo-frame" src="demo/index.html?embed=1" title="OctiEngine Live 240 KB WebAssembly PCB Autorouter"></iframe>
+      <iframe class="demo-frame" src="/research/pcb-routing/demo/index.html?embed=1" title="OctiEngine Live 240 KB WebAssembly PCB Autorouter"></iframe>
     </div>
   </section>
 
@@ -420,13 +420,13 @@
     <p>We tried a learned policy on the same 38 cases. It rescued eight boards, all of which the heuristic had already solved. We are keeping the heuristic as our reference for future experiments.</p>
   </div>
   <figure>
-    <img src="visuals/fig_macro_mcts_copper_rescue.png" loading="lazy" alt="Copper checkpoints for the two-layer STM32 and four-layer MEMS array repairs.">
+    <img src="/research/pcb-routing/visuals/fig_macro_mcts_copper_rescue.png" loading="lazy" alt="Copper checkpoints for the two-layer STM32 and four-layer MEMS array repairs.">
     <figcaption>Each column shows a saved state. Different search runs can reach different valid layouts on the same input.</figcaption>
   </figure>
   <h2>Where the router still struggles</h2>
   <div class="prose">
     <p>The final pipeline passed 219 of 256 two-layer boards in the hard tier, 22 of 35 four-layer boards and zero of one eight-layer board. Repeated development on this corpus limits what we can infer about unseen designs. The benchmark leaves signal integrity, manufacturing review and engineering intent to the designer.</p>
-    <p><a href="paper.pdf">Read the method and limitations</a> · <a href="results.csv" download>Download 677 board records (CSV)</a></p>
+    <p><a href="/research/pcb-routing/paper.pdf">Read the method and limitations</a> · <a href="/research/pcb-routing/results.csv" download>Download 677 board records (CSV)</a></p>
   </div>
   <section id="pilot">
     <h2>Bring a stalled KiCad revision</h2>
