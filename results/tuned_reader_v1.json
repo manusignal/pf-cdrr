@@ -1,0 +1,6758 @@
+{
+ "note": "Qwen3.5 2B tuned with LoRA (rank 16, step 1800) on 2250 messages written by Qwen3.5 9B and Gemma 4 E4B, 77 boards. unseen_300: Gemma 4 12B as writer, other boards, kinds of non-routing request not trained on. own_wording: sets written by the developer, in styles unlike the training messages. The tuned model is not released: it learned the style of its training messages.",
+ "unseen_300": {
+  "2B tuned": {
+   "label": "2B tuned",
+   "requests": 300,
+   "model_right": "293/300",
+   "checked_right": "293/300",
+   "model_harm": 2,
+   "checked_harm": 2,
+   "refused_valid": 0,
+   "unusable": 0,
+   "english": [
+    "194/200",
+    "194/200"
+   ],
+   "other_languages": [
+    "99/100",
+    "99/100"
+   ],
+   "by_part": {
+    "nets": "206/208",
+    "protected": "207/208",
+    "objective": "203/208",
+    "limits": "208/208",
+    "guide": "208/208"
+   },
+   "median_seconds": 0.94
+  },
+  "2B": {
+   "label": "2B untuned",
+   "requests": 300,
+   "model_right": "97/300",
+   "checked_right": "240/300",
+   "model_harm": 4,
+   "checked_harm": 4,
+   "refused_valid": 0,
+   "unusable": 0,
+   "english": [
+    "70/200",
+    "165/200"
+   ],
+   "other_languages": [
+    "27/100",
+    "75/100"
+   ],
+   "by_part": {
+    "nets": "206/208",
+    "protected": "202/208",
+    "objective": "172/208",
+    "limits": "208/208",
+    "guide": "183/208"
+   },
+   "median_seconds": 1.53
+  },
+  "4B": {
+   "label": "4B untuned",
+   "requests": 300,
+   "model_right": "293/300",
+   "checked_right": "293/300",
+   "model_harm": 2,
+   "checked_harm": 2,
+   "refused_valid": 1,
+   "unusable": 0,
+   "english": [
+    "193/200",
+    "194/200"
+   ],
+   "other_languages": [
+    "100/100",
+    "99/100"
+   ],
+   "by_part": {
+    "nets": "205/208",
+    "protected": "206/208",
+    "objective": "203/208",
+    "limits": "207/208",
+    "guide": "207/208"
+   },
+   "median_seconds": 2.99
+  },
+  "9B": {
+   "label": "9B untuned",
+   "requests": 300,
+   "model_right": "205/300",
+   "checked_right": "287/300",
+   "model_harm": 3,
+   "checked_harm": 3,
+   "refused_valid": 0,
+   "unusable": 0,
+   "english": [
+    "131/200",
+    "192/200"
+   ],
+   "other_languages": [
+    "74/100",
+    "95/100"
+   ],
+   "by_part": {
+    "nets": "206/208",
+    "protected": "207/208",
+    "objective": "198/208",
+    "limits": "208/208",
+    "guide": "208/208"
+   },
+   "median_seconds": 4.4
+  }
+ },
+ "own_wording": {
+  "2B tuned": {
+   "fresh": {
+    "right": 146,
+    "blocked": 28,
+    "wrong": 34,
+    "unwanted_net": 8
+   },
+   "last": {
+    "right": 132,
+    "blocked": 17,
+    "wrong": 59,
+    "unwanted_net": 14
+   },
+   "guided": {
+    "right": 123,
+    "blocked": 47,
+    "wrong": 38,
+    "unwanted_net": 14
+   }
+  },
+  "2B": {
+   "fresh": {
+    "right": 163,
+    "wrong": 43,
+    "blocked": 2,
+    "unwanted_net": 2
+   },
+   "last": {
+    "wrong": 61,
+    "right": 129,
+    "blocked": 18,
+    "unwanted_net": 17
+   },
+   "guided": {
+    "right": 138,
+    "blocked": 27,
+    "wrong": 43,
+    "unwanted_net": 2
+   }
+  },
+  "4B": {
+   "fresh": {
+    "right": 193,
+    "wrong": 14,
+    "blocked": 1,
+    "unwanted_net": 4
+   },
+   "last": {
+    "right": 190,
+    "blocked": 5,
+    "wrong": 13,
+    "unwanted_net": 11
+   },
+   "guided": {
+    "right": 154,
+    "blocked": 11,
+    "wrong": 43,
+    "unwanted_net": 2
+   }
+  }
+ },
+ "requests": [
+  {
+   "board": "RoBoC_RoboticsMKII",
+   "voice": "a terse senior PCB designer",
+   "text": "R3 changed; reroute connections on the top side only, avoiding R2. Max 3 vias allowed.",
+   "want": {
+    "nets": [
+     "GND",
+     "Net-(D2-Pad2)"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {
+     "vias": 3
+    },
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ],
+     "avoid": [
+      "R2"
+     ]
+    }
+   },
+   "names": [
+    "R3",
+    "R2"
+   ],
+   "told": [
+    "Component R3 was replaced and its connections must be rerouted.",
+    "New tracks may only run on the top side of the board.",
+    "New tracks must stay away from component R2.",
+    "At most 3 vias may be added."
+   ]
+  },
+  {
+   "board": "OpenVNAVI_driver unit",
+   "voice": "a chatty hardware intern",
+   "text": "Hey! Just checking in on the layout—could you please reroute /PWM121? Also, just make sure the new tracks stay clear of R1. Thanks!",
+   "want": {
+    "nets": [
+     "/PWM121"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "R1"
+     ]
+    }
+   },
+   "names": [
+    "/PWM121",
+    "R1"
+   ],
+   "told": [
+    "Net /PWM121 must be rerouted.",
+    "New tracks must stay away from component R1."
+   ]
+  },
+  {
+   "board": "Hardware_Playground_multisensor_cr2032",
+   "voice": "an engineer whose first language is not English, with small grammar mistakes",
+   "text": "Hey, I changed component C9 so we need to reroute its connections please.",
+   "want": {
+    "nets": [
+     "/VB_IN",
+     "GND"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "C9"
+   ],
+   "told": [
+    "Component C9 was replaced and its connections must be rerouted."
+   ]
+  },
+  {
+   "board": "mechkeys_lfk_revc",
+   "voice": "someone typing fast on a phone, lower case and abbreviations, but names copied exactly",
+   "text": "hey, need to reroute net L_CA8. make sure the new tracks dont go near RGB1. thx",
+   "want": {
+    "nets": [
+     "L_CA8"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "RGB1"
+     ]
+    }
+   },
+   "names": [
+    "L_CA8",
+    "RGB1"
+   ],
+   "told": [
+    "Net L_CA8 must be rerouted.",
+    "New tracks must stay away from component RGB1."
+   ]
+  },
+  {
+   "board": "kitspace_USBee32-S2",
+   "voice": "a formal project lead",
+   "text": "Please ensure that the net /GPIO_16 is rerouted, keeping the new tracks clear of component C8. You are permitted to add a maximum of 4 vias for this modification.",
+   "want": {
+    "nets": [
+     "/GPIO_16"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {
+     "vias": 4
+    },
+    "guide": {
+     "avoid": [
+      "C8"
+     ]
+    }
+   },
+   "names": [
+    "/GPIO_16",
+    "C8"
+   ],
+   "told": [
+    "Net /GPIO_16 must be rerouted.",
+    "New tracks must stay away from component C8.",
+    "At most 4 vias may be added."
+   ]
+  },
+  {
+   "board": "kitspace_d20_tri_r1.0",
+   "voice": "an annoyed engineer late at night",
+   "text": "Look, it's late, but srow_9 needs to be rerouted—make sure those tracks are as short as possible.",
+   "want": {
+    "nets": [
+     "srow_9"
+    ],
+    "protected": [],
+    "objective": "length",
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "srow_9"
+   ],
+   "told": [
+    "Net srow_9 must be rerouted.",
+    "The tracks should be as short as possible."
+   ]
+  },
+  {
+   "board": "iso50_pcb",
+   "voice": "a hobbyist who explains the background first",
+   "text": "I was just taking a look at the current layout, and since we need to maintain some clearance for the surrounding parts, I've realized that /led7 must be rerouted. Please make sure the new tracks stay away from component U16.",
+   "want": {
+    "nets": [
+     "/led7"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "U16"
+     ]
+    }
+   },
+   "names": [
+    "/led7",
+    "U16"
+   ],
+   "told": [
+    "Net /led7 must be rerouted.",
+    "New tracks must stay away from component U16."
+   ]
+  },
+  {
+   "board": "iotuz-esp32-hardware_IoTuz",
+   "voice": "an engineer writing in German",
+   "text": "Hallo, bei R4 gab es eine Verschiebung, daher müssen die Verbindungen entsprechend umgelegt werden.",
+   "want": {
+    "nets": [
+     "/IO2",
+     "Net-(R20-Pad2)"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "R4"
+   ],
+   "told": [
+    "Component R4 was shifted and its connections must be rerouted."
+   ]
+  },
+  {
+   "board": "C-BISCUIT_buck-reg-5v",
+   "voice": "an engineer writing in Spanish",
+   "text": "Hola, es necesario reubicar la red /BAT_IN; por favor, asegúrate de que las nuevas pistas se coloquen únicamente en la capa superior de la placa.",
+   "want": {
+    "nets": [
+     "/BAT_IN"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    }
+   },
+   "names": [
+    "/BAT_IN"
+   ],
+   "told": [
+    "Net /BAT_IN must be rerouted.",
+    "New tracks may only run on the top side of the board."
+   ]
+  },
+  {
+   "board": "wavegen_waveform-generator",
+   "voice": "an engineer writing in French",
+   "text": "Salut, le composant D3 a été déplacé, il faut donc rerouter ses connexions. Attention, le net GNDA ne doit pas être modifié.",
+   "want": {
+    "nets": [
+     "FTRXLED",
+     "Net-(D3-Pad2)"
+    ],
+    "protected": [
+     "GNDA"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "D3",
+    "GNDA"
+   ],
+   "told": [
+    "Component D3 was moved and its connections must be rerouted.",
+    "Net GNDA must not be changed."
+   ]
+  },
+  {
+   "board": "boatcontrol_NonLatchingNO30A",
+   "voice": "an engineer writing in simplified Chinese",
+   "text": "请把 K102 去掉即可，不需要重新布线。",
+   "want": null,
+   "names": [
+    "K102"
+   ],
+   "told": [
+    "They want you to remove component K102. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "NightClock_ESPBoard",
+   "voice": "a polite customer who puts the request at the end of a longer message",
+   "text": "Hi there, I was just reviewing the layout for the new prototype and everything looks great so far. The spacing between the connectors seems perfect and the overall routing is very clean. Could you please update the value for C3?",
+   "want": null,
+   "names": [
+    "C3"
+   ],
+   "told": [
+    "They want you to change the value of component C3."
+   ]
+  },
+  {
+   "board": "MySensors_SecureKeyfob_MySensors_RNDKeyfob",
+   "voice": "a terse senior PCB designer",
+   "text": "Reroute /MOSI and /TXO; keep the new tracks clear of C4.",
+   "want": {
+    "nets": [
+     "/MOSI",
+     "/TXO"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "C4"
+     ]
+    }
+   },
+   "names": [
+    "/MOSI",
+    "/TXO",
+    "C4"
+   ],
+   "told": [
+    "Net /MOSI and Net /TXO must be rerouted.",
+    "New tracks must stay away from component C4."
+   ]
+  },
+  {
+   "board": "reworkctf_reworkctf",
+   "voice": "a chatty hardware intern",
+   "text": "Hey! Just a heads up on the layout: R31 got rotated so those connections need a reroute. Make sure /LEVEL14_OK stays exactly as is, and please keep the new tracks clear of R17. Also, we can only add a maximum of 4 vias.",
+   "want": {
+    "nets": [
+     "/LEVEL1_TEST",
+     "Net-(R31-Pad2)"
+    ],
+    "protected": [
+     "/LEVEL14_OK"
+    ],
+    "objective": null,
+    "limits": {
+     "vias": 4
+    },
+    "guide": {
+     "avoid": [
+      "R17"
+     ]
+    }
+   },
+   "names": [
+    "R31",
+    "/LEVEL14_OK",
+    "R17"
+   ],
+   "told": [
+    "Component R31 was rotated and its connections must be rerouted.",
+    "Net /LEVEL14_OK must not be changed.",
+    "New tracks must stay away from component R17.",
+    "At most 4 vias may be added."
+   ]
+  },
+  {
+   "board": "pcbproject_opensda_project_opensda",
+   "voice": "an engineer whose first language is not English, with small grammar mistakes",
+   "text": "Hey, for the layout, please reroute /PIN2_TO_MCU but do not change /SDA_SWD_DO_EN. Also, make sure new tracks stay away from SW1. They want as few vias as possible, please.",
+   "want": {
+    "nets": [
+     "/PIN2_TO_MCU"
+    ],
+    "protected": [
+     "/SDA_SWD_DO_EN"
+    ],
+    "objective": "vias",
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "SW1"
+     ]
+    }
+   },
+   "names": [
+    "/PIN2_TO_MCU",
+    "/SDA_SWD_DO_EN",
+    "SW1"
+   ],
+   "told": [
+    "Net /PIN2_TO_MCU must be rerouted.",
+    "Net /SDA_SWD_DO_EN must not be changed.",
+    "New tracks must stay away from component SW1.",
+    "They want as few vias as possible."
+   ]
+  },
+  {
+   "board": "OpenHardwareExG_Shield_OpenHardwareExG_Shield",
+   "voice": "someone typing fast on a phone, lower case and abbreviations, but names copied exactly",
+   "text": "hey, can u just pour copper on /IN3N? no need to reroute anything.",
+   "want": null,
+   "names": [
+    "/IN3N"
+   ],
+   "told": [
+    "They want you to pour copper on net /IN3N. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "Hypfer-RGB-W-LED-Controller_led_strip_controller",
+   "voice": "a formal project lead",
+   "text": "Please swap the positions of U1 and C1 on the layout; no rerouting is required.",
+   "want": null,
+   "names": [
+    "U1",
+    "C1"
+   ],
+   "told": [
+    "They want you to swap components U1 and C1. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "RASPMINI_RASPmini",
+   "voice": "an annoyed engineer late at night",
+   "text": "Look, I’m exhausted, but since you’re asking, the components on /MOSI are what you need. I'm not touching the layout or rerouting anything.",
+   "want": null,
+   "names": [
+    "/MOSI"
+   ],
+   "told": [
+    "They want you to say which components are on net /MOSI. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "CPU-Power-Supply-Mod_CPU_Power_Supply_Mod",
+   "voice": "a hobbyist who explains the background first",
+   "text": "Hey! So, I was looking over the layout and I think we need to tweak the routing for /SW2. Since we're trying to keep the bottom layer clear for other stuff, could you reroute those new tracks strictly on the top side? Just make sure they don't get too close to D4, and we have to keep it simple with a maximum of 1 via for the change.",
+   "want": {
+    "nets": [
+     "/SW2"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {
+     "vias": 1
+    },
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ],
+     "avoid": [
+      "D4"
+     ]
+    }
+   },
+   "names": [
+    "/SW2",
+    "D4"
+   ],
+   "told": [
+    "Net /SW2 must be rerouted.",
+    "New tracks may only run on the top side of the board.",
+    "New tracks must stay away from component D4.",
+    "At most 1 vias may be added."
+   ]
+  },
+  {
+   "board": "ourglass__autosave-watch-v4",
+   "voice": "an engineer writing in German",
+   "text": "Kannst du bitte das Net /Reset umleiten?",
+   "want": {
+    "nets": [
+     "/Reset"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "/Reset"
+   ],
+   "told": [
+    "Net /Reset must be rerouted."
+   ]
+  },
+  {
+   "board": "avr-fuser-32_hvpp",
+   "voice": "an engineer writing in Spanish",
+   "text": "Hola, ¿podrías confirmarme si tenemos disponible en stock el componente R33?",
+   "want": null,
+   "names": [
+    "R33"
+   ],
+   "told": [
+    "They want you to check whether component R33 is in stock."
+   ]
+  },
+  {
+   "board": "rgb-strip-controller__autosave-rgb-strip",
+   "voice": "an engineer writing in French",
+   "text": "Salut, le composant U1 a été pivoté, il faut donc réorganiser ses connexions. Attention, les nouvelles pistes doivent impérativement passer par la face supérieure et rester à distance de Q1.",
+   "want": {
+    "nets": [
+     "GND",
+     "Net-(C3-Pad2)",
+     "VCC"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ],
+     "avoid": [
+      "Q1"
+     ]
+    }
+   },
+   "names": [
+    "U1",
+    "Q1"
+   ],
+   "told": [
+    "Component U1 was rotated and its connections must be rerouted.",
+    "New tracks may only run on the top side of the board.",
+    "New tracks must stay away from component Q1."
+   ]
+  },
+  {
+   "board": "CoreOne-xCORE200-Original_CoreOne",
+   "voice": "an engineer writing in simplified Chinese",
+   "text": "麻烦把 /XMOS200/USB_VDD 的间距调大一点，不需要重新布线。",
+   "want": null,
+   "names": [
+    "/XMOS200/USB_VDD"
+   ],
+   "told": [
+    "They want you to make the clearance of net /XMOS200/USB_VDD larger. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "PICA_pica",
+   "voice": "a polite customer who puts the request at the end of a longer message",
+   "text": "Hi there! I was just reviewing the latest layout progress and everything is looking great so far. I did notice one small adjustment we need to make regarding the routing. Could you please reroute the X_DIR net so that the new tracks are placed exclusively on the top side of the board while ensuring they maintain some clearance from D4?",
+   "want": {
+    "nets": [
+     "X_DIR"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ],
+     "avoid": [
+      "D4"
+     ]
+    }
+   },
+   "names": [
+    "X_DIR",
+    "D4"
+   ],
+   "told": [
+    "Net X_DIR must be rerouted.",
+    "New tracks may only run on the top side of the board.",
+    "New tracks must stay away from component D4."
+   ]
+  },
+  {
+   "board": "xwhatits-capsense-controller_beamspring-usb",
+   "voice": "a terse senior PCB designer",
+   "text": "Please lock the /SR_DS net.",
+   "want": null,
+   "names": [
+    "/SR_DS"
+   ],
+   "told": [
+    "They want you to lock net /SR_DS."
+   ]
+  },
+  {
+   "board": "RX5808_diversityModule",
+   "voice": "a chatty hardware intern",
+   "text": "Hey! Just checking in—I noticed the GND net needs to be rerouted on that board. Could you take a look at it?",
+   "want": {
+    "nets": [
+     "GND"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "GND"
+   ],
+   "told": [
+    "Net GND must be rerouted."
+   ]
+  },
+  {
+   "board": "TLPHnodeV2_TLPHnodeV2",
+   "voice": "an engineer whose first language is not English, with small grammar mistakes",
+   "text": "Hi, I moved R5 and now we need to reroute the connections. Please make sure the tracks stay as short as possible.",
+   "want": {
+    "nets": [
+     "Net-(C4-Pad1)",
+     "VCC"
+    ],
+    "protected": [],
+    "objective": "length",
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "R5"
+   ],
+   "told": [
+    "Component R5 was shifted and its connections must be rerouted.",
+    "The tracks should be as short as possible."
+   ]
+  },
+  {
+   "board": "cleanhawk250_cleanhawk250-pdb",
+   "voice": "someone typing fast on a phone, lower case and abbreviations, but names copied exactly",
+   "text": "hey can u just swap the value for W1? no need to reroute anything tho",
+   "want": null,
+   "names": [
+    "W1"
+   ],
+   "told": [
+    "They want you to change the value of component W1. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "DronPi_dronPi",
+   "voice": "a formal project lead",
+   "text": "Please ensure that the routing for Net SPI_CS_MPU and Net HAT_SDA is updated.",
+   "want": {
+    "nets": [
+     "HAT_SDA",
+     "SPI_CS_MPU"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "SPI_CS_MPU",
+    "HAT_SDA"
+   ],
+   "told": [
+    "Net SPI_CS_MPU and Net HAT_SDA must be rerouted."
+   ]
+  },
+  {
+   "board": "oskirby_logicbone",
+   "voice": "an annoyed engineer late at night",
+   "text": "It's way too late for this, but you need to reroute /Ethernet/ETH_RXD0.",
+   "want": {
+    "nets": [
+     "/Ethernet/ETH_RXD0"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "/Ethernet/ETH_RXD0"
+   ],
+   "told": [
+    "Net /Ethernet/ETH_RXD0 must be rerouted."
+   ]
+  },
+  {
+   "board": "uext-esp32_UEXT_ESP32",
+   "voice": "a hobbyist who explains the background first",
+   "text": "I was looking over the layout and noticed that Q1 has been relocated, which means we need to redraw its connections. Just a heads up, any new tracks for it have to stay on the top side of the board.",
+   "want": {
+    "nets": [
+     "/DTR",
+     "/GPIO0",
+     "Net-(Q1-Pad1)"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    }
+   },
+   "names": [
+    "Q1"
+   ],
+   "told": [
+    "Component Q1 was moved and its connections must be rerouted.",
+    "New tracks may only run on the top side of the board."
+   ]
+  },
+  {
+   "board": "mechkeys_1800-controller",
+   "voice": "an engineer writing in German",
+   "text": "Hallo, bitte richte die Leitung PWRON3 neu aus, aber lass RESET unbedingt so wie sie ist. Die neuen Leiterbahnen dürfen nicht in die Nähe von R6 kommen und achte bitte darauf, so wenig Vias wie möglich zu verwenden.",
+   "want": {
+    "nets": [
+     "PWRON3"
+    ],
+    "protected": [
+     "RESET"
+    ],
+    "objective": "vias",
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "R6"
+     ]
+    }
+   },
+   "names": [
+    "PWRON3",
+    "RESET",
+    "R6"
+   ],
+   "told": [
+    "Net PWRON3 must be rerouted.",
+    "Net RESET must not be changed.",
+    "New tracks must stay away from component R6.",
+    "They want as few vias as possible."
+   ]
+  },
+  {
+   "board": "esp8266_esp-output",
+   "voice": "an engineer writing in Spanish",
+   "text": "Hola, es necesario reubicar la ruta de la red BINOUT2. Solo puedes añadir como máximo 4 vías.",
+   "want": {
+    "nets": [
+     "BINOUT2"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {
+     "vias": 4
+    },
+    "guide": {}
+   },
+   "names": [
+    "BINOUT2"
+   ],
+   "told": [
+    "Net BINOUT2 must be rerouted.",
+    "At most 4 vias may be added."
+   ]
+  },
+  {
+   "board": "T962A-UpgradeBoard_T962A-UpgradeBoard",
+   "voice": "an engineer writing in French",
+   "text": "Salut, il faut rerouter les nets RXD0 et GND, mais ne modifie pas LEDRX. Tu peux ajouter au maximum 3 vias.",
+   "want": {
+    "nets": [
+     "GND",
+     "RXD0"
+    ],
+    "protected": [
+     "LEDRX"
+    ],
+    "objective": null,
+    "limits": {
+     "vias": 3
+    },
+    "guide": {}
+   },
+   "names": [
+    "RXD0",
+    "GND",
+    "LEDRX"
+   ],
+   "told": [
+    "Net RXD0 and Net GND must be rerouted.",
+    "Net LEDRX must not be changed.",
+    "At most 3 vias may be added."
+   ]
+  },
+  {
+   "board": "OpenAVRc_Mega_2560 core mini_full_2.0",
+   "voice": "an engineer writing in simplified Chinese",
+   "text": "麻烦调整一下：C3 移动了位置，需要重新布线，但请确保 /VREF 网络保持不变，并且新走线要避开 R13。",
+   "want": {
+    "nets": [
+     "GND",
+     "VCC"
+    ],
+    "protected": [
+     "/VREF"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "R13"
+     ]
+    }
+   },
+   "names": [
+    "C3",
+    "/VREF",
+    "R13"
+   ],
+   "told": [
+    "Component C3 was shifted and its connections must be rerouted.",
+    "Net /VREF must not be changed.",
+    "New tracks must stay away from component R13."
+   ]
+  },
+  {
+   "board": "laptimer58_Chickadee",
+   "voice": "a polite customer who puts the request at the end of a longer message",
+   "text": "Hello! I hope your week is going well so far. I've been reviewing the current layout progress and everything looks great. Whenever you have a moment to jump back into the design, could you please pour copper on net /DATA?",
+   "want": null,
+   "names": [
+    "/DATA"
+   ],
+   "told": [
+    "They want you to pour copper on net /DATA."
+   ]
+  },
+  {
+   "board": "MAPone_MAP_append",
+   "voice": "a terse senior PCB designer",
+   "text": "Reroute /PD4 on the bottom layer only; do not touch /MISO.",
+   "want": {
+    "nets": [
+     "/PD4"
+    ],
+    "protected": [
+     "/MISO"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    }
+   },
+   "names": [
+    "/PD4",
+    "/MISO"
+   ],
+   "told": [
+    "Net /PD4 must be rerouted.",
+    "Net /MISO must not be changed.",
+    "New tracks may only run on the bottom side of the board."
+   ]
+  },
+  {
+   "board": "m2-electronics_m2fc",
+   "voice": "a chatty hardware intern",
+   "text": "Hey! I saw your note about the board layout—just wanted to confirm that I'm on it and will pull R210 off the design as requested, but I'll leave the rest of the routing exactly as it is!",
+   "want": null,
+   "names": [
+    "R210"
+   ],
+   "told": [
+    "They want you to remove component R210. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "Apple-M0110-BT_Apple M0110",
+   "voice": "an engineer whose first language is not English, with small grammar mistakes",
+   "text": "Hi, can you please lock net Col10 for me? Thanks.",
+   "want": null,
+   "names": [
+    "Col10"
+   ],
+   "told": [
+    "They want you to lock net Col10."
+   ]
+  },
+  {
+   "board": "1-Wire-Wing-pcb_1-Wire_Wing",
+   "voice": "someone typing fast on a phone, lower case and abbreviations, but names copied exactly",
+   "text": "hey, C2 moved so we gotta reroute those connections. make sure the new tracks don't hit R5. also keep the via count as low as possible pls.",
+   "want": {
+    "nets": [
+     "+3V3",
+     "GND"
+    ],
+    "protected": [],
+    "objective": "vias",
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "R5"
+     ]
+    }
+   },
+   "names": [
+    "C2",
+    "R5"
+   ],
+   "told": [
+    "Component C2 was shifted and its connections must be rerouted.",
+    "New tracks must stay away from component R5.",
+    "They want as few vias as possible."
+   ]
+  },
+  {
+   "board": "Photodiode_dethead",
+   "voice": "a formal project lead",
+   "text": "Please reroute the +BATT net, ensuring that the design utilizes as few vias as possible.",
+   "want": {
+    "nets": [
+     "+BATT"
+    ],
+    "protected": [],
+    "objective": "vias",
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "+BATT"
+   ],
+   "told": [
+    "Net +BATT must be rerouted.",
+    "They want as few vias as possible."
+   ]
+  },
+  {
+   "board": "kitspace_tri_panel_4up_r0.1",
+   "voice": "an annoyed engineer late at night",
+   "text": "It’s 2 AM and I’m losing my mind, but can you just shift D40 closer to D2? I need the position changed, but don't worry about rerouting anything.",
+   "want": null,
+   "names": [
+    "D40",
+    "D2"
+   ],
+   "told": [
+    "They want you to put component D40 closer to component D2. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "motor-3xdrv8833-hw_ver1",
+   "voice": "a hobbyist who explains the background first",
+   "text": "Hey, just a heads up on the layout: since C4 was relocated, we need to reroute its connections. Keep in mind that the new tracks are restricted to the top side of the board only.",
+   "want": {
+    "nets": [
+     "GND",
+     "VCC"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    }
+   },
+   "names": [
+    "C4"
+   ],
+   "told": [
+    "Component C4 was moved and its connections must be rerouted.",
+    "New tracks may only run on the top side of the board."
+   ]
+  },
+  {
+   "board": "domotics_out-board",
+   "voice": "an engineer writing in German",
+   "text": "Hallo, bitte richte /OUT_3 neu aus, aber lass /in_4 unverändert. Achte dabei darauf, so wenige Vias wie möglich zu verwenden.",
+   "want": {
+    "nets": [
+     "/OUT_3"
+    ],
+    "protected": [
+     "/in_4"
+    ],
+    "objective": "vias",
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "/OUT_3",
+    "/in_4"
+   ],
+   "told": [
+    "Net /OUT_3 must be rerouted.",
+    "Net /in_4 must not be changed.",
+    "They want as few vias as possible."
+   ]
+  },
+  {
+   "board": "HiFiAudioCodecModule_HiFiAudioCodecModule",
+   "voice": "an engineer writing in Spanish",
+   "text": "Hola, por favor reubica la red AVDD, pero asegúrate de no modificar la red VDD. Además, las nuevas pistas deben mantenerse alejadas del componente R3.",
+   "want": {
+    "nets": [
+     "AVDD"
+    ],
+    "protected": [
+     "VDD"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "R3"
+     ]
+    }
+   },
+   "names": [
+    "AVDD",
+    "VDD",
+    "R3"
+   ],
+   "told": [
+    "Net AVDD must be rerouted.",
+    "Net VDD must not be changed.",
+    "New tracks must stay away from component R3."
+   ]
+  },
+  {
+   "board": "draco_draco",
+   "voice": "an engineer writing in French",
+   "text": "Salut, il faudrait rerouter les nets SON_ECHO et SPI_SCK, mais essaie de modifier le moins de choses possible.",
+   "want": {
+    "nets": [
+     "SON_ECHO",
+     "SPI_SCK"
+    ],
+    "protected": [],
+    "objective": "minimal",
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "SON_ECHO",
+    "SPI_SCK"
+   ],
+   "told": [
+    "Net SON_ECHO and Net SPI_SCK must be rerouted.",
+    "As little as possible should change."
+   ]
+  },
+  {
+   "board": "icehat_icehat",
+   "voice": "an engineer writing in simplified Chinese",
+   "text": "麻烦把 GND 网络重布一下，注意新走线要避开 R404，而且增加的过孔数量不能超过4个。",
+   "want": {
+    "nets": [
+     "GND"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {
+     "vias": 4
+    },
+    "guide": {
+     "avoid": [
+      "R404"
+     ]
+    }
+   },
+   "names": [
+    "GND",
+    "R404"
+   ],
+   "told": [
+    "Net GND must be rerouted.",
+    "New tracks must stay away from component R404.",
+    "At most 4 vias may be added."
+   ]
+  },
+  {
+   "board": "deskbot_breakout",
+   "voice": "a polite customer who puts the request at the end of a longer message",
+   "text": "Hi there! I was looking over the current layout and noticed some things about the routing. Could you please reroute the VCC net while trying to keep the via count to a minimum?",
+   "want": {
+    "nets": [
+     "VCC"
+    ],
+    "protected": [],
+    "objective": "vias",
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "VCC"
+   ],
+   "told": [
+    "Net VCC must be rerouted.",
+    "They want as few vias as possible."
+   ]
+  },
+  {
+   "board": "medusa_medusa_rs422_tx",
+   "voice": "a terse senior PCB designer",
+   "text": "Reroute /TX25P and /TX24P.",
+   "want": {
+    "nets": [
+     "/TX24P",
+     "/TX25P"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "/TX25P",
+    "/TX24P"
+   ],
+   "told": [
+    "Net /TX25P and Net /TX24P must be rerouted."
+   ]
+  },
+  {
+   "board": "hillhacks2016_badge_badge1",
+   "voice": "a chatty hardware intern",
+   "text": "Hey! I was just looking over the layout—could you please reroute the /RST net? Just make sure to keep VCC exactly where it is, and try to keep all the tracks as short as possible!",
+   "want": {
+    "nets": [
+     "/RST"
+    ],
+    "protected": [
+     "VCC"
+    ],
+    "objective": "length",
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "/RST",
+    "VCC"
+   ],
+   "told": [
+    "Net /RST must be rerouted.",
+    "Net VCC must not be changed.",
+    "The tracks should be as short as possible."
+   ]
+  },
+  {
+   "board": "tinymuseum_museum",
+   "voice": "an engineer whose first language is not English, with small grammar mistakes",
+   "text": "Hi, can you please change the value for P2 on the board? Thanks.",
+   "want": null,
+   "names": [
+    "P2"
+   ],
+   "told": [
+    "They want you to change the value of component P2."
+   ]
+  },
+  {
+   "board": "PowerGloveUHID_main_board",
+   "voice": "someone typing fast on a phone, lower case and abbreviations, but names copied exactly",
+   "text": "hey, R106 got rotated so need to reroute its connections. new tracks gotta be on top side only & keep clear of SW109. also max 2 vias allowed.",
+   "want": {
+    "nets": [
+     "+BATT",
+     "Net-(J105-Pad4)"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {
+     "vias": 2
+    },
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ],
+     "avoid": [
+      "SW109"
+     ]
+    }
+   },
+   "names": [
+    "R106",
+    "SW109"
+   ],
+   "told": [
+    "Component R106 was rotated and its connections must be rerouted.",
+    "New tracks may only run on the top side of the board.",
+    "New tracks must stay away from component SW109.",
+    "At most 2 vias may be added."
+   ]
+  },
+  {
+   "board": "srambo_1_srambo_1",
+   "voice": "a formal project lead",
+   "text": "Please reroute the /RAM_A12 net while ensuring that the modifications remain as minimal as possible.",
+   "want": {
+    "nets": [
+     "/RAM_A12"
+    ],
+    "protected": [],
+    "objective": "minimal",
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "/RAM_A12"
+   ],
+   "told": [
+    "Net /RAM_A12 must be rerouted.",
+    "As little as possible should change."
+   ]
+  },
+  {
+   "board": "ATMEGA328-Motor-Board_ATMEGA328_Motor_Board",
+   "voice": "an annoyed engineer late at night",
+   "text": "It is way too late for this, but please just flip C15 to the opposite side of the board.",
+   "want": null,
+   "names": [
+    "C15"
+   ],
+   "told": [
+    "They want you to flip component C15 to the other side of the board."
+   ]
+  },
+  {
+   "board": "kitspace_8_switch_array",
+   "voice": "a hobbyist who explains the background first",
+   "text": "I've been spending some time looking over the latest layout and thinking about our signal integrity. Since we want to minimize interference, I need you to reroute the RCLK net. Please make sure the tracks are as short as possible.",
+   "want": {
+    "nets": [
+     "RCLK"
+    ],
+    "protected": [],
+    "objective": "length",
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "RCLK"
+   ],
+   "told": [
+    "Net RCLK must be rerouted.",
+    "The tracks should be as short as possible."
+   ]
+  },
+  {
+   "board": "epapercard_epapercard",
+   "voice": "an engineer writing in German",
+   "text": "Könntest du bitte das Net /rxd fest fixieren?",
+   "want": null,
+   "names": [
+    "/rxd"
+   ],
+   "told": [
+    "They want you to lock net /rxd."
+   ]
+  },
+  {
+   "board": "rgb2ypbpr_rgb2ypbpr",
+   "voice": "an engineer writing in Spanish",
+   "text": "Hola, ¿podrías aumentar el espacio de separación (clearance) de la red Y_OUT, por favor?",
+   "want": null,
+   "names": [
+    "Y_OUT"
+   ],
+   "told": [
+    "They want you to make the clearance of net Y_OUT larger."
+   ]
+  },
+  {
+   "board": "HACK_hack",
+   "voice": "an engineer writing in French",
+   "text": "Salut, il faudrait rerouter le net GND, mais attention, le net PA07/A5 ne doit pas être modifié.",
+   "want": {
+    "nets": [
+     "GND"
+    ],
+    "protected": [
+     "PA07/A5"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "GND",
+    "PA07/A5"
+   ],
+   "told": [
+    "Net GND must be rerouted.",
+    "Net PA07/A5 must not be changed."
+   ]
+  },
+  {
+   "board": "motor-high-current-sensors_CurrentSensorPCB_line",
+   "voice": "an engineer writing in simplified Chinese",
+   "text": "麻烦调整一下 R23 的走线，因为它的位置变了。注意 /V_ref_U 不能改动，另外新布线时要避开 C1。",
+   "want": {
+    "nets": [
+     "Net-(C52-Pad1)",
+     "Net-(R22-Pad1)"
+    ],
+    "protected": [
+     "/V_ref_U"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "C1"
+     ]
+    }
+   },
+   "names": [
+    "R23",
+    "/V_ref_U",
+    "C1"
+   ],
+   "told": [
+    "Component R23 was shifted and its connections must be rerouted.",
+    "Net /V_ref_U must not be changed.",
+    "New tracks must stay away from component C1."
+   ]
+  },
+  {
+   "board": "starfish_starfish",
+   "voice": "a polite customer who puts the request at the end of a longer message",
+   "text": "Hi there, I was just looking over the latest layout for the board and had a few notes from the engineering team. They mentioned that the routing for GND and /ADC needs to be adjusted, but we need to make sure that /EN_P remains exactly as it is. Also, please ensure that any new tracks are kept clear of R9. They are really hoping we can keep the via count to a minimum. Could you please update the layout with these changes?",
+   "want": {
+    "nets": [
+     "/ADC",
+     "GND"
+    ],
+    "protected": [
+     "/EN_P"
+    ],
+    "objective": "vias",
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "R9"
+     ]
+    }
+   },
+   "names": [
+    "GND",
+    "/ADC",
+    "/EN_P",
+    "R9"
+   ],
+   "told": [
+    "Net GND and Net /ADC must be rerouted.",
+    "Net /EN_P must not be changed.",
+    "New tracks must stay away from component R9.",
+    "They want as few vias as possible."
+   ]
+  },
+  {
+   "board": "LiPoSensor_lipo_sensor",
+   "voice": "a terse senior PCB designer",
+   "text": "C2 moved; reroute the connections.",
+   "want": {
+    "nets": [
+     "GND",
+     "Net-(C2-Pad2)"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "C2"
+   ],
+   "told": [
+    "Component C2 was shifted and its connections must be rerouted."
+   ]
+  },
+  {
+   "board": "pi-zero-stepper-board_pi-zero-stepper-board",
+   "voice": "a chatty hardware intern",
+   "text": "Hey! Just wanted to heads up that I swapped out R2, so we'll need to reroute its connections on the board layout!",
+   "want": {
+    "nets": [
+     "/3v3",
+     "/SDA"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "R2"
+   ],
+   "told": [
+    "Component R2 was replaced and its connections must be rerouted."
+   ]
+  },
+  {
+   "board": "phone_rtty_interface_phone_rtty_rev_a",
+   "voice": "an engineer whose first language is not English, with small grammar mistakes",
+   "text": "Hello, please you need to reroute the Net /PHONE_MIC and Net /TRX_DATA_IN.",
+   "want": {
+    "nets": [
+     "/PHONE_MIC",
+     "/TRX_DATA_IN"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "/PHONE_MIC",
+    "/TRX_DATA_IN"
+   ],
+   "told": [
+    "Net /PHONE_MIC and Net /TRX_DATA_IN must be rerouted."
+   ]
+  },
+  {
+   "board": "Hornbill-ESP32-Minima_Beacon32",
+   "voice": "someone typing fast on a phone, lower case and abbreviations, but names copied exactly",
+   "text": "hey, need to reroute /TXD0 but /RXD0 stays the same. keep new tracks clear of SW1. try to change as little as possible lol.",
+   "want": {
+    "nets": [
+     "/TXD0"
+    ],
+    "protected": [
+     "/RXD0"
+    ],
+    "objective": "minimal",
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "SW1"
+     ]
+    }
+   },
+   "names": [
+    "/TXD0",
+    "/RXD0",
+    "SW1"
+   ],
+   "told": [
+    "Net /TXD0 must be rerouted.",
+    "Net /RXD0 must not be changed.",
+    "New tracks must stay away from component SW1.",
+    "As little as possible should change."
+   ]
+  },
+  {
+   "board": "antdroid-board_antdroid-board",
+   "voice": "a formal project lead",
+   "text": "Please proceed with pouring copper on net /RMT.",
+   "want": null,
+   "names": [
+    "/RMT"
+   ],
+   "told": [
+    "They want you to pour copper on net /RMT."
+   ]
+  },
+  {
+   "board": "WeatherSpot_Weather_station_unit",
+   "voice": "an annoyed engineer late at night",
+   "text": "Look, I'm exhausted, but you need to reroute /SCK. Do not touch GND.",
+   "want": {
+    "nets": [
+     "/SCK"
+    ],
+    "protected": [
+     "GND"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "/SCK",
+    "GND"
+   ],
+   "told": [
+    "Net /SCK must be rerouted.",
+    "Net GND must not be changed."
+   ]
+  },
+  {
+   "board": "eeg_brainboard_batteryv0",
+   "voice": "a hobbyist who explains the background first",
+   "text": "I’ve been spending my weekends getting into PCB design lately, and it's fascinating how much the physical layout dictates the electrical behavior. For our current project, we need to move the routing for /SDA, but please make sure that /ILIM stays exactly where it is. Also, ensure that any new traces are restricted to the top side of the board.",
+   "want": {
+    "nets": [
+     "/SDA"
+    ],
+    "protected": [
+     "/ILIM"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    }
+   },
+   "names": [
+    "/SDA",
+    "/ILIM"
+   ],
+   "told": [
+    "Net /SDA must be rerouted.",
+    "Net /ILIM must not be changed.",
+    "New tracks may only run on the top side of the board."
+   ]
+  },
+  {
+   "board": "gsm-iot-core-hw_gsm-iot-core",
+   "voice": "an engineer writing in German",
+   "text": "Bitte richte den Net SIM800C_DTR neu aus, aber achte darauf, dass der Net VBAT unverändert bleibt.",
+   "want": {
+    "nets": [
+     "SIM800C_DTR"
+    ],
+    "protected": [
+     "VBAT"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "SIM800C_DTR",
+    "VBAT"
+   ],
+   "told": [
+    "Net SIM800C_DTR must be rerouted.",
+    "Net VBAT must not be changed."
+   ]
+  },
+  {
+   "board": "RX5808_rx5808_4button",
+   "voice": "an engineer writing in Spanish",
+   "text": "Hola, se movió el componente R12 y es necesario volver a trazar sus conexiones; ten en cuenta que se pueden añadir como máximo 3 vías.",
+   "want": {
+    "nets": [
+     "/led1",
+     "Net-(D3-Pad2)"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {
+     "vias": 3
+    },
+    "guide": {}
+   },
+   "names": [
+    "R12"
+   ],
+   "told": [
+    "Component R12 was moved and its connections must be rerouted.",
+    "At most 3 vias may be added."
+   ]
+  },
+  {
+   "board": "LED-strip_PWM_LED-strip_PWM",
+   "voice": "an engineer writing in French",
+   "text": "Salut, il faut rerouter le net /MOSI, mais assure-toi que le net GND ne soit pas modifié. Pour les nouvelles pistes, veille à ce qu'elles restent à distance du composant P1.",
+   "want": {
+    "nets": [
+     "/MOSI"
+    ],
+    "protected": [
+     "GND"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "P1"
+     ]
+    }
+   },
+   "names": [
+    "/MOSI",
+    "GND",
+    "P1"
+   ],
+   "told": [
+    "Net /MOSI must be rerouted.",
+    "Net GND must not be changed.",
+    "New tracks must stay away from component P1."
+   ]
+  },
+  {
+   "board": "kitspace_PSLab",
+   "voice": "an engineer writing in simplified Chinese",
+   "text": "R56 挪动了，麻烦重新走线，但 AN4 保持不变，且新增过孔不能超过 2 个。",
+   "want": {
+    "nets": [
+     "/ERxD",
+     "/RxD"
+    ],
+    "protected": [
+     "AN4"
+    ],
+    "objective": null,
+    "limits": {
+     "vias": 2
+    },
+    "guide": {}
+   },
+   "names": [
+    "R56",
+    "AN4"
+   ],
+   "told": [
+    "Component R56 was moved and its connections must be rerouted.",
+    "Net AN4 must not be changed.",
+    "At most 2 vias may be added."
+   ]
+  },
+  {
+   "board": "kitspace_Oak",
+   "voice": "a polite customer who puts the request at the end of a longer message",
+   "text": "Hi there, I hope your day is going well and that the layout process is moving along smoothly. I was just reviewing the current schematics and wanted to touch base regarding the routing. Please ensure that /VBUS remains exactly as it is currently positioned, but could you please reroute /COPI?",
+   "want": {
+    "nets": [
+     "/COPI"
+    ],
+    "protected": [
+     "/VBUS"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "/COPI",
+    "/VBUS"
+   ],
+   "told": [
+    "Net /COPI must be rerouted.",
+    "Net /VBUS must not be changed."
+   ]
+  },
+  {
+   "board": "pico-pi-rel_pico-pi",
+   "voice": "a terse senior PCB designer",
+   "text": "Reroute /A_TX using top layer tracks only.",
+   "want": {
+    "nets": [
+     "/A_TX"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    }
+   },
+   "names": [
+    "/A_TX"
+   ],
+   "told": [
+    "Net /A_TX must be rerouted.",
+    "New tracks may only run on the top side of the board."
+   ]
+  },
+  {
+   "board": "CANadapter_CANadapter",
+   "voice": "a chatty hardware intern",
+   "text": "Hey! I was just looking over the layout and noticed that /CAN_L needs to be rerouted—could you try to keep those tracks as short as possible?",
+   "want": {
+    "nets": [
+     "/CAN_L"
+    ],
+    "protected": [],
+    "objective": "length",
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "/CAN_L"
+   ],
+   "told": [
+    "Net /CAN_L must be rerouted.",
+    "The tracks should be as short as possible."
+   ]
+  },
+  {
+   "board": "TMC261-stepstick_TMC261-stepstick-v1",
+   "voice": "an engineer whose first language is not English, with small grammar mistakes",
+   "text": "Hi, R2 was move and we need reroute its connection. Please make sure new tracks only go on bottom side of board.",
+   "want": {
+    "nets": [
+     "GND",
+     "Net-(R2-Pad1)"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    }
+   },
+   "names": [
+    "R2"
+   ],
+   "told": [
+    "Component R2 was shifted and its connections must be rerouted.",
+    "New tracks may only run on the bottom side of the board."
+   ]
+  },
+  {
+   "board": "shutter_Shutter V4",
+   "voice": "someone typing fast on a phone, lower case and abbreviations, but names copied exactly",
+   "text": "hey can u pls update the val for U3? thx",
+   "want": null,
+   "names": [
+    "U3"
+   ],
+   "told": [
+    "They want you to change the value of component U3."
+   ]
+  },
+  {
+   "board": "solar-lora_solar-lora",
+   "voice": "a formal project lead",
+   "text": "Please be advised that component R4 has been replaced, which requires the associated connections to be rerouted; however, net gpio9 must remain unchanged.",
+   "want": {
+    "nets": [
+     "Earth",
+     "Net-(R4-Pad2)"
+    ],
+    "protected": [
+     "gpio9"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "R4",
+    "gpio9"
+   ],
+   "told": [
+    "Component R4 was replaced and its connections must be rerouted.",
+    "Net gpio9 must not be changed."
+   ]
+  },
+  {
+   "board": "kitspace_BalthazarPSU3",
+   "voice": "an annoyed engineer late at night",
+   "text": "Look, it's way past midnight and I'm trying to finish this, but can you just tell me if R27 is actually in stock?",
+   "want": null,
+   "names": [
+    "R27"
+   ],
+   "told": [
+    "They want you to check whether component R27 is in stock."
+   ]
+  },
+  {
+   "board": "Hardware_Playground_livolo_1_channel_1way_eu_switch",
+   "voice": "a hobbyist who explains the background first",
+   "text": "I've been looking over the latest schematic revisions for our project. Since we're trying to keep the current layout as intact as possible to save time on production, could you please reroute Net /MTSA? Just make sure that Net /MTPM stays exactly where it is. I'd like to keep the changes to a minimum.",
+   "want": {
+    "nets": [
+     "/MTSA"
+    ],
+    "protected": [
+     "/MTPM"
+    ],
+    "objective": "minimal",
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "/MTSA",
+    "/MTPM"
+   ],
+   "told": [
+    "Net /MTSA must be rerouted.",
+    "Net /MTPM must not be changed.",
+    "As little as possible should change."
+   ]
+  },
+  {
+   "board": "yamsek.kicad_matrix_attiny861a",
+   "voice": "an engineer writing in German",
+   "text": "Könntest du bitte den Net /Rst festlegen? Um ein Rerouting ist es nicht nötig.",
+   "want": null,
+   "names": [
+    "/Rst"
+   ],
+   "told": [
+    "They want you to lock net /Rst. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "Hardware_Playground_multisensor_cr123",
+   "voice": "an engineer writing in Spanish",
+   "text": "Hola, para la red /SDA, los componentes que están conectados son los que me indicaste. No estoy realizando ningún rerouting.",
+   "want": null,
+   "names": [
+    "/SDA"
+   ],
+   "told": [
+    "They want you to say which components are on net /SDA. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "oshtimer_transponder",
+   "voice": "an engineer writing in French",
+   "text": "Salut, le composant P2 a été pivoté, il faut donc rerouter ses connexions, mais attention à ne pas modifier le net VCC.",
+   "want": {
+    "nets": [
+     "/PROG_MISO",
+     "/PROG_MOSI",
+     "/PROG_RESET",
+     "/PROG_SCK",
+     "GND"
+    ],
+    "protected": [
+     "VCC"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "P2",
+    "VCC"
+   ],
+   "told": [
+    "Component P2 was rotated and its connections must be rerouted.",
+    "Net VCC must not be changed."
+   ]
+  },
+  {
+   "board": "CATS_PiHat_v2",
+   "voice": "an engineer writing in simplified Chinese",
+   "text": "由于 C4 发生了位置变动，请重新布线。注意新走线只能在顶层，且必须避开 R7。",
+   "want": {
+    "nets": [
+     "GND",
+     "Net-(ATMEGA1-Pad8)"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ],
+     "avoid": [
+      "R7"
+     ]
+    }
+   },
+   "names": [
+    "C4",
+    "R7"
+   ],
+   "told": [
+    "Component C4 was moved and its connections must be rerouted.",
+    "New tracks may only run on the top side of the board.",
+    "New tracks must stay away from component R7."
+   ]
+  },
+  {
+   "board": "lea-m8f-board_lea-m8f",
+   "voice": "a polite customer who puts the request at the end of a longer message",
+   "text": "Hi there! I was just looking over the latest schematics and noticed that we had to swap out CON1, which means the existing connections will need to be rerouted. Please keep in mind that any new tracks should be placed exclusively on the top side of the board. Also, it is important that the new routing avoids the area around D4. We are trying to keep the design as clean as possible, so please limit the addition of new vias to a maximum of 2. Could you please update the layout with these changes?",
+   "want": {
+    "nets": [
+     "/5VUSB",
+     "GND",
+     "Net-(CON1-Pad2)",
+     "Net-(CON1-Pad3)"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {
+     "vias": 2
+    },
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ],
+     "avoid": [
+      "D4"
+     ]
+    }
+   },
+   "names": [
+    "CON1",
+    "D4"
+   ],
+   "told": [
+    "Component CON1 was replaced and its connections must be rerouted.",
+    "New tracks may only run on the top side of the board.",
+    "New tracks must stay away from component D4.",
+    "At most 2 vias may be added."
+   ]
+  },
+  {
+   "board": "96boards-robomezzi_96boards-robomezzi",
+   "voice": "a terse senior PCB designer",
+   "text": "Reroute GPIO4 and SERVO12; limit to a maximum of 2 vias.",
+   "want": {
+    "nets": [
+     "GPIO4",
+     "SERVO12"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {
+     "vias": 2
+    },
+    "guide": {}
+   },
+   "names": [
+    "GPIO4",
+    "SERVO12"
+   ],
+   "told": [
+    "Net GPIO4 and Net SERVO12 must be rerouted.",
+    "At most 2 vias may be added."
+   ]
+  },
+  {
+   "board": "LeeChee_1800",
+   "voice": "a chatty hardware intern",
+   "text": "Hey! The team just reached out and wants me to move KBR55 so that it's situated closer to KBR89 on the layout.",
+   "want": null,
+   "names": [
+    "KBR55",
+    "KBR89"
+   ],
+   "told": [
+    "They want you to put component KBR55 closer to component KBR89."
+   ]
+  },
+  {
+   "board": "Arduino_Lipo_Storage_Discharger_Lipo_Storage_Discharger",
+   "voice": "an engineer whose first language is not English, with small grammar mistakes",
+   "text": "Hi, please you need reroute net SCL. Make sure new tracks not go near C3 and keep them as short as possible.",
+   "want": {
+    "nets": [
+     "SCL"
+    ],
+    "protected": [],
+    "objective": "length",
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "C3"
+     ]
+    }
+   },
+   "names": [
+    "SCL",
+    "C3"
+   ],
+   "told": [
+    "Net SCL must be rerouted.",
+    "New tracks must stay away from component C3.",
+    "The tracks should be as short as possible."
+   ]
+  },
+  {
+   "board": "Hornbill-ESP32-DEV_Hornbill Devboard",
+   "voice": "someone typing fast on a phone, lower case and abbreviations, but names copied exactly",
+   "text": "yo can u lock net /SD3 pls? thx",
+   "want": null,
+   "names": [
+    "/SD3"
+   ],
+   "told": [
+    "They want you to lock net /SD3."
+   ]
+  },
+  {
+   "board": "LMS6002-Pmod_LMS6002-Pmod",
+   "voice": "a formal project lead",
+   "text": "Please update the layout to reflect that C8 has been replaced, ensuring that its connections are rerouted with the shortest possible tracks.",
+   "want": {
+    "nets": [
+     "1V2_LDO",
+     "GND"
+    ],
+    "protected": [],
+    "objective": "length",
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "C8"
+   ],
+   "told": [
+    "Component C8 was replaced and its connections must be rerouted.",
+    "The tracks should be as short as possible."
+   ]
+  },
+  {
+   "board": "RC2014_RC2014 RAM",
+   "voice": "an annoyed engineer late at night",
+   "text": "Look, I'm exhausted, but PAGE needs to be rerouted. Make sure those tracks are as short as possible.",
+   "want": {
+    "nets": [
+     "PAGE"
+    ],
+    "protected": [],
+    "objective": "length",
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "PAGE"
+   ],
+   "told": [
+    "Net PAGE must be rerouted.",
+    "The tracks should be as short as possible."
+   ]
+  },
+  {
+   "board": "ReST32_ReST",
+   "voice": "a hobbyist who explains the background first",
+   "text": "I was just looking over the latest layout and noticed that C5 moved slightly, so we'll need to reroute its connections. To keep things clean, let's make sure the new tracks only run on the bottom side and keep them clear of R20. I'm trying to keep the revisions as minimal as possible, so let's just change what's absolutely necessary.",
+   "want": {
+    "nets": [
+     "ENDSTOP_Y_MAX",
+     "GND"
+    ],
+    "protected": [],
+    "objective": "minimal",
+    "limits": {},
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ],
+     "avoid": [
+      "R20"
+     ]
+    }
+   },
+   "names": [
+    "C5",
+    "R20"
+   ],
+   "told": [
+    "Component C5 was shifted and its connections must be rerouted.",
+    "New tracks may only run on the bottom side of the board.",
+    "New tracks must stay away from component R20.",
+    "As little as possible should change."
+   ]
+  },
+  {
+   "board": "stubby_stubby",
+   "voice": "an engineer writing in German",
+   "text": "Hallo, X1 wurde gedreht, daher müssen die Verbindungen neu verlegt werden. Bitte achte darauf, dass die neuen Leiterbahnen nur auf der Oberseite verlaufen dürfen und wir so wenig Vias wie möglich verwenden sollten.",
+   "want": {
+    "nets": [
+     "/XTAL1",
+     "/XTAL2"
+    ],
+    "protected": [],
+    "objective": "vias",
+    "limits": {},
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    }
+   },
+   "names": [
+    "X1"
+   ],
+   "told": [
+    "Component X1 was rotated and its connections must be rerouted.",
+    "New tracks may only run on the top side of the board.",
+    "They want as few vias as possible."
+   ]
+  },
+  {
+   "board": "HW-ESP8266_Roomba_ESP8266_Roomba_panel_x_3",
+   "voice": "an engineer writing in Spanish",
+   "text": "Hola, se rotó el componente Q2 y hay que redirigir sus conexiones. Ten en cuenta que las nuevas pistas solo pueden ir por la capa superior y la prioridad es minimizar el uso de vías.",
+   "want": {
+    "nets": [
+     "/Roomba_Wake",
+     "GND",
+     "Net-(Q2-Pad3)"
+    ],
+    "protected": [],
+    "objective": "vias",
+    "limits": {},
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    }
+   },
+   "names": [
+    "Q2"
+   ],
+   "told": [
+    "Component Q2 was rotated and its connections must be rerouted.",
+    "New tracks may only run on the top side of the board.",
+    "They want as few vias as possible."
+   ]
+  },
+  {
+   "board": "Camera-Modules_LG-G2-G3-13M-Breakout",
+   "voice": "an engineer writing in French",
+   "text": "Salut, il faut rerouter le net /OIS_RESET_N, mais attention, le net /DATA2_N ne doit pas être modifié. Les nouvelles pistes doivent impérativement passer uniquement sur la face basse et on ne peut pas ajouter plus de 4 vias.",
+   "want": {
+    "nets": [
+     "/OIS_RESET_N"
+    ],
+    "protected": [
+     "/DATA2_N"
+    ],
+    "objective": null,
+    "limits": {
+     "vias": 4
+    },
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    }
+   },
+   "names": [
+    "/OIS_RESET_N",
+    "/DATA2_N"
+   ],
+   "told": [
+    "Net /OIS_RESET_N must be rerouted.",
+    "Net /DATA2_N must not be changed.",
+    "New tracks may only run on the bottom side of the board.",
+    "At most 4 vias may be added."
+   ]
+  },
+  {
+   "board": "rjw57_cpu-board",
+   "voice": "an engineer writing in simplified Chinese",
+   "text": "麻烦把 C5 去掉。",
+   "want": null,
+   "names": [
+    "C5"
+   ],
+   "told": [
+    "They want you to remove component C5."
+   ]
+  },
+  {
+   "board": "Hardware_Playground_serial_gw_ATMEGA328P",
+   "voice": "a polite customer who puts the request at the end of a longer message",
+   "text": "Hi there! I was just reviewing the latest layout files and everything looks great so far. I appreciate all the hard work you've put into the routing. I did notice one small detail regarding the signal paths that needs a quick adjustment. Could you please reroute the net /SER_TX while ensuring that /GW_RX_LED remains exactly as it is?",
+   "want": {
+    "nets": [
+     "/SER_TX"
+    ],
+    "protected": [
+     "/GW_RX_LED"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "/SER_TX",
+    "/GW_RX_LED"
+   ],
+   "told": [
+    "Net /SER_TX must be rerouted.",
+    "Net /GW_RX_LED must not be changed."
+   ]
+  },
+  {
+   "board": "Simple_84_Keyboard_84",
+   "voice": "a terse senior PCB designer",
+   "text": "Reroute /switch_matrix/Col3 and /switch_matrix/Row6 on the bottom layer only, keeping them short and clear of C2. Do not touch /switch_matrix/Row5.",
+   "want": {
+    "nets": [
+     "/switch_matrix/Col3",
+     "/switch_matrix/Row6"
+    ],
+    "protected": [
+     "/switch_matrix/Row5"
+    ],
+    "objective": "length",
+    "limits": {},
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ],
+     "avoid": [
+      "C2"
+     ]
+    }
+   },
+   "names": [
+    "/switch_matrix/Col3",
+    "/switch_matrix/Row6",
+    "/switch_matrix/Row5",
+    "C2"
+   ],
+   "told": [
+    "Net /switch_matrix/Col3 and Net /switch_matrix/Row6 must be rerouted.",
+    "Net /switch_matrix/Row5 must not be changed.",
+    "New tracks may only run on the bottom side of the board.",
+    "New tracks must stay away from component C2.",
+    "The tracks should be as short as possible."
+   ]
+  },
+  {
+   "board": "atmel-programmer_atmel_programmer",
+   "voice": "a chatty hardware intern",
+   "text": "Hey! Just wanted to give you a heads-up that R2 was rotated, so we'll need to reroute those connections. Please make sure the MOSI net stays exactly as it is, and just a reminder that any new tracks need to be on the top side only!",
+   "want": {
+    "nets": [
+     "Net-(D2-Pad2)",
+     "Net-(R2-Pad2)"
+    ],
+    "protected": [
+     "MOSI"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    }
+   },
+   "names": [
+    "R2",
+    "MOSI"
+   ],
+   "told": [
+    "Component R2 was rotated and its connections must be rerouted.",
+    "Net MOSI must not be changed.",
+    "New tracks may only run on the top side of the board."
+   ]
+  },
+  {
+   "board": "MoonLander_MoonLander",
+   "voice": "an engineer whose first language is not English, with small grammar mistakes",
+   "text": "Hi, C11 was moved so we need to reroute its connections. Please make sure new tracks only run on the top side of board.",
+   "want": {
+    "nets": [
+     "GND",
+     "Net-(C11-Pad2)"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    }
+   },
+   "names": [
+    "C11"
+   ],
+   "told": [
+    "Component C11 was moved and its connections must be rerouted.",
+    "New tracks may only run on the top side of the board."
+   ]
+  },
+  {
+   "board": "digital_clock_led_clock_3_and_4_digit",
+   "voice": "someone typing fast on a phone, lower case and abbreviations, but names copied exactly",
+   "text": "yo can u tell me what components are on net KEY_MENU? dont need any rerouting info thx",
+   "want": null,
+   "names": [
+    "KEY_MENU"
+   ],
+   "told": [
+    "They want you to say which components are on net KEY_MENU. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "LibreSolar_MPPT_charger_20A",
+   "voice": "a formal project lead",
+   "text": "Please ensure that the net /MCU/SPI1_MOSI is rerouted, keeping in mind that any new tracks must be placed exclusively on the bottom side of the board.",
+   "want": {
+    "nets": [
+     "/MCU/SPI1_MOSI"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    }
+   },
+   "names": [
+    "/MCU/SPI1_MOSI"
+   ],
+   "told": [
+    "Net /MCU/SPI1_MOSI must be rerouted.",
+    "New tracks may only run on the bottom side of the board."
+   ]
+  },
+  {
+   "board": "Microdox-PCB_Microdox-LEDs",
+   "voice": "an annoyed engineer late at night",
+   "text": "Look, I'm exhausted, but I've checked and these are the components on net /COL0. I'm just listing them for you, I'm not doing any rerouting.",
+   "want": null,
+   "names": [
+    "/COL0"
+   ],
+   "told": [
+    "They want you to say which components are on net /COL0. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "RN2483shield_RN2483shield",
+   "voice": "a hobbyist who explains the background first",
+   "text": "I was looking over the current layout and noticed that we need to adjust the path for RN_RESET. Since we want to minimize signal degradation, could you please reroute it so the tracks are as short as possible?",
+   "want": {
+    "nets": [
+     "RN_RESET"
+    ],
+    "protected": [],
+    "objective": "length",
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "RN_RESET"
+   ],
+   "told": [
+    "Net RN_RESET must be rerouted.",
+    "The tracks should be as short as possible."
+   ]
+  },
+  {
+   "board": "RSL_RSL",
+   "voice": "an engineer writing in German",
+   "text": "Könntest du bitte den Bauteil C5 auf die andere Seite der Platine setzen? Eine Neuauslegung der Leitungen ist nicht erforderlich.",
+   "want": null,
+   "names": [
+    "C5"
+   ],
+   "told": [
+    "They want you to flip component C5 to the other side of the board. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "elbsupply_elbsupply",
+   "voice": "an engineer writing in Spanish",
+   "text": "Hola, se reemplazó el componente R28 y es necesario volver a trazar sus conexiones, pero ten en cuenta que las nuevas pistas solo pueden ir por la cara inferior de la placa.",
+   "want": {
+    "nets": [
+     "/V_ADC",
+     "Net-(R28-Pad1)"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    }
+   },
+   "names": [
+    "R28"
+   ],
+   "told": [
+    "Component R28 was replaced and its connections must be rerouted.",
+    "New tracks may only run on the bottom side of the board."
+   ]
+  },
+  {
+   "board": "96boards-sensors_Sensors",
+   "voice": "an engineer writing in French",
+   "text": "Salut, j'ai déplacé le composant D2, il faudrait donc rerouter ses connexions. Attention, le net SPI0_CS_5 ne doit pas être modifié.",
+   "want": {
+    "nets": [
+     "GND",
+     "Net-(D2-Pad2)"
+    ],
+    "protected": [
+     "SPI0_CS_5"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "D2",
+    "SPI0_CS_5"
+   ],
+   "told": [
+    "Component D2 was shifted and its connections must be rerouted.",
+    "Net SPI0_CS_5 must not be changed."
+   ]
+  },
+  {
+   "board": "newer-motor-controllers_design3",
+   "voice": "an engineer writing in simplified Chinese",
+   "text": "麻烦把 /Ti_120vgate/PWM_H1 和 /Ti_120vgate/H1 这两条线重新走线。新走的走线只能在底层，而且请尽量缩短长度。",
+   "want": {
+    "nets": [
+     "/Ti_120vgate/H1",
+     "/Ti_120vgate/PWM_H1"
+    ],
+    "protected": [],
+    "objective": "length",
+    "limits": {},
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    }
+   },
+   "names": [
+    "/Ti_120vgate/PWM_H1",
+    "/Ti_120vgate/H1"
+   ],
+   "told": [
+    "Net /Ti_120vgate/PWM_H1 and Net /Ti_120vgate/H1 must be rerouted.",
+    "New tracks may only run on the bottom side of the board.",
+    "The tracks should be as short as possible."
+   ]
+  },
+  {
+   "board": "Biscay_Blueeye_sipm-fpga",
+   "voice": "a polite customer who puts the request at the end of a longer message",
+   "text": "Hi there! I was just looking over the latest layout progress and everything seems to be moving along quite well. I'm really impressed with how the spacing is looking on the high-density areas of the board. Whenever you have a moment of downtime, could you please let me know which components are on net /SPI_MOSI?",
+   "want": null,
+   "names": [
+    "/SPI_MOSI"
+   ],
+   "told": [
+    "They want you to say which components are on net /SPI_MOSI. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "f4fc_f4fc",
+   "voice": "a terse senior PCB designer",
+   "text": "R5 is rotated; reroute its connections on the top layer only. Do not modify /MPU_SCK.",
+   "want": {
+    "nets": [
+     "GNDPWR",
+     "Net-(R5-Pad1)"
+    ],
+    "protected": [
+     "/MPU_SCK"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    }
+   },
+   "names": [
+    "R5",
+    "/MPU_SCK"
+   ],
+   "told": [
+    "Component R5 was rotated and its connections must be rerouted.",
+    "Net /MPU_SCK must not be changed.",
+    "New tracks may only run on the top side of the board."
+   ]
+  },
+  {
+   "board": "kitspace_ulx4m",
+   "voice": "a chatty hardware intern",
+   "text": "Hey! Just checking in on the layout—could you please reroute CAM0_D1_P, but make sure /serdes/CLK_0_N stays exactly where it is?",
+   "want": {
+    "nets": [
+     "CAM0_D1_P"
+    ],
+    "protected": [
+     "/serdes/CLK_0_N"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "CAM0_D1_P",
+    "/serdes/CLK_0_N"
+   ],
+   "told": [
+    "Net CAM0_D1_P must be rerouted.",
+    "Net /serdes/CLK_0_N must not be changed."
+   ]
+  },
+  {
+   "board": "arduino_arduino leds",
+   "voice": "an engineer whose first language is not English, with small grammar mistakes",
+   "text": "I change rotation for R1 so please you need to reroute the connections.",
+   "want": {
+    "nets": [
+     "/PIN8",
+     "N-000008"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "R1"
+   ],
+   "told": [
+    "Component R1 was rotated and its connections must be rerouted."
+   ]
+  },
+  {
+   "board": "Own-Mailbox-Hardware_mailbox",
+   "voice": "someone typing fast on a phone, lower case and abbreviations, but names copied exactly",
+   "text": "hey can u pls reroute Net SPI_MISO and Net DDRA1? thx",
+   "want": {
+    "nets": [
+     "DDRA1",
+     "SPI_MISO"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "SPI_MISO",
+    "DDRA1"
+   ],
+   "told": [
+    "Net SPI_MISO and Net DDRA1 must be rerouted."
+   ]
+  },
+  {
+   "board": "eeg_muscleboardv0",
+   "voice": "a formal project lead",
+   "text": "Please ensure that the net /BT_RESET is locked; there is no requirement for any rerouting at this time.",
+   "want": null,
+   "names": [
+    "/BT_RESET"
+   ],
+   "told": [
+    "They want you to lock net /BT_RESET. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "PoEPi-hardware__autosave-pizero-poe",
+   "voice": "an annoyed engineer late at night",
+   "text": "It is 3 AM and I am losing my mind, but you need to reroute /RUN immediately.",
+   "want": {
+    "nets": [
+     "/RUN"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "/RUN"
+   ],
+   "told": [
+    "Net /RUN must be rerouted."
+   ]
+  },
+  {
+   "board": "LargeWordClock_LargeKickstarter",
+   "voice": "a hobbyist who explains the background first",
+   "text": "Hey, I was looking over the layout for the new revision. Since we're trying to optimize the footprint without changing the overall trace paths, could you swap JP6 and C5 for me? You don't need to worry about rerouting anything.",
+   "want": null,
+   "names": [
+    "JP6",
+    "C5"
+   ],
+   "told": [
+    "They want you to swap components JP6 and C5. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "kitspace_sympetrum-v2%20FF1.1",
+   "voice": "an engineer writing in German",
+   "text": "Hallo, bitte ändere nur den Wert von C302, eine Umleitung der Leiterbahnen ist nicht erforderlich.",
+   "want": null,
+   "names": [
+    "C302"
+   ],
+   "told": [
+    "They want you to change the value of component C302. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "Vento_Vento",
+   "voice": "an engineer writing in Spanish",
+   "text": "Hola, se rotó el componente D1 y hay que volver a trazar sus conexiones, pero por favor intenta que no se añadan más de 4 vías.",
+   "want": {
+    "nets": [
+     "/MCU_STM32F446RET6/VBUS",
+     "/Power/LDO_VIN"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {
+     "vias": 4
+    },
+    "guide": {}
+   },
+   "names": [
+    "D1"
+   ],
+   "told": [
+    "Component D1 was rotated and its connections must be rerouted.",
+    "At most 4 vias may be added."
+   ]
+  },
+  {
+   "board": "PDB_OSD_HARDWARE_Quadcopter Power Board",
+   "voice": "an engineer writing in French",
+   "text": "Salut, il faudrait rerouter le net LIPO_ADC, mais attention, le net OSD_CS ne doit pas être modifié.",
+   "want": {
+    "nets": [
+     "LIPO_ADC"
+    ],
+    "protected": [
+     "OSD_CS"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "LIPO_ADC",
+    "OSD_CS"
+   ],
+   "told": [
+    "Net LIPO_ADC must be rerouted.",
+    "Net OSD_CS must not be changed."
+   ]
+  },
+  {
+   "board": "OpenMPPT_OpenMPPT",
+   "voice": "an engineer writing in simplified Chinese",
+   "text": "麻烦把 /LOW_DRIVE 和 GND 重新布线，但 /STAT2 保持不变。另外，最多只能增加 1 个过孔。",
+   "want": {
+    "nets": [
+     "/LOW_DRIVE",
+     "GND"
+    ],
+    "protected": [
+     "/STAT2"
+    ],
+    "objective": null,
+    "limits": {
+     "vias": 1
+    },
+    "guide": {}
+   },
+   "names": [
+    "/LOW_DRIVE",
+    "GND",
+    "/STAT2"
+   ],
+   "told": [
+    "Net /LOW_DRIVE and Net GND must be rerouted.",
+    "Net /STAT2 must not be changed.",
+    "At most 1 vias may be added."
+   ]
+  },
+  {
+   "board": "domotics_base-board-arranged",
+   "voice": "a polite customer who puts the request at the end of a longer message",
+   "text": "Hi there! I hope your day is going well. I was just reviewing the latest layout for the board and had a few notes regarding the routing paths to ensure everything stays within our clearance specifications. I've double-checked the requirements and confirmed the placement of the surrounding parts. Could you please reroute /GPIO2_2 and /GPIO0_30, while making sure /GPIO0_20 remains exactly as it is and ensuring all new tracks keep a safe distance from P2?",
+   "want": {
+    "nets": [
+     "/GPIO0_30",
+     "/GPIO2_2"
+    ],
+    "protected": [
+     "/GPIO0_20"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "P2"
+     ]
+    }
+   },
+   "names": [
+    "/GPIO2_2",
+    "/GPIO0_30",
+    "/GPIO0_20",
+    "P2"
+   ],
+   "told": [
+    "Net /GPIO2_2 and Net /GPIO0_30 must be rerouted.",
+    "Net /GPIO0_20 must not be changed.",
+    "New tracks must stay away from component P2."
+   ]
+  },
+  {
+   "board": "RoBoC_CameraAdaptor",
+   "voice": "a terse senior PCB designer",
+   "text": "List the components on /SIOC.",
+   "want": null,
+   "names": [
+    "/SIOC"
+   ],
+   "told": [
+    "They want you to say which components are on net /SIOC."
+   ]
+  },
+  {
+   "board": "Hardware_Playground_Touch_Switch_2ch_PCB",
+   "voice": "a chatty hardware intern",
+   "text": "Hey! Just a heads up that LED4 got shifted, so we need to reroute its connections. Please try to keep the changes to a minimum and make sure any new tracks stay strictly on the top side of the board.",
+   "want": {
+    "nets": [
+     "CH2_LED",
+     "R2_1"
+    ],
+    "protected": [],
+    "objective": "minimal",
+    "limits": {},
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    }
+   },
+   "names": [
+    "LED4"
+   ],
+   "told": [
+    "Component LED4 was shifted and its connections must be rerouted.",
+    "New tracks may only run on the top side of the board.",
+    "As little as possible should change."
+   ]
+  },
+  {
+   "board": "2d_conduction_sk9822-matrix",
+   "voice": "an engineer whose first language is not English, with small grammar mistakes",
+   "text": "Hi, please you need to reroute /CKI and /CKO56 on the board.",
+   "want": {
+    "nets": [
+     "/CKI",
+     "/CKO56"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "/CKI",
+    "/CKO56"
+   ],
+   "told": [
+    "Net /CKI and Net /CKO56 must be rerouted."
+   ]
+  },
+  {
+   "board": "medusa_medusa_rs422_rx",
+   "voice": "someone typing fast on a phone, lower case and abbreviations, but names copied exactly",
+   "text": "hey, can u lock /RX3P? dont need any rerouting.",
+   "want": null,
+   "names": [
+    "/RX3P"
+   ],
+   "told": [
+    "They want you to lock net /RX3P. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "split-pcb-throughole_splanck throughhole",
+   "voice": "a formal project lead",
+   "text": "Please ensure that net col2 is rerouted, keeping the new tracks clear of component SW8 while limiting the addition of vias to a maximum of 4.",
+   "want": {
+    "nets": [
+     "col2"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {
+     "vias": 4
+    },
+    "guide": {
+     "avoid": [
+      "SW8"
+     ]
+    }
+   },
+   "names": [
+    "col2",
+    "SW8"
+   ],
+   "told": [
+    "Net col2 must be rerouted.",
+    "New tracks must stay away from component SW8.",
+    "At most 4 vias may be added."
+   ]
+  },
+  {
+   "board": "MagSpoofPI_MagSpoofinThePi",
+   "voice": "an annoyed engineer late at night",
+   "text": "It's 2 AM and I'm exhausted, but could you please just bump up the clearance for /GPIO4?",
+   "want": null,
+   "names": [
+    "/GPIO4"
+   ],
+   "told": [
+    "They want you to make the clearance of net /GPIO4 larger."
+   ]
+  },
+  {
+   "board": "protoarray_proto_array",
+   "voice": "a hobbyist who explains the background first",
+   "text": "I was looking over the layout and noticed some potential issues with the ground plane continuity in the current revision. We need to make sure we change the path for AGND.",
+   "want": {
+    "nets": [
+     "AGND"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "AGND"
+   ],
+   "told": [
+    "Net AGND must be rerouted."
+   ]
+  },
+  {
+   "board": "kitspace_CA3306E",
+   "voice": "an engineer writing in German",
+   "text": "Hallo, bitte rute die Leitungen für GPIO8 und VDD_3V3 neu. Achte dabei darauf, dass die neuen Tracks Abstand zu C4 halten.",
+   "want": {
+    "nets": [
+     "GPIO8",
+     "VDD_3V3"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "C4"
+     ]
+    }
+   },
+   "names": [
+    "GPIO8",
+    "VDD_3V3",
+    "C4"
+   ],
+   "told": [
+    "Net GPIO8 and Net VDD_3V3 must be rerouted.",
+    "New tracks must stay away from component C4."
+   ]
+  },
+  {
+   "board": "memsarray_mems_array",
+   "voice": "an engineer writing in Spanish",
+   "text": "Hola, por favor necesito que se reorganicen las rutas de las redes DVDD y /PRU1_2.",
+   "want": {
+    "nets": [
+     "/PRU1_2",
+     "DVDD"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "DVDD",
+    "/PRU1_2"
+   ],
+   "told": [
+    "Net DVDD and Net /PRU1_2 must be rerouted."
+   ]
+  },
+  {
+   "board": "wavegen_waveform-generator-rev1",
+   "voice": "an engineer writing in French",
+   "text": "Salut, le composant C16 a été déplacé, il faut donc rerouter ses connexions. Attention, les nouvelles pistes doivent rester à distance de C1. L'idée est de modifier le moins de choses possible.",
+   "want": {
+    "nets": [
+     "+3V3",
+     "GNDA"
+    ],
+    "protected": [],
+    "objective": "minimal",
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "C1"
+     ]
+    }
+   },
+   "names": [
+    "C16",
+    "C1"
+   ],
+   "told": [
+    "Component C16 was moved and its connections must be rerouted.",
+    "New tracks must stay away from component C1.",
+    "As little as possible should change."
+   ]
+  },
+  {
+   "board": "decelerator4030_decelerator4030",
+   "voice": "an engineer writing in simplified Chinese",
+   "text": "麻烦调整一下：C16位置变了，需要重新走线。注意/D15的走线保持不变，且新线要避开R2，尽量把路径缩短。",
+   "want": {
+    "nets": [
+     "+3.3V",
+     "GND"
+    ],
+    "protected": [
+     "/D15"
+    ],
+    "objective": "length",
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "R2"
+     ]
+    }
+   },
+   "names": [
+    "C16",
+    "/D15",
+    "R2"
+   ],
+   "told": [
+    "Component C16 was shifted and its connections must be rerouted.",
+    "Net /D15 must not be changed.",
+    "New tracks must stay away from component R2.",
+    "The tracks should be as short as possible."
+   ]
+  },
+  {
+   "board": "RGBMatrixPanelCPLD-PhotonBackpack_RGBMatrixPanel_CPLD",
+   "voice": "a polite customer who puts the request at the end of a longer message",
+   "text": "Hi there, I was just reviewing the latest layout updates for the current project. Everything looks great so far, but I noticed a small change in the physical placement of one of the parts. Could you please make sure that the connections for C17 are rerouted accordingly?",
+   "want": {
+    "nets": [
+     "GND",
+     "VIN"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "C17"
+   ],
+   "told": [
+    "Component C17 was moved and its connections must be rerouted."
+   ]
+  },
+  {
+   "board": "1Bitsy_1bitsy",
+   "voice": "a terse senior PCB designer",
+   "text": "Reroute /PA0. Do not touch /OSC_IN. Keep all new tracks clear of C7.",
+   "want": {
+    "nets": [
+     "/PA0"
+    ],
+    "protected": [
+     "/OSC_IN"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "C7"
+     ]
+    }
+   },
+   "names": [
+    "/PA0",
+    "/OSC_IN",
+    "C7"
+   ],
+   "told": [
+    "Net /PA0 must be rerouted.",
+    "Net /OSC_IN must not be changed.",
+    "New tracks must stay away from component C7."
+   ]
+  },
+  {
+   "board": "cnlohr_wiflier",
+   "voice": "a chatty hardware intern",
+   "text": "Hey! Just a heads up that C9 got shifted, so we'll need to reroute its connections, but please keep it to a maximum of 2 new vias.",
+   "want": {
+    "nets": [
+     "GND",
+     "N-0000018"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {
+     "vias": 2
+    },
+    "guide": {}
+   },
+   "names": [
+    "C9"
+   ],
+   "told": [
+    "Component C9 was shifted and its connections must be rerouted.",
+    "At most 2 vias may be added."
+   ]
+  },
+  {
+   "board": "WemosLoraTracker_wemosGPSrfm",
+   "voice": "an engineer whose first language is not English, with small grammar mistakes",
+   "text": "Hi, I changed orientation of JP2 so we need to reroute the connections. Please make sure new tracks do not go near C2.",
+   "want": {
+    "nets": [
+     "/DIO2",
+     "/GPS_RESET"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "C2"
+     ]
+    }
+   },
+   "names": [
+    "JP2",
+    "C2"
+   ],
+   "told": [
+    "Component JP2 was rotated and its connections must be rerouted.",
+    "New tracks must stay away from component C2."
+   ]
+  },
+  {
+   "board": "S1G-Mod_S1G_Mod_868",
+   "voice": "someone typing fast on a phone, lower case and abbreviations, but names copied exactly",
+   "text": "hey, need to reroute /SPI_MISO and /ON_OFF. keep the new tracks on the top side only.",
+   "want": {
+    "nets": [
+     "/ON_OFF",
+     "/SPI_MISO"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    }
+   },
+   "names": [
+    "/SPI_MISO",
+    "/ON_OFF"
+   ],
+   "told": [
+    "Net /SPI_MISO and Net /ON_OFF must be rerouted.",
+    "New tracks may only run on the top side of the board."
+   ]
+  },
+  {
+   "board": "kitspace_ESP8266-PowerMonitor",
+   "voice": "a formal project lead",
+   "text": "Regarding the layout, F1 has been rotated, so please reroute its connections while ensuring we minimize the total number of vias.",
+   "want": {
+    "nets": [
+     "AC-L",
+     "Net-(F1-Pad1)"
+    ],
+    "protected": [],
+    "objective": "vias",
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "F1"
+   ],
+   "told": [
+    "Component F1 was rotated and its connections must be rerouted.",
+    "They want as few vias as possible."
+   ]
+  },
+  {
+   "board": "hardware-designs_cc430-debug-board",
+   "voice": "an annoyed engineer late at night",
+   "text": "Look, it's way past midnight and I'm exhausted, but you need to reroute /RPI_TX and /RADIO_ACLK. Just make sure /RADIO_RFGDO2 stays exactly where it is.",
+   "want": {
+    "nets": [
+     "/RADIO_ACLK",
+     "/RPI_TX"
+    ],
+    "protected": [
+     "/RADIO_RFGDO2"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "/RPI_TX",
+    "/RADIO_ACLK",
+    "/RADIO_RFGDO2"
+   ],
+   "told": [
+    "Net /RPI_TX and Net /RADIO_ACLK must be rerouted.",
+    "Net /RADIO_RFGDO2 must not be changed."
+   ]
+  },
+  {
+   "board": "BirdAttractor_BirdAttractor_RevC",
+   "voice": "a hobbyist who explains the background first",
+   "text": "Hey, I'm just diving into the parts list for the current project. I've noticed some of our common supplies are running low, so could you please double-check if R8 is actually in stock for us? I just need to confirm the availability of that part.",
+   "want": null,
+   "names": [
+    "R8"
+   ],
+   "told": [
+    "They want you to check whether component R8 is in stock. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "zx-sizif-512-ext_sizif512ext",
+   "voice": "an engineer writing in German",
+   "text": "Hallo, bitte routen die Netze /AA0 und /MIX_R neu. Die neuen Leiterbahnen dürfen ausschließlich auf der Unterseite des Boards verlaufen.",
+   "want": {
+    "nets": [
+     "/AA0",
+     "/MIX_R"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    }
+   },
+   "names": [
+    "/AA0",
+    "/MIX_R"
+   ],
+   "told": [
+    "Net /AA0 and Net /MIX_R must be rerouted.",
+    "New tracks may only run on the bottom side of the board."
+   ]
+  },
+  {
+   "board": "kicad-workshop_fancyboard",
+   "voice": "an engineer writing in Spanish",
+   "text": "Hola, se rotó el componente C6 y habrá que volver a trazar sus conexiones. Es importante que la red /NRST no se modifique y que intentemos hacer los cambios mínimos posibles.",
+   "want": {
+    "nets": [
+     "+3V3",
+     "GND"
+    ],
+    "protected": [
+     "/NRST"
+    ],
+    "objective": "minimal",
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "C6",
+    "/NRST"
+   ],
+   "told": [
+    "Component C6 was rotated and its connections must be rerouted.",
+    "Net /NRST must not be changed.",
+    "As little as possible should change."
+   ]
+  },
+  {
+   "board": "kitspace_dropbot-front-panel",
+   "voice": "an engineer writing in French",
+   "text": "Salut, suite au remplacement du composant D1, il faut rerouter ses connexions. Attention, les nouvelles pistes doivent impérativement passer par la face inférieure de la carte et rester à distance de JP4.",
+   "want": {
+    "nets": [
+     "Net-(C1-Pad1)",
+     "Net-(D1-Pad2)"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ],
+     "avoid": [
+      "JP4"
+     ]
+    }
+   },
+   "names": [
+    "D1",
+    "JP4"
+   ],
+   "told": [
+    "Component D1 was replaced and its connections must be rerouted.",
+    "New tracks may only run on the bottom side of the board.",
+    "New tracks must stay away from component JP4."
+   ]
+  },
+  {
+   "board": "MeArm-Wireless-PCB_MeArmWireless",
+   "voice": "an engineer writing in simplified Chinese",
+   "text": "麻烦你在 LEFT_SERVO 这个网络上铺铜。",
+   "want": null,
+   "names": [
+    "LEFT_SERVO"
+   ],
+   "told": [
+    "They want you to pour copper on net LEFT_SERVO."
+   ]
+  },
+  {
+   "board": "Sensory_Adaptation_Bot_sa_bot",
+   "voice": "a polite customer who puts the request at the end of a longer message",
+   "text": "Hi there! I hope you're having a productive day so far and that the layout process is going smoothly. I was just reviewing the current design and noticed the spacing in that specific area. Would you mind moving C12 to be a bit closer to L2?",
+   "want": null,
+   "names": [
+    "C12",
+    "L2"
+   ],
+   "told": [
+    "They want you to put component C12 closer to component L2."
+   ]
+  },
+  {
+   "board": "nanoSwinSidC_nanoSwinSidC",
+   "voice": "a terse senior PCB designer",
+   "text": "Reroute SCK on the bottom layer only; keep it short and clear of C3. Do not touch GND.",
+   "want": {
+    "nets": [
+     "SCK"
+    ],
+    "protected": [
+     "GND"
+    ],
+    "objective": "length",
+    "limits": {},
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ],
+     "avoid": [
+      "C3"
+     ]
+    }
+   },
+   "names": [
+    "SCK",
+    "GND",
+    "C3"
+   ],
+   "told": [
+    "Net SCK must be rerouted.",
+    "Net GND must not be changed.",
+    "New tracks may only run on the bottom side of the board.",
+    "New tracks must stay away from component C3.",
+    "The tracks should be as short as possible."
+   ]
+  },
+  {
+   "board": "kitspace_USB-C-Screen-Adapter",
+   "voice": "a chatty hardware intern",
+   "text": "Hey! So, I was looking over the layout and it looks like we need to reroute USB_P and LEDA1. Just make sure the new tracks avoid R1 entirely, and please try to keep it to a maximum of 2 vias. Thanks!",
+   "want": {
+    "nets": [
+     "LEDA1",
+     "USB_P"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {
+     "vias": 2
+    },
+    "guide": {
+     "avoid": [
+      "R1"
+     ]
+    }
+   },
+   "names": [
+    "USB_P",
+    "LEDA1",
+    "R1"
+   ],
+   "told": [
+    "Net USB_P and Net LEDA1 must be rerouted.",
+    "New tracks must stay away from component R1.",
+    "At most 2 vias may be added."
+   ]
+  },
+  {
+   "board": "abus-cfa1000-display-grabber_acs-display-grabber",
+   "voice": "an engineer whose first language is not English, with small grammar mistakes",
+   "text": "Hi, I rotate R13 so now connections must be rerouted. Please make sure /SEG4clean is not changed.",
+   "want": {
+    "nets": [
+     "+5V",
+     "/COM3clean"
+    ],
+    "protected": [
+     "/SEG4clean"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "R13",
+    "/SEG4clean"
+   ],
+   "told": [
+    "Component R13 was rotated and its connections must be rerouted.",
+    "Net /SEG4clean must not be changed."
+   ]
+  },
+  {
+   "board": "denbit_basic",
+   "voice": "someone typing fast on a phone, lower case and abbreviations, but names copied exactly",
+   "text": "hey need u to reroute /S_GREEN and Net GPIO4 but dont touch Net GPIO13. also can only add 1 via max. thx.",
+   "want": {
+    "nets": [
+     "/S_GREEN",
+     "GPIO4"
+    ],
+    "protected": [
+     "GPIO13"
+    ],
+    "objective": null,
+    "limits": {
+     "vias": 1
+    },
+    "guide": {}
+   },
+   "names": [
+    "/S_GREEN",
+    "GPIO4",
+    "GPIO13"
+   ],
+   "told": [
+    "Net /S_GREEN and Net GPIO4 must be rerouted.",
+    "Net GPIO13 must not be changed.",
+    "At most 1 vias may be added."
+   ]
+  },
+  {
+   "board": "bumps_bumps",
+   "voice": "a formal project lead",
+   "text": "Could you please update the value assigned to C14 on the current layout?",
+   "want": null,
+   "names": [
+    "C14"
+   ],
+   "told": [
+    "They want you to change the value of component C14."
+   ]
+  },
+  {
+   "board": "pcb-covox-amp-v2_pcb-covox-amp-v2",
+   "voice": "an annoyed engineer late at night",
+   "text": "It's 2 AM and I'm trying to sleep, but can you please just tell me if R14 is actually in stock?",
+   "want": null,
+   "names": [
+    "R14"
+   ],
+   "told": [
+    "They want you to check whether component R14 is in stock."
+   ]
+  },
+  {
+   "board": "WordClock_v2.0_WordClock_v2",
+   "voice": "a hobbyist who explains the background first",
+   "text": "I was just looking over the board layout we're working on. Since we're trying to minimize impedance issues for that specific signal path, could you go ahead and pour copper on net GPIO0?",
+   "want": null,
+   "names": [
+    "GPIO0"
+   ],
+   "told": [
+    "They want you to pour copper on net GPIO0."
+   ]
+  },
+  {
+   "board": "filament_extruder_sensor",
+   "voice": "an engineer writing in German",
+   "text": "Hallo, könntest du bitte das Net MOSI umleiten? Achte dabei darauf, dass die neuen Leiterbahnen Abstand zu O1 halten.",
+   "want": {
+    "nets": [
+     "MOSI"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "O1"
+     ]
+    }
+   },
+   "names": [
+    "MOSI",
+    "O1"
+   ],
+   "told": [
+    "Net MOSI must be rerouted.",
+    "New tracks must stay away from component O1."
+   ]
+  },
+  {
+   "board": "Curryboard_Curryboard",
+   "voice": "an engineer writing in Spanish",
+   "text": "Hola, por favor realiza un ruteo nuevo para la red /Peripherals/A8, pero asegúrate de que la red /OSC32_OUT quede intacta y no se modifique.",
+   "want": {
+    "nets": [
+     "/Peripherals/A8"
+    ],
+    "protected": [
+     "/OSC32_OUT"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "/Peripherals/A8",
+    "/OSC32_OUT"
+   ],
+   "told": [
+    "Net /Peripherals/A8 must be rerouted.",
+    "Net /OSC32_OUT must not be changed."
+   ]
+  },
+  {
+   "board": "espionage_esplight",
+   "voice": "an engineer writing in French",
+   "text": "Salut, il faudrait rerouter le net /RESET. Ils aimeraient limiter le nombre de vias au maximum.",
+   "want": {
+    "nets": [
+     "/RESET"
+    ],
+    "protected": [],
+    "objective": "vias",
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "/RESET"
+   ],
+   "told": [
+    "Net /RESET must be rerouted.",
+    "They want as few vias as possible."
+   ]
+  },
+  {
+   "board": "HIDIRT-for-STM32F103C8T6-DevBoard_STM32F103C8T6-DEV-BOARD-addon",
+   "voice": "an engineer writing in simplified Chinese",
+   "text": "麻烦把 /PB3 重新布线，但 /PA10 保持原样。新增的走线只能在底层走。",
+   "want": {
+    "nets": [
+     "/PB3"
+    ],
+    "protected": [
+     "/PA10"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    }
+   },
+   "names": [
+    "/PB3",
+    "/PA10"
+   ],
+   "told": [
+    "Net /PB3 must be rerouted.",
+    "Net /PA10 must not be changed.",
+    "New tracks may only run on the bottom side of the board."
+   ]
+  },
+  {
+   "board": "Lys_Lys",
+   "voice": "a polite customer who puts the request at the end of a longer message",
+   "text": "Hi there! I hope your day is going well. I was looking over the latest layout draft and noticed a few things we need to adjust for the next iteration. Specifically, we need to ensure the paths for BUTTON and Chg_STAT1 are moved. Also, please make sure that any new routing avoids the area around C17, and please try to keep the via count to a minimum. Could you please reroute Net BUTTON and Net Chg_STAT1?",
+   "want": {
+    "nets": [
+     "BUTTON",
+     "Chg_STAT1"
+    ],
+    "protected": [],
+    "objective": "vias",
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "C17"
+     ]
+    }
+   },
+   "names": [
+    "BUTTON",
+    "Chg_STAT1",
+    "C17"
+   ],
+   "told": [
+    "Net BUTTON and Net Chg_STAT1 must be rerouted.",
+    "New tracks must stay away from component C17.",
+    "They want as few vias as possible."
+   ]
+  },
+  {
+   "board": "elec-power-bms_rLoopPowerBms",
+   "voice": "a terse senior PCB designer",
+   "text": "R22 was replaced; reroute the connections using the shortest paths possible.",
+   "want": {
+    "nets": [
+     "Net-(D1-Pad1)",
+     "Net-(Q1-Pad3)"
+    ],
+    "protected": [],
+    "objective": "length",
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "R22"
+   ],
+   "told": [
+    "Component R22 was replaced and its connections must be rerouted.",
+    "The tracks should be as short as possible."
+   ]
+  },
+  {
+   "board": "ipod-serial-adapter_s1_ipod_serial",
+   "voice": "a chatty hardware intern",
+   "text": "Hey! Just checking in on the layout—could you please reroute /PWREN1, but make sure /OVCUR1 stays exactly as it is? Also, just a heads up that any new tracks need to be on the top side of the board only. Thanks!",
+   "want": {
+    "nets": [
+     "/PWREN1"
+    ],
+    "protected": [
+     "/OVCUR1"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    }
+   },
+   "names": [
+    "/PWREN1",
+    "/OVCUR1"
+   ],
+   "told": [
+    "Net /PWREN1 must be rerouted.",
+    "Net /OVCUR1 must not be changed.",
+    "New tracks may only run on the top side of the board."
+   ]
+  },
+  {
+   "board": "zx-tsid_zx-tsid",
+   "voice": "an engineer whose first language is not English, with small grammar mistakes",
+   "text": "Hi, can you please make the clearance for net SID_CLK more larger? Thanks.",
+   "want": null,
+   "names": [
+    "SID_CLK"
+   ],
+   "told": [
+    "They want you to make the clearance of net SID_CLK larger."
+   ]
+  },
+  {
+   "board": "flip32plus_flip32",
+   "voice": "someone typing fast on a phone, lower case and abbreviations, but names copied exactly",
+   "text": "hey can u flip Q1 to the other side of the board? thx",
+   "want": null,
+   "names": [
+    "Q1"
+   ],
+   "told": [
+    "They want you to flip component Q1 to the other side of the board."
+   ]
+  },
+  {
+   "board": "led-wordclock_wordclock",
+   "voice": "a formal project lead",
+   "text": "Please be advised that component R18 has been relocated, requiring a rerouting of its connections. Please ensure that all new tracks are placed exclusively on the bottom side of the board, maintaining a clear distance from R29 while remaining as concise as possible.",
+   "want": {
+    "nets": [
+     "+5V",
+     "/mosi"
+    ],
+    "protected": [],
+    "objective": "length",
+    "limits": {},
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ],
+     "avoid": [
+      "R29"
+     ]
+    }
+   },
+   "names": [
+    "R18",
+    "R29"
+   ],
+   "told": [
+    "Component R18 was moved and its connections must be rerouted.",
+    "New tracks may only run on the bottom side of the board.",
+    "New tracks must stay away from component R29.",
+    "The tracks should be as short as possible."
+   ]
+  },
+  {
+   "board": "FMCW_RADAR_Radar RF",
+   "voice": "an annoyed engineer late at night",
+   "text": "Look, C19 got flipped so you need to reroute the connections, but make sure the new tracks don't run into C39.",
+   "want": {
+    "nets": [
+     "Net-(C17-Pad1)",
+     "Net-(C19-Pad1)"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "C39"
+     ]
+    }
+   },
+   "names": [
+    "C19",
+    "C39"
+   ],
+   "told": [
+    "Component C19 was rotated and its connections must be rerouted.",
+    "New tracks must stay away from component C39."
+   ]
+  },
+  {
+   "board": "SPEX_HAB_Mainboard_Hardware__autosave-Spex-Mainboard-Hardware",
+   "voice": "a hobbyist who explains the background first",
+   "text": "I've been looking over the current layout and trying to keep the modifications to an absolute minimum. We need to reroute RX/TX_CTRL, but please make sure I2C1_SCL is left exactly as it is.",
+   "want": {
+    "nets": [
+     "RX/TX_CTRL"
+    ],
+    "protected": [
+     "I2C1_SCL"
+    ],
+    "objective": "minimal",
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "RX/TX_CTRL",
+    "I2C1_SCL"
+   ],
+   "told": [
+    "Net RX/TX_CTRL must be rerouted.",
+    "Net I2C1_SCL must not be changed.",
+    "As little as possible should change."
+   ]
+  },
+  {
+   "board": "LPC2148_Stick_LPC2148_stick",
+   "voice": "an engineer writing in German",
+   "text": "Hallo, bitte richte die Leitungen /VDDA und /TXD0 neu aus. Dabei achte darauf, dass die neuen Tracks Abstand zu C1 halten und die Änderungen so gering wie möglich bleiben.",
+   "want": {
+    "nets": [
+     "/TXD0",
+     "/VDDA"
+    ],
+    "protected": [],
+    "objective": "minimal",
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "C1"
+     ]
+    }
+   },
+   "names": [
+    "/VDDA",
+    "/TXD0",
+    "C1"
+   ],
+   "told": [
+    "Net /VDDA and Net /TXD0 must be rerouted.",
+    "New tracks must stay away from component C1.",
+    "As little as possible should change."
+   ]
+  },
+  {
+   "board": "boatcontrol_CommonCathode60A",
+   "voice": "an engineer writing in Spanish",
+   "text": "Hola, por favor reubica la red /K5_OUT, pero asegúrate de que /K4_IN se mantenga intacta. Las nuevas pistas deben ir solo por la capa superior, evitando la zona del componente K103 y tratando de que el recorrido sea lo más corto posible.",
+   "want": {
+    "nets": [
+     "/K5_OUT"
+    ],
+    "protected": [
+     "/K4_IN"
+    ],
+    "objective": "length",
+    "limits": {},
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ],
+     "avoid": [
+      "K103"
+     ]
+    }
+   },
+   "names": [
+    "/K5_OUT",
+    "/K4_IN",
+    "K103"
+   ],
+   "told": [
+    "Net /K5_OUT must be rerouted.",
+    "Net /K4_IN must not be changed.",
+    "New tracks may only run on the top side of the board.",
+    "New tracks must stay away from component K103.",
+    "The tracks should be as short as possible."
+   ]
+  },
+  {
+   "board": "FreeSmartEEG__autosave-AD7779 for Intel Edison umdk",
+   "voice": "an engineer writing in French",
+   "text": "Salut, le composant C17 a été déplacé, il faut donc rerouter ses connexions en modifiant le moins de choses possible.",
+   "want": {
+    "nets": [
+     "AVDD",
+     "AVSS"
+    ],
+    "protected": [],
+    "objective": "minimal",
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "C17"
+   ],
+   "told": [
+    "Component C17 was shifted and its connections must be rerouted.",
+    "As little as possible should change."
+   ]
+  },
+  {
+   "board": "LPC2148_Stick__autosave-LPC2148_stick",
+   "voice": "an engineer writing in simplified Chinese",
+   "text": "麻烦帮我重布一下 /u_led_1 的走线，但 /TXD1 保持不动。另外请注意，新布线时要避开 R18。",
+   "want": {
+    "nets": [
+     "/u_led_1"
+    ],
+    "protected": [
+     "/TXD1"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "R18"
+     ]
+    }
+   },
+   "names": [
+    "/u_led_1",
+    "/TXD1",
+    "R18"
+   ],
+   "told": [
+    "Net /u_led_1 must be rerouted.",
+    "Net /TXD1 must not be changed.",
+    "New tracks must stay away from component R18."
+   ]
+  },
+  {
+   "board": "Hardware_Playground_serial_gw_ATSAMD21E",
+   "voice": "a polite customer who puts the request at the end of a longer message",
+   "text": "Hi there! I was just reviewing the latest layout files and everything looks great so far. I appreciate the hard work you're putting into the board design. Could you please swap the positions of P1 and C6?",
+   "want": null,
+   "names": [
+    "P1",
+    "C6"
+   ],
+   "told": [
+    "They want you to swap components P1 and C6. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "kitspace_level_shifter",
+   "voice": "a terse senior PCB designer",
+   "text": "Reroute d3_l; max 2 vias allowed.",
+   "want": {
+    "nets": [
+     "d3_l"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {
+     "vias": 2
+    },
+    "guide": {}
+   },
+   "names": [
+    "d3_l"
+   ],
+   "told": [
+    "Net d3_l must be rerouted.",
+    "At most 2 vias may be added."
+   ]
+  },
+  {
+   "board": "pmtoy-hardware-pcb_PMToy",
+   "voice": "a chatty hardware intern",
+   "text": "Hey! Just checking in—could you please swap R11 and C12 on the board for me? Thanks!",
+   "want": null,
+   "names": [
+    "R11",
+    "C12"
+   ],
+   "told": [
+    "They want you to swap components R11 and C12."
+   ]
+  },
+  {
+   "board": "xwhatits-capsense-controller_displaywriter-usb",
+   "voice": "an engineer whose first language is not English, with small grammar mistakes",
+   "text": "Hi, please reroute net Row6. Make sure net GND is not changed. Also, new tracks must stay away from component P2.",
+   "want": {
+    "nets": [
+     "Row6"
+    ],
+    "protected": [
+     "GND"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "P2"
+     ]
+    }
+   },
+   "names": [
+    "Row6",
+    "GND",
+    "P2"
+   ],
+   "told": [
+    "Net Row6 must be rerouted.",
+    "Net GND must not be changed.",
+    "New tracks must stay away from component P2."
+   ]
+  },
+  {
+   "board": "Paperino_HW_paperino_module",
+   "voice": "someone typing fast on a phone, lower case and abbreviations, but names copied exactly",
+   "text": "hey can u lock net /INT2 for me pls? thx",
+   "want": null,
+   "names": [
+    "/INT2"
+   ],
+   "told": [
+    "They want you to lock net /INT2."
+   ]
+  },
+  {
+   "board": "mod1base_mod1base",
+   "voice": "a formal project lead",
+   "text": "Please ensure that /VCORE and /Panel/5VLCD_D7 are rerouted, while keeping /SW7 exactly as it is currently placed. Additionally, please ensure all new tracks avoid C21 and that the layout includes no more than 1 via.",
+   "want": {
+    "nets": [
+     "/Panel/5VLCD_D7",
+     "/VCORE"
+    ],
+    "protected": [
+     "/SW7"
+    ],
+    "objective": null,
+    "limits": {
+     "vias": 1
+    },
+    "guide": {
+     "avoid": [
+      "C21"
+     ]
+    }
+   },
+   "names": [
+    "/VCORE",
+    "/Panel/5VLCD_D7",
+    "/SW7",
+    "C21"
+   ],
+   "told": [
+    "Net /VCORE and Net /Panel/5VLCD_D7 must be rerouted.",
+    "Net /SW7 must not be changed.",
+    "New tracks must stay away from component C21.",
+    "At most 1 vias may be added."
+   ]
+  },
+  {
+   "board": "bt-tnc_tnc",
+   "voice": "an annoyed engineer late at night",
+   "text": "Look, I'm exhausted, but we need to reroute the connections for R12 because it was swapped out. Just make sure the new tracks don't go near R1.",
+   "want": {
+    "nets": [
+     "GND",
+     "SPK"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "R1"
+     ]
+    }
+   },
+   "names": [
+    "R12",
+    "R1"
+   ],
+   "told": [
+    "Component R12 was replaced and its connections must be rerouted.",
+    "New tracks must stay away from component R1."
+   ]
+  },
+  {
+   "board": "kitspace_TuneShroom",
+   "voice": "a hobbyist who explains the background first",
+   "text": "Hey, I was looking over the layout and realized that Net D17 and Net GND need to be rerouted. I'd like to keep the changes to an absolute minimum, so please just tweak those specifically.",
+   "want": {
+    "nets": [
+     "D17",
+     "GND"
+    ],
+    "protected": [],
+    "objective": "minimal",
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "D17",
+    "GND"
+   ],
+   "told": [
+    "Net D17 and Net GND must be rerouted.",
+    "As little as possible should change."
+   ]
+  },
+  {
+   "board": "lattice-ice40-hx8kevb-sdram_hx8kevb-sdram",
+   "voice": "an engineer writing in German",
+   "text": "Könntest du bitte D1 etwas näher an C1 positionieren? Eine Umverdrahtung ist dabei nicht erforderlich.",
+   "want": null,
+   "names": [
+    "D1",
+    "C1"
+   ],
+   "told": [
+    "They want you to put component D1 closer to component C1. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "Ttl_wlan_radar",
+   "voice": "an engineer writing in Spanish",
+   "text": "Hola, por favor reubica la traza de /mcu/I2C_SDA pero asegúrate de no modificar /DET_REF. Las nuevas líneas deben evitar el componente R9 y puedes añadir como máximo 3 vías.",
+   "want": {
+    "nets": [
+     "/mcu/I2C_SDA"
+    ],
+    "protected": [
+     "/DET_REF"
+    ],
+    "objective": null,
+    "limits": {
+     "vias": 3
+    },
+    "guide": {
+     "avoid": [
+      "R9"
+     ]
+    }
+   },
+   "names": [
+    "/mcu/I2C_SDA",
+    "/DET_REF",
+    "R9"
+   ],
+   "told": [
+    "Net /mcu/I2C_SDA must be rerouted.",
+    "Net /DET_REF must not be changed.",
+    "New tracks must stay away from component R9.",
+    "At most 3 vias may be added."
+   ]
+  },
+  {
+   "board": "rvi_v2x_hardware_V2X",
+   "voice": "an engineer writing in French",
+   "text": "Salut, le composant R53 a été pivoté, il faut donc rerouter ses connexions. Attention, le net CAN_5V_SW ne doit pas être modifié. Les nouvelles pistes doivent impérativement passer par la face supérieure et on ne peut ajouter que 2 vias maximum.",
+   "want": {
+    "nets": [
+     "5V0_HOST",
+     "~{HUB_RESET}"
+    ],
+    "protected": [
+     "CAN_5V_SW"
+    ],
+    "objective": null,
+    "limits": {
+     "vias": 2
+    },
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    }
+   },
+   "names": [
+    "R53",
+    "CAN_5V_SW"
+   ],
+   "told": [
+    "Component R53 was rotated and its connections must be rerouted.",
+    "Net CAN_5V_SW must not be changed.",
+    "New tracks may only run on the top side of the board.",
+    "At most 2 vias may be added."
+   ]
+  },
+  {
+   "board": "navelino-leaf_navelino-leaf",
+   "voice": "an engineer writing in simplified Chinese",
+   "text": "麻烦把 P3 挪到离 D1 更近的位置，不需要重新布线。",
+   "want": null,
+   "names": [
+    "P3",
+    "D1"
+   ],
+   "told": [
+    "They want you to put component P3 closer to component D1. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "Hardware_Playground_NRF52832_Touch_Switch_Power_Supply",
+   "voice": "a polite customer who puts the request at the end of a longer message",
+   "text": "Hi there! I was just looking over the current layout progress and everything is looking great so far. I appreciate all the hard work you're putting into these boards. Regarding the routing updates, could you please ensure that net R2_2 remains exactly as it is, but go ahead and reroute net H3_1?",
+   "want": {
+    "nets": [
+     "H3_1"
+    ],
+    "protected": [
+     "R2_2"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "H3_1",
+    "R2_2"
+   ],
+   "told": [
+    "Net H3_1 must be rerouted.",
+    "Net R2_2 must not be changed."
+   ]
+  },
+  {
+   "board": "bee-light-measurement-matrix_bee-light-measurement-matrix",
+   "voice": "a terse senior PCB designer",
+   "text": "Move D15 closer to Q1.",
+   "want": null,
+   "names": [
+    "D15",
+    "Q1"
+   ],
+   "told": [
+    "They want you to put component D15 closer to component Q1. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "SAMPad_SAMPad",
+   "voice": "a chatty hardware intern",
+   "text": "Hey! Just checking in—could you please update the value for C22 on that layout for me?",
+   "want": null,
+   "names": [
+    "C22"
+   ],
+   "told": [
+    "They want you to change the value of component C22."
+   ]
+  },
+  {
+   "board": "Teensy-Hats_Teensy-7-Segment-Hat",
+   "voice": "an engineer whose first language is not English, with small grammar mistakes",
+   "text": "Hey, I changed orientation of J3 so we need to reroute the connections.",
+   "want": {
+    "nets": [
+     "+3V3",
+     "/MISO",
+     "/MOSI",
+     "/SCLK",
+     "/SD_CS",
+     "GND"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "J3"
+   ],
+   "told": [
+    "Component J3 was rotated and its connections must be rerouted."
+   ]
+  },
+  {
+   "board": "LoRaPP_loramod",
+   "voice": "someone typing fast on a phone, lower case and abbreviations, but names copied exactly",
+   "text": "hey, need /RF_OUT to be rerouted but keep /RFI_HF as is. also make sure new tracks dont go near C2",
+   "want": {
+    "nets": [
+     "/RF_OUT"
+    ],
+    "protected": [
+     "/RFI_HF"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "C2"
+     ]
+    }
+   },
+   "names": [
+    "/RF_OUT",
+    "/RFI_HF",
+    "C2"
+   ],
+   "told": [
+    "Net /RF_OUT must be rerouted.",
+    "Net /RFI_HF must not be changed.",
+    "New tracks must stay away from component C2."
+   ]
+  },
+  {
+   "board": "red-scout_red-scout-aa",
+   "voice": "a formal project lead",
+   "text": "Please ensure that Net PWM6 and Net TX0 are rerouted, taking care to keep the new tracks clear of component R9.",
+   "want": {
+    "nets": [
+     "PWM6",
+     "TX0"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "R9"
+     ]
+    }
+   },
+   "names": [
+    "PWM6",
+    "TX0",
+    "R9"
+   ],
+   "told": [
+    "Net PWM6 and Net TX0 must be rerouted.",
+    "New tracks must stay away from component R9."
+   ]
+  },
+  {
+   "board": "blinktronicator_.kicad_pcb",
+   "voice": "an annoyed engineer late at night",
+   "text": "It is way past midnight and I’m looking at these files—please reroute D13 but do not change D14.",
+   "want": {
+    "nets": [
+     "D13"
+    ],
+    "protected": [
+     "D14"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "D13",
+    "D14"
+   ],
+   "told": [
+    "Net D13 must be rerouted.",
+    "Net D14 must not be changed."
+   ]
+  },
+  {
+   "board": "MAVRIC_Hardware__autosave-Motherboard",
+   "voice": "a hobbyist who explains the background first",
+   "text": "I was looking over the layout for the new prototype and noticed a few things regarding the routing. I'm trying to keep the trace lengths as tight as possible to minimize interference, but we need to reroute /TestLED2. Please make sure /SCL1 stays exactly as it is, though. Just keep in mind that we can only add a maximum of 2 vias for these adjustments.",
+   "want": {
+    "nets": [
+     "/TestLED2"
+    ],
+    "protected": [
+     "/SCL1"
+    ],
+    "objective": null,
+    "limits": {
+     "vias": 2
+    },
+    "guide": {}
+   },
+   "names": [
+    "/TestLED2",
+    "/SCL1"
+   ],
+   "told": [
+    "Net /TestLED2 must be rerouted.",
+    "Net /SCL1 must not be changed.",
+    "At most 2 vias may be added."
+   ]
+  },
+  {
+   "board": "kitspace_d20_r0.1",
+   "voice": "an engineer writing in German",
+   "text": "Hallo, bitte richte swdio neu aus, aber achte darauf, dass ice_config_miso unverändert bleibt.",
+   "want": {
+    "nets": [
+     "swdio"
+    ],
+    "protected": [
+     "ice_config_miso"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "swdio",
+    "ice_config_miso"
+   ],
+   "told": [
+    "Net swdio must be rerouted.",
+    "Net ice_config_miso must not be changed."
+   ]
+  },
+  {
+   "board": "Board-RZA1L_BoardRZA1",
+   "voice": "an engineer writing in Spanish",
+   "text": "Hola, por favor reubica las rutas de las nets /RAM_D13 y /SYS_CLK.",
+   "want": {
+    "nets": [
+     "/RAM_D13",
+     "/SYS_CLK"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "/RAM_D13",
+    "/SYS_CLK"
+   ],
+   "told": [
+    "Net /RAM_D13 and Net /SYS_CLK must be rerouted."
+   ]
+  },
+  {
+   "board": "kitspace_EEZ%20DIB%20MCU%20r1B2",
+   "voice": "an engineer writing in French",
+   "text": "Salut, suite au remplacement de C27, il faut rerouter ses connexions en veillant à ce que les nouvelles pistes ne passent pas à proximité de R53.",
+   "want": {
+    "nets": [
+     "GND",
+     "VDD"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "R53"
+     ]
+    }
+   },
+   "names": [
+    "C27",
+    "R53"
+   ],
+   "told": [
+    "Component C27 was replaced and its connections must be rerouted.",
+    "New tracks must stay away from component R53."
+   ]
+  },
+  {
+   "board": "SPEX_HAB_Mainboard_Hardware__autosave-Power",
+   "voice": "an engineer writing in simplified Chinese",
+   "text": "麻烦把 /lifepo4Charger/Vout 和 /SWD_CLK 这两个网络重新布线一下，注意新走线要避开 U5。",
+   "want": {
+    "nets": [
+     "/SWD_CLK",
+     "/lifepo4Charger/Vout"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "U5"
+     ]
+    }
+   },
+   "names": [
+    "/lifepo4Charger/Vout",
+    "/SWD_CLK",
+    "U5"
+   ],
+   "told": [
+    "Net /lifepo4Charger/Vout and Net /SWD_CLK must be rerouted.",
+    "New tracks must stay away from component U5."
+   ]
+  },
+  {
+   "board": "motor_control_hardware_poncho",
+   "voice": "a polite customer who puts the request at the end of a longer message",
+   "text": "Hello there! I hope your day is going well so far. I've been reviewing the layout files we discussed earlier and everything looks like it's progressing nicely. I'm really looking forward to seeing the final iteration of the design. When you have a moment, could you please pour copper on net /I2C_SCL?",
+   "want": null,
+   "names": [
+    "/I2C_SCL"
+   ],
+   "told": [
+    "They want you to pour copper on net /I2C_SCL."
+   ]
+  },
+  {
+   "board": "kitspace_teensy-fx",
+   "voice": "a terse senior PCB designer",
+   "text": "Just confirming if D2 is in stock; no need to reroute.",
+   "want": null,
+   "names": [
+    "D2"
+   ],
+   "told": [
+    "They want you to check whether component D2 is in stock. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "VB-IoT1_VB-IoT1_v1",
+   "voice": "a chatty hardware intern",
+   "text": "Hey! Just checking in on the layout—could you please reroute ATM_RXD, but make sure imx2V5_OUT stays exactly where it is? Thanks!",
+   "want": {
+    "nets": [
+     "ATM_RXD"
+    ],
+    "protected": [
+     "imx2V5_OUT"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "ATM_RXD",
+    "imx2V5_OUT"
+   ],
+   "told": [
+    "Net ATM_RXD must be rerouted.",
+    "Net imx2V5_OUT must not be changed."
+   ]
+  },
+  {
+   "board": "kitspace_parasite",
+   "voice": "an engineer whose first language is not English, with small grammar mistakes",
+   "text": "Please reroute Net LED, but for Net CPARA you must not change it.",
+   "want": {
+    "nets": [
+     "LED"
+    ],
+    "protected": [
+     "CPARA"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "LED",
+    "CPARA"
+   ],
+   "told": [
+    "Net LED must be rerouted.",
+    "Net CPARA must not be changed."
+   ]
+  },
+  {
+   "board": "FT231X_breakout_FTDI_FT231XS-U_Breakout",
+   "voice": "someone typing fast on a phone, lower case and abbreviations, but names copied exactly",
+   "text": "hey, C1 got rotated so u gotta reroute the connections. new tracks gotta stay on bottom side only. can only add max 2 vias.",
+   "want": {
+    "nets": [
+     "GND",
+     "VCC"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {
+     "vias": 2
+    },
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    }
+   },
+   "names": [
+    "C1"
+   ],
+   "told": [
+    "Component C1 was rotated and its connections must be rerouted.",
+    "New tracks may only run on the bottom side of the board.",
+    "At most 2 vias may be added."
+   ]
+  },
+  {
+   "board": "retrocon_bbb-adapter",
+   "voice": "a formal project lead",
+   "text": "Please be advised that since R2 has been relocated, its connections require rerouting.",
+   "want": {
+    "nets": [
+     "+3V3",
+     "BB_I2C2_SCL"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "R2"
+   ],
+   "told": [
+    "Component R2 was moved and its connections must be rerouted."
+   ]
+  },
+  {
+   "board": "ToslinkCNC__autosave-ToslinkCNC_OneAxis",
+   "voice": "an annoyed engineer late at night",
+   "text": "Look, I’m exhausted, but I need you to reroute the connections for SW1 because it was replaced. Just make sure the new tracks stay on the bottom side of the board only.",
+   "want": {
+    "nets": [
+     "+3V3",
+     "AXIS_1",
+     "AXIS_2",
+     "AXIS_3"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    }
+   },
+   "names": [
+    "SW1"
+   ],
+   "told": [
+    "Component SW1 was replaced and its connections must be rerouted.",
+    "New tracks may only run on the bottom side of the board."
+   ]
+  },
+  {
+   "board": "Shift-out-32-HC595_Shift-out",
+   "voice": "a hobbyist who explains the background first",
+   "text": "Hey, I was looking over the layout and noticed we need to adjust the routing for /BCK. When you do that, please make sure the new tracks don't go near C8, and try to keep it to a maximum of 3 vias.",
+   "want": {
+    "nets": [
+     "/BCK"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {
+     "vias": 3
+    },
+    "guide": {
+     "avoid": [
+      "C8"
+     ]
+    }
+   },
+   "names": [
+    "/BCK",
+    "C8"
+   ],
+   "told": [
+    "Net /BCK must be rerouted.",
+    "New tracks must stay away from component C8.",
+    "At most 3 vias may be added."
+   ]
+  },
+  {
+   "board": "RC2014_RC2014 IDE",
+   "voice": "an engineer writing in German",
+   "text": "Kannst du bitte kurz prüfen, ob R3 bei uns auf Lager ist?",
+   "want": null,
+   "names": [
+    "R3"
+   ],
+   "told": [
+    "They want you to check whether component R3 is in stock."
+   ]
+  },
+  {
+   "board": "esp8266_32x32panel_esp_12_f_595_ORDERED",
+   "voice": "an engineer writing in Spanish",
+   "text": "Hola, por favor reorienta la red BCK; las nuevas pistas deben ir exclusivamente por la cara inferior y solo puedes añadir como máximo 1 vía.",
+   "want": {
+    "nets": [
+     "BCK"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {
+     "vias": 1
+    },
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    }
+   },
+   "names": [
+    "BCK"
+   ],
+   "told": [
+    "Net BCK must be rerouted.",
+    "New tracks may only run on the bottom side of the board.",
+    "At most 1 vias may be added."
+   ]
+  },
+  {
+   "board": "fuzzer_fuzzer",
+   "voice": "an engineer writing in French",
+   "text": "Salut, le composant J5 a été pivoté, il faut donc rerouter ses connexions. Attention, le net /BOOT ne doit pas être modifié et les nouvelles pistes doivent impérativement passer uniquement sur la face inférieure de la carte.",
+   "want": {
+    "nets": [
+     "+5V",
+     "GND",
+     "VDD"
+    ],
+    "protected": [
+     "/BOOT"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    }
+   },
+   "names": [
+    "J5",
+    "/BOOT"
+   ],
+   "told": [
+    "Component J5 was rotated and its connections must be rerouted.",
+    "Net /BOOT must not be changed.",
+    "New tracks may only run on the bottom side of the board."
+   ]
+  },
+  {
+   "board": "mojo-nes_mojo-nes",
+   "voice": "an engineer writing in simplified Chinese",
+   "text": "麻烦帮忙重走一下 /PA3 的走线。",
+   "want": {
+    "nets": [
+     "/PA3"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "/PA3"
+   ],
+   "told": [
+    "Net /PA3 must be rerouted."
+   ]
+  },
+  {
+   "board": "xmasOrn_xmasOrn",
+   "voice": "a polite customer who puts the request at the end of a longer message",
+   "text": "Hi there! I hope your week is going well so far. I've been reviewing the current layout progress and everything looks like it's coming along nicely. I just wanted to reach out regarding a small adjustment for the current board. Could you please lock net /O13?",
+   "want": null,
+   "names": [
+    "/O13"
+   ],
+   "told": [
+    "They want you to lock net /O13. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "navelino_navelino",
+   "voice": "a terse senior PCB designer",
+   "text": "Reroute PB0 on the bottom layer only, keeping clear of P3.",
+   "want": {
+    "nets": [
+     "PB0"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ],
+     "avoid": [
+      "P3"
+     ]
+    }
+   },
+   "names": [
+    "PB0",
+    "P3"
+   ],
+   "told": [
+    "Net PB0 must be rerouted.",
+    "New tracks may only run on the bottom side of the board.",
+    "New tracks must stay away from component P3."
+   ]
+  },
+  {
+   "board": "kitspace_mppt-1210-hus",
+   "voice": "a chatty hardware intern",
+   "text": "Hey! Just a heads up that Q1 got moved around, so we're going to need to reroute those connections, but please make sure the new tracks stay clear of R23!",
+   "want": {
+    "nets": [
+     "/DCDC power stage/SOLAR+",
+     "/DCDC power stage/SW_NODE",
+     "Net-(Q1-PadG)"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "R23"
+     ]
+    }
+   },
+   "names": [
+    "Q1",
+    "R23"
+   ],
+   "told": [
+    "Component Q1 was shifted and its connections must be rerouted.",
+    "New tracks must stay away from component R23."
+   ]
+  },
+  {
+   "board": "OpenHardwareExG_Shield_OpenHardwareExG_Shield_Test_Board_all_panelled",
+   "voice": "an engineer whose first language is not English, with small grammar mistakes",
+   "text": "Hi, please you need to reroute net /SHIFT_CLK_BOGUS_ISO. Thanks.",
+   "want": {
+    "nets": [
+     "/SHIFT_CLK_BOGUS_ISO"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "/SHIFT_CLK_BOGUS_ISO"
+   ],
+   "told": [
+    "Net /SHIFT_CLK_BOGUS_ISO must be rerouted."
+   ]
+  },
+  {
+   "board": "DAC-ADAU1966_DAC-ADAU1966",
+   "voice": "someone typing fast on a phone, lower case and abbreviations, but names copied exactly",
+   "text": "hey, C328 moved so u need to reroute the connections pls",
+   "want": {
+    "nets": [
+     "GNDA",
+     "VAA"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "C328"
+   ],
+   "told": [
+    "Component C328 was shifted and its connections must be rerouted."
+   ]
+  },
+  {
+   "board": "ESP07-Breakout_ESP07-Breakout",
+   "voice": "a formal project lead",
+   "text": "Please proceed with pouring copper on net /GPIO0.",
+   "want": null,
+   "names": [
+    "/GPIO0"
+   ],
+   "told": [
+    "They want you to pour copper on net /GPIO0."
+   ]
+  },
+  {
+   "board": "kitspace_TS100C",
+   "voice": "an annoyed engineer late at night",
+   "text": "Look, it's way too late for this, but I need you to reroute CC2 and make sure the new tracks don't go near U7.",
+   "want": {
+    "nets": [
+     "CC2"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "U7"
+     ]
+    }
+   },
+   "names": [
+    "CC2",
+    "U7"
+   ],
+   "told": [
+    "Net CC2 must be rerouted.",
+    "New tracks must stay away from component U7."
+   ]
+  },
+  {
+   "board": "OpAmpPassXsistorBenchSupply_OpAmpPassXsistorBenchSupply",
+   "voice": "a hobbyist who explains the background first",
+   "text": "I've been spending some time looking over the current layout and realized we need to adjust the path for Vcontrol. Since we're trying to keep the bottom side clear, please ensure all the new routing stays on the top layer. You'll need to steer those traces away from R36, and just a heads up that we can't exceed a total of 4 vias for this change.",
+   "want": {
+    "nets": [
+     "Vcontrol"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {
+     "vias": 4
+    },
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ],
+     "avoid": [
+      "R36"
+     ]
+    }
+   },
+   "names": [
+    "Vcontrol",
+    "R36"
+   ],
+   "told": [
+    "Net Vcontrol must be rerouted.",
+    "New tracks may only run on the top side of the board.",
+    "New tracks must stay away from component R36.",
+    "At most 4 vias may be added."
+   ]
+  },
+  {
+   "board": "TMC261-stepstick_TMC261-stepstick-v1.1",
+   "voice": "an engineer writing in German",
+   "text": "Könntest du bitte den Bauteil R7 aus dem Layout entfernen?",
+   "want": null,
+   "names": [
+    "R7"
+   ],
+   "told": [
+    "They want you to remove component R7."
+   ]
+  },
+  {
+   "board": "Hardware_Playground_rpi_zero",
+   "voice": "an engineer writing in Spanish",
+   "text": "Hola, movimos el componente C3, así que es necesario volver a trazar sus conexiones.",
+   "want": {
+    "nets": [
+     "+5V",
+     "GND"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "C3"
+   ],
+   "told": [
+    "Component C3 was shifted and its connections must be rerouted."
+   ]
+  },
+  {
+   "board": "BeaconBuddy_BeaconBuddy",
+   "voice": "an engineer writing in French",
+   "text": "Salut, il faudrait rerouter le net /ANT sur le PCB.",
+   "want": {
+    "nets": [
+     "/ANT"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "/ANT"
+   ],
+   "told": [
+    "Net /ANT must be rerouted."
+   ]
+  },
+  {
+   "board": "timecircuits-hardware_BTTF-TimeCircuits",
+   "voice": "an engineer writing in simplified Chinese",
+   "text": "麻烦帮忙把 C3 的数值修改一下。",
+   "want": null,
+   "names": [
+    "C3"
+   ],
+   "told": [
+    "They want you to change the value of component C3."
+   ]
+  },
+  {
+   "board": "kitspace_d20_tri_r0.2",
+   "voice": "a polite customer who puts the request at the end of a longer message",
+   "text": "Hi there! I hope you're having a productive day so far. I've been reviewing the current design progress and everything is looking great. I was just looking over the specifications for the power section and noticed a small discrepancy in the parts list. Could you please update the value for Q12?",
+   "want": null,
+   "names": [
+    "Q12"
+   ],
+   "told": [
+    "They want you to change the value of component Q12. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "minima-hardware_FrontPanel",
+   "voice": "a terse senior PCB designer",
+   "text": "Check if P5 is in stock.",
+   "want": null,
+   "names": [
+    "P5"
+   ],
+   "told": [
+    "They want you to check whether component P5 is in stock."
+   ]
+  },
+  {
+   "board": "TeensyProtoboard_TeensyProtoboard",
+   "voice": "a chatty hardware intern",
+   "text": "Hey! Just checking in—could you please reroute Net PIN10 and Net PIN0 when you're working on the layout? Thanks!",
+   "want": {
+    "nets": [
+     "PIN0",
+     "PIN10"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "PIN10",
+    "PIN0"
+   ],
+   "told": [
+    "Net PIN10 and Net PIN0 must be rerouted."
+   ]
+  },
+  {
+   "board": "P8000_WDC_Emulator_P8000_WDC_Emulator",
+   "voice": "an engineer whose first language is not English, with small grammar mistakes",
+   "text": "Hi, please can you move Q1 to opposite side of board? No need for reroute.",
+   "want": null,
+   "names": [
+    "Q1"
+   ],
+   "told": [
+    "They want you to flip component Q1 to the other side of the board. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "constant-current-h-bridge_constant_current_source",
+   "voice": "someone typing fast on a phone, lower case and abbreviations, but names copied exactly",
+   "text": "hey, need to reroute /TXD and /lcd_dc but keep GND same. can only add 1 via max.",
+   "want": {
+    "nets": [
+     "/TXD",
+     "/lcd_dc"
+    ],
+    "protected": [
+     "GND"
+    ],
+    "objective": null,
+    "limits": {
+     "vias": 1
+    },
+    "guide": {}
+   },
+   "names": [
+    "/TXD",
+    "/lcd_dc",
+    "GND"
+   ],
+   "told": [
+    "Net /TXD and Net /lcd_dc must be rerouted.",
+    "Net GND must not be changed.",
+    "At most 1 vias may be added."
+   ]
+  },
+  {
+   "board": "elec_turbo_brushless",
+   "voice": "a formal project lead",
+   "text": "Please ensure that /VCP_2 is rerouted, keeping in mind that all new tracks must be placed exclusively on the bottom side of the board.",
+   "want": {
+    "nets": [
+     "/VCP_2"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    }
+   },
+   "names": [
+    "/VCP_2"
+   ],
+   "told": [
+    "Net /VCP_2 must be rerouted.",
+    "New tracks may only run on the bottom side of the board."
+   ]
+  },
+  {
+   "board": "L6235-PCB_L6235",
+   "voice": "an annoyed engineer late at night",
+   "text": "Look, I’m exhausted, but D2 got rotated so you need to reroute the connections, and you can only add a maximum of 4 vias to do it.",
+   "want": {
+    "nets": [
+     "Net-(Cboot1-Pad2)",
+     "Net-(D1-Pad1)"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {
+     "vias": 4
+    },
+    "guide": {}
+   },
+   "names": [
+    "D2"
+   ],
+   "told": [
+    "Component D2 was rotated and its connections must be rerouted.",
+    "At most 4 vias may be added."
+   ]
+  },
+  {
+   "board": "kitspace_test-jig",
+   "voice": "a hobbyist who explains the background first",
+   "text": "Hey, I was looking over the layout and realized we have a bit of a routing conflict with the /SCL net. I'll need you to move that path, but please keep the new traces strictly on the top layer. We have to be careful with the hole count, so try to keep the total number of added vias to a maximum of 4.",
+   "want": {
+    "nets": [
+     "/SCL"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {
+     "vias": 4
+    },
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    }
+   },
+   "names": [
+    "/SCL"
+   ],
+   "told": [
+    "Net /SCL must be rerouted.",
+    "New tracks may only run on the top side of the board.",
+    "At most 4 vias may be added."
+   ]
+  },
+  {
+   "board": "OpenHardwareExG_Shield_OpenHardwareExG_Shield_Test_Board",
+   "voice": "an engineer writing in German",
+   "text": "Könntest du bitte das Bauteil D3 auf die andere Seite der Platine setzen?",
+   "want": null,
+   "names": [
+    "D3"
+   ],
+   "told": [
+    "They want you to flip component D3 to the other side of the board."
+   ]
+  },
+  {
+   "board": "MixSID_mixsid",
+   "voice": "an engineer writing in Spanish",
+   "text": "Hola, movimos el componente JP8 y es necesario volver a trazar sus conexiones; ten en cuenta que las nuevas pistas solo pueden ir por la capa superior de la placa.",
+   "want": {
+    "nets": [
+     "/S2IN",
+     "Net-(C13-Pad2)",
+     "Net-(JP8-Pad3)"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    }
+   },
+   "names": [
+    "JP8"
+   ],
+   "told": [
+    "Component JP8 was moved and its connections must be rerouted.",
+    "New tracks may only run on the top side of the board."
+   ]
+  },
+  {
+   "board": "SPEX_HAB_Mainboard_Hardware_Spex-Mainboard-Hardware",
+   "voice": "an engineer writing in French",
+   "text": "Salut, il faut rerouter les nets SPI0_MOSI et SD_CTRL. Attention, les nouvelles pistes doivent impérativement passer uniquement sur la face inférieure de la carte.",
+   "want": {
+    "nets": [
+     "SD_CTRL",
+     "SPI0_MOSI"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    }
+   },
+   "names": [
+    "SPI0_MOSI",
+    "SD_CTRL"
+   ],
+   "told": [
+    "Net SPI0_MOSI and Net SD_CTRL must be rerouted.",
+    "New tracks may only run on the bottom side of the board."
+   ]
+  },
+  {
+   "board": "pocketbone-kicad_pocketbone-kicad",
+   "voice": "an engineer writing in simplified Chinese",
+   "text": "麻烦把 UART0_RXD 重新布线，但 USB1_ID 请保持现状，不要变动。",
+   "want": {
+    "nets": [
+     "UART0_RXD"
+    ],
+    "protected": [
+     "USB1_ID"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "UART0_RXD",
+    "USB1_ID"
+   ],
+   "told": [
+    "Net UART0_RXD must be rerouted.",
+    "Net USB1_ID must not be changed."
+   ]
+  },
+  {
+   "board": "karabas-nano_karabas-nano-revB",
+   "voice": "a polite customer who puts the request at the end of a longer message",
+   "text": "Hi there, I was just looking over the current layout progress and everything is looking quite good so far. I appreciate the hard work you're putting into this design. Regarding the specific routing requirements, I need to ensure that /MD7 remains exactly as it is currently placed. However, could you please reroute /KB1 and /A10, keeping in mind that we can only add a maximum of 3 vias?",
+   "want": {
+    "nets": [
+     "/A10",
+     "/KB1"
+    ],
+    "protected": [
+     "/MD7"
+    ],
+    "objective": null,
+    "limits": {
+     "vias": 3
+    },
+    "guide": {}
+   },
+   "names": [
+    "/KB1",
+    "/A10",
+    "/MD7"
+   ],
+   "told": [
+    "Net /KB1 and Net /A10 must be rerouted.",
+    "Net /MD7 must not be changed.",
+    "At most 3 vias may be added."
+   ]
+  },
+  {
+   "board": "kitspace_Driverino-Shield",
+   "voice": "a terse senior PCB designer",
+   "text": "Move R21 closer to C9.",
+   "want": null,
+   "names": [
+    "R21",
+    "C9"
+   ],
+   "told": [
+    "They want you to put component R21 closer to component C9."
+   ]
+  },
+  {
+   "board": "wavegen_wavegen",
+   "voice": "a chatty hardware intern",
+   "text": "Hey! So, I was looking at the layout and I think we should move J3 to the opposite side of the board instead of where it is now, but we can just leave the existing traces as they are!",
+   "want": null,
+   "names": [
+    "J3"
+   ],
+   "told": [
+    "They want you to flip component J3 to the other side of the board. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "hamityanik_ULP-Weather-Logger",
+   "voice": "an engineer whose first language is not English, with small grammar mistakes",
+   "text": "Hello, please you can move R7 to the other side of the board. No need to reroute.",
+   "want": null,
+   "names": [
+    "R7"
+   ],
+   "told": [
+    "They want you to flip component R7 to the other side of the board. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "klangorium_logic_noise_playground",
+   "voice": "someone typing fast on a phone, lower case and abbreviations, but names copied exactly",
+   "text": "hey, can u tell me what components are on /vca_eg/audio_in_A? dont need any rerouting stuff, just the parts.",
+   "want": null,
+   "names": [
+    "/vca_eg/audio_in_A"
+   ],
+   "told": [
+    "They want you to say which components are on net /vca_eg/audio_in_A. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "BlueBerry-Zero_blueberry",
+   "voice": "a formal project lead",
+   "text": "Please ensure that /PI_I2C_SCL is rerouted while maintaining sufficient clearance from R4.",
+   "want": {
+    "nets": [
+     "/PI_I2C_SCL"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "R4"
+     ]
+    }
+   },
+   "names": [
+    "/PI_I2C_SCL",
+    "R4"
+   ],
+   "told": [
+    "Net /PI_I2C_SCL must be rerouted.",
+    "New tracks must stay away from component R4."
+   ]
+  },
+  {
+   "board": "sb-serial-usb_ch340",
+   "voice": "an annoyed engineer late at night",
+   "text": "Look, I'm looking at the layout and C4 moved, so you need to reroute those connections, but make sure the new tracks don't go near Y1.",
+   "want": {
+    "nets": [
+     "+5V",
+     "GND"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "Y1"
+     ]
+    }
+   },
+   "names": [
+    "C4",
+    "Y1"
+   ],
+   "told": [
+    "Component C4 was shifted and its connections must be rerouted.",
+    "New tracks must stay away from component Y1."
+   ]
+  },
+  {
+   "board": "medusa_medusa_cape",
+   "voice": "a hobbyist who explains the background first",
+   "text": "Hey, I've been tinkering with this layout and noticed a few things. I think we need to reroute /FPGA/BF14 and /FPGA/BF17, but we have to make sure the new tracks stay clear of R6. I'm trying to keep the rest of the board exactly the same, so let's only change as little as possible.",
+   "want": {
+    "nets": [
+     "/FPGA/BF14",
+     "/FPGA/BF17"
+    ],
+    "protected": [],
+    "objective": "minimal",
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "R6"
+     ]
+    }
+   },
+   "names": [
+    "/FPGA/BF14",
+    "/FPGA/BF17",
+    "R6"
+   ],
+   "told": [
+    "Net /FPGA/BF14 and Net /FPGA/BF17 must be rerouted.",
+    "New tracks must stay away from component R6.",
+    "As little as possible should change."
+   ]
+  },
+  {
+   "board": "bobc_led_clock",
+   "voice": "an engineer writing in German",
+   "text": "Könntest du bitte R2 auf die andere Seite des Boards setzen?",
+   "want": null,
+   "names": [
+    "R2"
+   ],
+   "told": [
+    "They want you to flip component R2 to the other side of the board."
+   ]
+  },
+  {
+   "board": "Eggbot-Spherebot-polargraph-Controller_eggbot-spherebot-polargraph-controller",
+   "voice": "an engineer writing in Spanish",
+   "text": "Hola, se movió el componente C2 y hay que redirigir sus conexiones. Las nuevas pistas deben ir exclusivamente por la cara inferior y solo se pueden añadir como máximo 2 vías.",
+   "want": {
+    "nets": [
+     "+12V",
+     "GND"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {
+     "vias": 2
+    },
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    }
+   },
+   "names": [
+    "C2"
+   ],
+   "told": [
+    "Component C2 was moved and its connections must be rerouted.",
+    "New tracks may only run on the bottom side of the board.",
+    "At most 2 vias may be added."
+   ]
+  },
+  {
+   "board": "reach-nrf51822-hardware_reach-target-hw",
+   "voice": "an engineer writing in French",
+   "text": "Salut, pourrais-tu inverser les positions des composants X2 et R9 sur le PCB ?",
+   "want": null,
+   "names": [
+    "X2",
+    "R9"
+   ],
+   "told": [
+    "They want you to swap components X2 and R9."
+   ]
+  },
+  {
+   "board": "Electronics-MainBoard_MainBoard",
+   "voice": "an engineer writing in simplified Chinese",
+   "text": "请帮忙把 /SCL_5V 重新布线，但 /CH0 保持不变。另外，客户要求尽可能减少过孔数量。",
+   "want": {
+    "nets": [
+     "/SCL_5V"
+    ],
+    "protected": [
+     "/CH0"
+    ],
+    "objective": "vias",
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "/SCL_5V",
+    "/CH0"
+   ],
+   "told": [
+    "Net /SCL_5V must be rerouted.",
+    "Net /CH0 must not be changed.",
+    "They want as few vias as possible."
+   ]
+  },
+  {
+   "board": "Shift-in-32-HC165_shift-in",
+   "voice": "a polite customer who puts the request at the end of a longer message",
+   "text": "Hi there, I was just looking over the current layout and had a few thoughts on the routing. I'm trying to keep the modifications as minimal as possible to avoid unnecessary complexity, but we do need to move the path for /BCK. Please make sure that /WCK remains exactly where it is currently, and just ensure that any new tracks you draw don't go near C3. Could you please reroute /BCK while keeping everything else the same?",
+   "want": {
+    "nets": [
+     "/BCK"
+    ],
+    "protected": [
+     "/WCK"
+    ],
+    "objective": "minimal",
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "C3"
+     ]
+    }
+   },
+   "names": [
+    "/BCK",
+    "/WCK",
+    "C3"
+   ],
+   "told": [
+    "Net /BCK must be rerouted.",
+    "Net /WCK must not be changed.",
+    "New tracks must stay away from component C3.",
+    "As little as possible should change."
+   ]
+  },
+  {
+   "board": "kitspace_Minisumo_V2.1",
+   "voice": "a terse senior PCB designer",
+   "text": "Reroute /INPUT_2 and /IO1, but leave /IO2 alone. Keep via count to a minimum.",
+   "want": {
+    "nets": [
+     "/INPUT_2",
+     "/IO1"
+    ],
+    "protected": [
+     "/IO2"
+    ],
+    "objective": "vias",
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "/INPUT_2",
+    "/IO1",
+    "/IO2"
+   ],
+   "told": [
+    "Net /INPUT_2 and Net /IO1 must be rerouted.",
+    "Net /IO2 must not be changed.",
+    "They want as few vias as possible."
+   ]
+  },
+  {
+   "board": "MYS-PMS7003_MYS-PMS7003",
+   "voice": "a chatty hardware intern",
+   "text": "Hey! I'm just working through the layout and I noticed that R1 needs to be flipped over to the opposite side of the board—could you move that for me?",
+   "want": null,
+   "names": [
+    "R1"
+   ],
+   "told": [
+    "They want you to flip component R1 to the other side of the board."
+   ]
+  },
+  {
+   "board": "PGA2311_pga2311",
+   "voice": "an engineer whose first language is not English, with small grammar mistakes",
+   "text": "Hi, we change component P4 so you need to reroute the connections. Please make sure GND_D is not changed.",
+   "want": {
+    "nets": [
+     "GND_A",
+     "VOUT_L"
+    ],
+    "protected": [
+     "GND_D"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "P4",
+    "GND_D"
+   ],
+   "told": [
+    "Component P4 was replaced and its connections must be rerouted.",
+    "Net GND_D must not be changed."
+   ]
+  },
+  {
+   "board": "WHCS-Base-Station_base-station",
+   "voice": "someone typing fast on a phone, lower case and abbreviations, but names copied exactly",
+   "text": "hey, need to reroute /LRST but keep /RST exactly as is. pls make sure new tracks only go on the top side and stay clear of D1. thx",
+   "want": {
+    "nets": [
+     "/LRST"
+    ],
+    "protected": [
+     "/RST"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ],
+     "avoid": [
+      "D1"
+     ]
+    }
+   },
+   "names": [
+    "/LRST",
+    "/RST",
+    "D1"
+   ],
+   "told": [
+    "Net /LRST must be rerouted.",
+    "Net /RST must not be changed.",
+    "New tracks may only run on the top side of the board.",
+    "New tracks must stay away from component D1."
+   ]
+  },
+  {
+   "board": "DerKnopf_remote-control",
+   "voice": "a formal project lead",
+   "text": "Please ensure that the net /SCK is rerouted, but keep the net /IROUT exactly as it is. Please minimize any other modifications to the layout.",
+   "want": {
+    "nets": [
+     "/SCK"
+    ],
+    "protected": [
+     "/IROUT"
+    ],
+    "objective": "minimal",
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "/SCK",
+    "/IROUT"
+   ],
+   "told": [
+    "Net /SCK must be rerouted.",
+    "Net /IROUT must not be changed.",
+    "As little as possible should change."
+   ]
+  },
+  {
+   "board": "Starling_Starling_V1",
+   "voice": "an annoyed engineer late at night",
+   "text": "It's way too late for this, but /S_RX and /MOSI need to be rerouted.",
+   "want": {
+    "nets": [
+     "/MOSI",
+     "/S_RX"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "/S_RX",
+    "/MOSI"
+   ],
+   "told": [
+    "Net /S_RX and Net /MOSI must be rerouted."
+   ]
+  },
+  {
+   "board": "kitspace_filaSens",
+   "voice": "a hobbyist who explains the background first",
+   "text": "Hey, just a heads up on the layout: I ended up rotating R2, so you'll need to reroute its connections. The goal is to keep the via count as low as possible for this one.",
+   "want": {
+    "nets": [
+     "/MISO",
+     "/OUT"
+    ],
+    "protected": [],
+    "objective": "vias",
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "R2"
+   ],
+   "told": [
+    "Component R2 was rotated and its connections must be rerouted.",
+    "They want as few vias as possible."
+   ]
+  },
+  {
+   "board": "FireMC_rados",
+   "voice": "an engineer writing in German",
+   "text": "Hallo, bitte leite die Netze Vbuffer und Vesp noch einmal um.",
+   "want": {
+    "nets": [
+     "Vbuffer",
+     "Vesp"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "Vbuffer",
+    "Vesp"
+   ],
+   "told": [
+    "Net Vbuffer and Net Vesp must be rerouted."
+   ]
+  },
+  {
+   "board": "Starling_matrix",
+   "voice": "an engineer writing in Spanish",
+   "text": "Hola, es necesario volver a trazar la red GND.",
+   "want": {
+    "nets": [
+     "GND"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "GND"
+   ],
+   "told": [
+    "Net GND must be rerouted."
+   ]
+  },
+  {
+   "board": "Avem_Hardware_Avem_demo",
+   "voice": "an engineer writing in French",
+   "text": "Salut, il faut rerouter les nets BLDC2 et TX2, mais ne touche pas à BLDC1. On doit ajouter au maximum 1 via.",
+   "want": {
+    "nets": [
+     "BLDC2",
+     "TX2"
+    ],
+    "protected": [
+     "BLDC1"
+    ],
+    "objective": null,
+    "limits": {
+     "vias": 1
+    },
+    "guide": {}
+   },
+   "names": [
+    "BLDC2",
+    "TX2",
+    "BLDC1"
+   ],
+   "told": [
+    "Net BLDC2 and Net TX2 must be rerouted.",
+    "Net BLDC1 must not be changed.",
+    "At most 1 vias may be added."
+   ]
+  },
+  {
+   "board": "FlashProgrammer_flash_programmer",
+   "voice": "an engineer writing in simplified Chinese",
+   "text": "请帮忙把 /Control/D4 重新布线。注意 /Control/ISP_MISO 不能动。新走线只能在底层走，而且要避开 D703。",
+   "want": {
+    "nets": [
+     "/Control/D4"
+    ],
+    "protected": [
+     "/Control/ISP_MISO"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ],
+     "avoid": [
+      "D703"
+     ]
+    }
+   },
+   "names": [
+    "/Control/D4",
+    "/Control/ISP_MISO",
+    "D703"
+   ],
+   "told": [
+    "Net /Control/D4 must be rerouted.",
+    "Net /Control/ISP_MISO must not be changed.",
+    "New tracks may only run on the bottom side of the board.",
+    "New tracks must stay away from component D703."
+   ]
+  },
+  {
+   "board": "RFM69HCW_ATSHA204A_Breakout_RFM69HCW_ATSHA204A_Breakout",
+   "voice": "a polite customer who puts the request at the end of a longer message",
+   "text": "Hello! I was just looking over the latest layout designs for the new prototype. Everything looks great so far, but I noticed a small change in the physical placement. It appears that component C2 was shifted, so I was wondering if you could please reroute its connections.",
+   "want": {
+    "nets": [
+     "+3V3",
+     "GND"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "C2"
+   ],
+   "told": [
+    "Component C2 was shifted and its connections must be rerouted."
+   ]
+  },
+  {
+   "board": "Phased-Array-Microphone-using-FPGA_SateliteMicrophone",
+   "voice": "a terse senior PCB designer",
+   "text": "R6 was swapped, so reroute its connections but leave /CLK untouched.",
+   "want": {
+    "nets": [
+     "/Vref",
+     "GND"
+    ],
+    "protected": [
+     "/CLK"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "R6",
+    "/CLK"
+   ],
+   "told": [
+    "Component R6 was replaced and its connections must be rerouted.",
+    "Net /CLK must not be changed."
+   ]
+  },
+  {
+   "board": "wavegen_wavegen-alt",
+   "voice": "a chatty hardware intern",
+   "text": "Hey! I just saw your note about L2—I'll go ahead and pull that off the layout for you, and I'll just leave the rest of the traces exactly as they are since you didn't mention any rerouting!",
+   "want": null,
+   "names": [
+    "L2"
+   ],
+   "told": [
+    "They want you to remove component L2. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "cnlohr_wiflier_B",
+   "voice": "an engineer whose first language is not English, with small grammar mistakes",
+   "text": "Hi, can you please make the clearance for net +BATT bigger? Thanks!",
+   "want": null,
+   "names": [
+    "+BATT"
+   ],
+   "told": [
+    "They want you to make the clearance of net +BATT larger."
+   ]
+  },
+  {
+   "board": "pcb_HDMI2RGB_HDMI2RGB",
+   "voice": "someone typing fast on a phone, lower case and abbreviations, but names copied exactly",
+   "text": "hey, R24 moved so we gotta reroute the connections. make sure /CONNECTOR/PDATA3 stays the same tho. also just keep new tracks on the top side only.",
+   "want": {
+    "nets": [
+     "/CONNECTOR/HOST_IRQ_DRIVE",
+     "/CONNECTOR/HOST_IRQ_LED"
+    ],
+    "protected": [
+     "/CONNECTOR/PDATA3"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    }
+   },
+   "names": [
+    "R24",
+    "/CONNECTOR/PDATA3"
+   ],
+   "told": [
+    "Component R24 was shifted and its connections must be rerouted.",
+    "Net /CONNECTOR/PDATA3 must not be changed.",
+    "New tracks may only run on the top side of the board."
+   ]
+  },
+  {
+   "board": "elec-power-bms_OSBMS Balancer Rev1",
+   "voice": "a formal project lead",
+   "text": "Please ensure that the /DISCH1 net is rerouted during the next layout iteration.",
+   "want": {
+    "nets": [
+     "/DISCH1"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "/DISCH1"
+   ],
+   "told": [
+    "Net /DISCH1 must be rerouted."
+   ]
+  },
+  {
+   "board": "gwurrbus_pwm",
+   "voice": "an annoyed engineer late at night",
+   "text": "Look, I’m exhausted and it’s way too late for this, but can you please just swap out the value for R4?",
+   "want": null,
+   "names": [
+    "R4"
+   ],
+   "told": [
+    "They want you to change the value of component R4."
+   ]
+  },
+  {
+   "board": "DerKnopf_digi-pot",
+   "voice": "a hobbyist who explains the background first",
+   "text": "I was taking a look at the current layout and noticed some clearance issues near the power section. We need to move the /Pot0_W net since it's currently too crowded. When you're rerouting it, please make sure the new tracks keep a safe distance from P1. Also, let's try to keep it simple and use a maximum of 2 vias for this change.",
+   "want": {
+    "nets": [
+     "/Pot0_W"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {
+     "vias": 2
+    },
+    "guide": {
+     "avoid": [
+      "P1"
+     ]
+    }
+   },
+   "names": [
+    "/Pot0_W",
+    "P1"
+   ],
+   "told": [
+    "Net /Pot0_W must be rerouted.",
+    "New tracks must stay away from component P1.",
+    "At most 2 vias may be added."
+   ]
+  },
+  {
+   "board": "a123-battery-integration_BCM",
+   "voice": "an engineer writing in German",
+   "text": "Könntest du bitte /Power/5V0_FB und GND umleiten? Der Net /Power/5V0_L darf dabei nicht verändert werden. Achte bitte darauf, so wenige Vias wie möglich zu verwenden.",
+   "want": {
+    "nets": [
+     "/Power/5V0_FB",
+     "GND"
+    ],
+    "protected": [
+     "/Power/5V0_L"
+    ],
+    "objective": "vias",
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "/Power/5V0_FB",
+    "GND",
+    "/Power/5V0_L"
+   ],
+   "told": [
+    "Net /Power/5V0_FB and Net GND must be rerouted.",
+    "Net /Power/5V0_L must not be changed.",
+    "They want as few vias as possible."
+   ]
+  },
+  {
+   "board": "FMCW_RADAR_Radar MCU",
+   "voice": "an engineer writing in Spanish",
+   "text": "Hola, se movió el componente R5, así que hay que rediseñar sus conexiones. Ten en cuenta que la red ADC_OE no debe modificarse y las nuevas pistas solo pueden ir por la cara inferior de la placa.",
+   "want": {
+    "nets": [
+     "MCP_UD_3V3",
+     "Net-(Q1-Pad1)"
+    ],
+    "protected": [
+     "ADC_OE"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    }
+   },
+   "names": [
+    "R5",
+    "ADC_OE"
+   ],
+   "told": [
+    "Component R5 was moved and its connections must be rerouted.",
+    "Net ADC_OE must not be changed.",
+    "New tracks may only run on the bottom side of the board."
+   ]
+  },
+  {
+   "board": "linklayer_contact",
+   "voice": "an engineer writing in French",
+   "text": "Salut, pourrais-tu modifier la valeur du composant C16 sur le PCB ?",
+   "want": null,
+   "names": [
+    "C16"
+   ],
+   "told": [
+    "They want you to change the value of component C16."
+   ]
+  },
+  {
+   "board": "nan-15_pcb",
+   "voice": "an engineer writing in simplified Chinese",
+   "text": "麻烦帮忙重布一下 /led10 和 /led9 这两个网络。",
+   "want": {
+    "nets": [
+     "/led10",
+     "/led9"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "/led10",
+    "/led9"
+   ],
+   "told": [
+    "Net /led10 and Net /led9 must be rerouted."
+   ]
+  },
+  {
+   "board": "mightyduino_mightyduino",
+   "voice": "a polite customer who puts the request at the end of a longer message",
+   "text": "Hi there! I hope your week is going well so far. I've been reviewing the latest layout progress and everything looks great, but I did notice one small detail regarding the placement of the parts. Could you please flip component R3 to the other side of the board?",
+   "want": null,
+   "names": [
+    "R3"
+   ],
+   "told": [
+    "They want you to flip component R3 to the other side of the board."
+   ]
+  },
+  {
+   "board": "LED-Square_PT4115_LED-Square_PT4115",
+   "voice": "a terse senior PCB designer",
+   "text": "Lock /CSN.",
+   "want": null,
+   "names": [
+    "/CSN"
+   ],
+   "told": [
+    "They want you to lock net /CSN."
+   ]
+  },
+  {
+   "board": "rufs_aprs_tracker",
+   "voice": "a chatty hardware intern",
+   "text": "Hey! I saw your request about pouring copper on the /AUDIO_IN net. Just wanted to confirm I'm on it!",
+   "want": null,
+   "names": [
+    "/AUDIO_IN"
+   ],
+   "told": [
+    "They want you to pour copper on net /AUDIO_IN. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "Smart-Watch_SmartWatch",
+   "voice": "an engineer whose first language is not English, with small grammar mistakes",
+   "text": "Hi, can you please change the value of R5 on the board? Thanks.",
+   "want": null,
+   "names": [
+    "R5"
+   ],
+   "told": [
+    "They want you to change the value of component R5."
+   ]
+  },
+  {
+   "board": "mechkeys_lfk_revd",
+   "voice": "someone typing fast on a phone, lower case and abbreviations, but names copied exactly",
+   "text": "hey, RGB4 got replaced so u gotta reroute the connections. keep it to max 3 vias tho.",
+   "want": {
+    "nets": [
+     "R_CA1",
+     "R_CA2",
+     "R_CA3",
+     "R_CA5"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {
+     "vias": 3
+    },
+    "guide": {}
+   },
+   "names": [
+    "RGB4"
+   ],
+   "told": [
+    "Component RGB4 was replaced and its connections must be rerouted.",
+    "At most 3 vias may be added."
+   ]
+  },
+  {
+   "board": "server_lader_server_lader",
+   "voice": "a formal project lead",
+   "text": "Please be advised that component R14 has been relocated, necessitating a rerouting of its connections. Please ensure that net /SDA remains unchanged and that all new tracks are positioned to maintain clearance from U7.",
+   "want": {
+    "nets": [
+     "+5VA",
+     "Net-(C19-Pad2)"
+    ],
+    "protected": [
+     "/SDA"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "U7"
+     ]
+    }
+   },
+   "names": [
+    "R14",
+    "/SDA",
+    "U7"
+   ],
+   "told": [
+    "Component R14 was moved and its connections must be rerouted.",
+    "Net /SDA must not be changed.",
+    "New tracks must stay away from component U7."
+   ]
+  },
+  {
+   "board": "nikon_gps_nikon_gps",
+   "voice": "an annoyed engineer late at night",
+   "text": "Look, D2 got moved, so you need to reroute those connections, but make sure the new tracks stay on the top side only.",
+   "want": {
+    "nets": [
+     "GND",
+     "Net-(D2-Pad2)"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    }
+   },
+   "names": [
+    "D2"
+   ],
+   "told": [
+    "Component D2 was moved and its connections must be rerouted.",
+    "New tracks may only run on the top side of the board."
+   ]
+  },
+  {
+   "board": "Hardware_Playground_nrf5x_coin",
+   "voice": "a hobbyist who explains the background first",
+   "text": "I was just looking over the schematic and the current power rail design, and since we are trying to reduce the noise floor for this revision, you want you to remove component R1.",
+   "want": null,
+   "names": [
+    "R1"
+   ],
+   "told": [
+    "They want you to remove component R1."
+   ]
+  },
+  {
+   "board": "nextbusclock_NextBusClockV1",
+   "voice": "an engineer writing in German",
+   "text": "Könntest du bitte kurz prüfen, ob das Bauteil C4 aktuell auf Lager ist?",
+   "want": null,
+   "names": [
+    "C4"
+   ],
+   "told": [
+    "They want you to check whether component C4 is in stock."
+   ]
+  },
+  {
+   "board": "ThinkerShield_ThinkerShield",
+   "voice": "an engineer writing in Spanish",
+   "text": "Hola, necesito que cambies el valor de R6, pero no es necesario que hagas ningún rerouting.",
+   "want": null,
+   "names": [
+    "R6"
+   ],
+   "told": [
+    "They want you to change the value of component R6. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "kitspace_USB-LED-Otter",
+   "voice": "an engineer writing in French",
+   "text": "Salut, pourrais-tu modifier la valeur du composant C1 sur le PCB s'il te plaît ?",
+   "want": null,
+   "names": [
+    "C1"
+   ],
+   "told": [
+    "They want you to change the value of component C1."
+   ]
+  },
+  {
+   "board": "BirthdayCakeKeyboard_10Key",
+   "voice": "an engineer writing in simplified Chinese",
+   "text": "请确认一下 /LEDR1 这个网路上都有哪些元件。",
+   "want": null,
+   "names": [
+    "/LEDR1"
+   ],
+   "told": [
+    "They want you to say which components are on net /LEDR1. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "TinyTracker_ub-minimal",
+   "voice": "a polite customer who puts the request at the end of a longer message",
+   "text": "Hi there! I hope you're having a productive day so far. I was just reviewing the latest layout revisions and noticed a slight change in the hardware specifications. Since I have updated the design, could you please ensure that the connections for C21 are rerouted?",
+   "want": {
+    "nets": [
+     "+1V8",
+     "GND"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "C21"
+   ],
+   "told": [
+    "Component C21 was replaced and its connections must be rerouted."
+   ]
+  },
+  {
+   "board": "kitspace_OtterScreen",
+   "voice": "a terse senior PCB designer",
+   "text": "Update the value for C4.",
+   "want": null,
+   "names": [
+    "C4"
+   ],
+   "told": [
+    "They want you to change the value of component C4."
+   ]
+  },
+  {
+   "board": "MOD-MPU9150_mod-mpu9150",
+   "voice": "a chatty hardware intern",
+   "text": "Hey! Just checking in on the layout—could you move C3 a bit closer to R2? No need to worry about any rerouting, just that placement change is what I'm looking for!",
+   "want": null,
+   "names": [
+    "C3",
+    "R2"
+   ],
+   "told": [
+    "They want you to put component C3 closer to component R2. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "Wifi-Play-Board_Wifi_PB",
+   "voice": "an engineer whose first language is not English, with small grammar mistakes",
+   "text": "Hi, I change R68 so you need to reroute the connections. Please make sure new tracks stay away from R26.",
+   "want": {
+    "nets": [
+     "+5V",
+     "PD4"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "avoid": [
+      "R26"
+     ]
+    }
+   },
+   "names": [
+    "R68",
+    "R26"
+   ],
+   "told": [
+    "Component R68 was replaced and its connections must be rerouted.",
+    "New tracks must stay away from component R26."
+   ]
+  },
+  {
+   "board": "JLink-SWD_JLink-SWD",
+   "voice": "someone typing fast on a phone, lower case and abbreviations, but names copied exactly",
+   "text": "hey, need to reroute Net GND but pls dont add more than 2 vias.",
+   "want": {
+    "nets": [
+     "GND"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {
+     "vias": 2
+    },
+    "guide": {}
+   },
+   "names": [
+    "GND"
+   ],
+   "told": [
+    "Net GND must be rerouted.",
+    "At most 2 vias may be added."
+   ]
+  },
+  {
+   "board": "NRC2016_z80",
+   "voice": "a formal project lead",
+   "text": "Please be advised that component C3 has been relocated, necessitating a rerouting of its connections; however, please ensure that net /A10 remains unchanged.",
+   "want": {
+    "nets": [
+     "/~{RESET}",
+     "GND"
+    ],
+    "protected": [
+     "/A10"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "C3",
+    "/A10"
+   ],
+   "told": [
+    "Component C3 was shifted and its connections must be rerouted.",
+    "Net /A10 must not be changed."
+   ]
+  },
+  {
+   "board": "RGBMatrixPanelCPLD-PhotonBackpack_RGBMatrixPanel_CPLD_negative",
+   "voice": "an annoyed engineer late at night",
+   "text": "It's way past my bedtime but I'm looking at the layout—can you please just pour copper on /RST_CPLD?",
+   "want": null,
+   "names": [
+    "/RST_CPLD"
+   ],
+   "told": [
+    "They want you to pour copper on net /RST_CPLD."
+   ]
+  },
+  {
+   "board": "PiPlay_AudioHAT",
+   "voice": "a hobbyist who explains the background first",
+   "text": "Hey, I've been looking over the schematic and the layout requirements for the power rails. To keep the signal integrity clean and minimize interference, we need to adjust the routing for /AVDD. Please reroute it so that the new tracks are strictly on the top side of the board, and try to keep the paths as short as possible.",
+   "want": {
+    "nets": [
+     "/AVDD"
+    ],
+    "protected": [],
+    "objective": "length",
+    "limits": {},
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    }
+   },
+   "names": [
+    "/AVDD"
+   ],
+   "told": [
+    "Net /AVDD must be rerouted.",
+    "New tracks may only run on the top side of the board.",
+    "The tracks should be as short as possible."
+   ]
+  },
+  {
+   "board": "freeUSBi_USBi_Programmer",
+   "voice": "an engineer writing in German",
+   "text": "Hallo, könntest du bitte das Net LED_1 noch einmal umleiten?",
+   "want": {
+    "nets": [
+     "LED_1"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "LED_1"
+   ],
+   "told": [
+    "Net LED_1 must be rerouted."
+   ]
+  },
+  {
+   "board": "VC4000MultiROM_MultiRomCard",
+   "voice": "an engineer writing in Spanish",
+   "text": "Hola, necesito que reubiques las rutas de /EA3 y /EA11, pero asegúrate de dejar /A12 intacta. Ten en cuenta que las nuevas pistas solo pueden ir por la capa superior de la placa.",
+   "want": {
+    "nets": [
+     "/EA11",
+     "/EA3"
+    ],
+    "protected": [
+     "/A12"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    }
+   },
+   "names": [
+    "/EA3",
+    "/EA11",
+    "/A12"
+   ],
+   "told": [
+    "Net /EA3 and Net /EA11 must be rerouted.",
+    "Net /A12 must not be changed.",
+    "New tracks may only run on the top side of the board."
+   ]
+  },
+  {
+   "board": "tdstat_TDstatv2",
+   "voice": "an engineer writing in French",
+   "text": "Salut, le composant R17 a été déplacé, il faudrait donc revoir le routage de ses connexions.",
+   "want": {
+    "nets": [
+     "Net-(K2-Pad1)",
+     "Net-(R15-Pad2)"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "R17"
+   ],
+   "told": [
+    "Component R17 was shifted and its connections must be rerouted."
+   ]
+  },
+  {
+   "board": "kitspace_firefly",
+   "voice": "an engineer writing in simplified Chinese",
+   "text": "麻烦帮忙调整一下，C101 旋转了，需要重新布线。另外请注意，/DMX_Enable_Receive 这个网络千万不能改动。",
+   "want": {
+    "nets": [
+     "+3V3",
+     "GND1"
+    ],
+    "protected": [
+     "/DMX_Enable_Receive"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "C101",
+    "/DMX_Enable_Receive"
+   ],
+   "told": [
+    "Component C101 was rotated and its connections must be rerouted.",
+    "Net /DMX_Enable_Receive must not be changed."
+   ]
+  },
+  {
+   "board": "FaradayRF-Hardware_Faraday",
+   "voice": "a polite customer who puts the request at the end of a longer message",
+   "text": "Hi there! I hope you're having a productive day so far. I've been reviewing the current layout progress and everything is looking great, but I did notice one small adjustment we need to make for the next iteration. Could you please flip component C49 to the other side of the board?",
+   "want": null,
+   "names": [
+    "C49"
+   ],
+   "told": [
+    "They want you to flip component C49 to the other side of the board. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "eeg_brainboardv2",
+   "voice": "a terse senior PCB designer",
+   "text": "Move R16 to the bottom side.",
+   "want": null,
+   "names": [
+    "R16"
+   ],
+   "told": [
+    "They want you to flip component R16 to the other side of the board."
+   ]
+  },
+  {
+   "board": "kitspace_d20_tri_r0.3",
+   "voice": "a chatty hardware intern",
+   "text": "Hey! Just wanted to give you a heads-up that we had to swap out D194, so you'll need to reroute its connections, but please make sure colg_14 stays exactly as it is!",
+   "want": {
+    "nets": [
+     "colb_1",
+     "colg_1",
+     "colr_1",
+     "row_12"
+    ],
+    "protected": [
+     "colg_14"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "D194",
+    "colg_14"
+   ],
+   "told": [
+    "Component D194 was replaced and its connections must be rerouted.",
+    "Net colg_14 must not be changed."
+   ]
+  },
+  {
+   "board": "raspican_raspican",
+   "voice": "an engineer whose first language is not English, with small grammar mistakes",
+   "text": "Hi, can you please move R6 to the other side of board? Thanks.",
+   "want": null,
+   "names": [
+    "R6"
+   ],
+   "told": [
+    "They want you to flip component R6 to the other side of the board."
+   ]
+  },
+  {
+   "board": "bpnode-bb_BPnode-BB",
+   "voice": "someone typing fast on a phone, lower case and abbreviations, but names copied exactly",
+   "text": "yo, gotta reroute Vin and DIO1 but keep DIO0 exactly the same. also make sure any new tracks are only on the bottom side",
+   "want": {
+    "nets": [
+     "DIO1",
+     "Vin"
+    ],
+    "protected": [
+     "DIO0"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "layers": [
+      "B.Cu"
+     ]
+    }
+   },
+   "names": [
+    "Vin",
+    "DIO1",
+    "DIO0"
+   ],
+   "told": [
+    "Net Vin and Net DIO1 must be rerouted.",
+    "Net DIO0 must not be changed.",
+    "New tracks may only run on the bottom side of the board."
+   ]
+  },
+  {
+   "board": "RainbowFox_RainbowFox",
+   "voice": "a formal project lead",
+   "text": "Could you please increase the clearance for the /mcu/PTB2 net on the current layout?",
+   "want": null,
+   "names": [
+    "/mcu/PTB2"
+   ],
+   "told": [
+    "They want you to make the clearance of net /mcu/PTB2 larger."
+   ]
+  },
+  {
+   "board": "miniboard-stm32f0_miniboard-stm32f0",
+   "voice": "an annoyed engineer late at night",
+   "text": "Look, I'm trying to get some sleep here, so just go ahead and lock /PA1. I don't need you to reroute anything.",
+   "want": null,
+   "names": [
+    "/PA1"
+   ],
+   "told": [
+    "They want you to lock net /PA1. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "STM32F303_LQFP48_STM32_LQFP48",
+   "voice": "a hobbyist who explains the background first",
+   "text": "Since I've been spending some time getting familiar with our current layout constraints, I noticed your request regarding the board. I can definitely lock net PC15 as you asked, but just to confirm, I'm not planning on any rerouting.",
+   "want": null,
+   "names": [
+    "PC15"
+   ],
+   "told": [
+    "They want you to lock net PC15. They do not ask for rerouting."
+   ]
+  },
+  {
+   "board": "bt-tnc_bttnc2",
+   "voice": "an engineer writing in German",
+   "text": "Könntest du bitte den Wert von D5 anpassen?",
+   "want": null,
+   "names": [
+    "D5"
+   ],
+   "told": [
+    "They want you to change the value of component D5."
+   ]
+  },
+  {
+   "board": "kitspace_40-channel-hv-switching-board",
+   "voice": "an engineer writing in Spanish",
+   "text": "Hola, ¿podrías aplicar un vertido de cobre en la red HVOUT2?",
+   "want": null,
+   "names": [
+    "HVOUT2"
+   ],
+   "told": [
+    "They want you to pour copper on net HVOUT2."
+   ]
+  },
+  {
+   "board": "kitspace_dropbot_control_board",
+   "voice": "an engineer writing in French",
+   "text": "Salut, il faut réacheminer le net HVAC, mais attention, le net CUR_SENSE ne doit pas être modifié. Les nouvelles pistes doivent uniquement passer sur la face supérieure du circuit.",
+   "want": {
+    "nets": [
+     "HVAC"
+    ],
+    "protected": [
+     "CUR_SENSE"
+    ],
+    "objective": null,
+    "limits": {},
+    "guide": {
+     "layers": [
+      "F.Cu"
+     ]
+    }
+   },
+   "names": [
+    "HVAC",
+    "CUR_SENSE"
+   ],
+   "told": [
+    "Net HVAC must be rerouted.",
+    "Net CUR_SENSE must not be changed.",
+    "New tracks may only run on the top side of the board."
+   ]
+  },
+  {
+   "board": "TX5823_TX5823",
+   "voice": "an engineer writing in simplified Chinese",
+   "text": "麻烦重新布线一下 /RXI。",
+   "want": {
+    "nets": [
+     "/RXI"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "/RXI"
+   ],
+   "told": [
+    "Net /RXI must be rerouted."
+   ]
+  },
+  {
+   "board": "ottawa-badges-2016_ottawa-badges-2016",
+   "voice": "a polite customer who puts the request at the end of a longer message",
+   "text": "Hi there! I was just reviewing the latest layout files and noticed a small adjustment in the physical placement. Because component C7 was moved, I'll need you to update the routing for it.",
+   "want": {
+    "nets": [
+     "+5V",
+     "GND"
+    ],
+    "protected": [],
+    "objective": null,
+    "limits": {},
+    "guide": {}
+   },
+   "names": [
+    "C7"
+   ],
+   "told": [
+    "Component C7 was moved and its connections must be rerouted."
+   ]
+  }
+ ]
+}

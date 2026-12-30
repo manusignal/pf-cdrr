@@ -311,6 +311,14 @@ class RequestFlowTest(unittest.TestCase):
         got = intent.resolve("Reroute B, just a small change.", dict(editable=["B"], protected=[], parts=[], task="reroute"), board_scene)
         self.assertEqual((got["ready"], [e["net"] for e in got["editable"]], got["problems"]), (True, ["B"], []))
 
+    def test_one_phrase_cannot_prove_two_things(self):
+        text, where = "Reroute A auf der Unterseite.", scene(track(0, 2), track(4, 6, "B"))
+        draft = dict(editable=["A"], protected=[], parts=[], task="reroute", objective="minimal", layers=["B.Cu"])
+        got = intent.resolve(text, dict(draft, words=dict(layer="Unterseite", objective="auf der Unterseite")), where)
+        self.assertIsNone(got["objective"])
+        got = intent.resolve("Reroute A, so wenig wie möglich ändern.", dict(draft, layers=[], words=dict(objective="so wenig wie möglich")), where)
+        self.assertEqual(got["objective"], "minimal")
+
     def test_no_model_configured(self):
         plain = app.Workspace(self.store.path)
         self.assertFalse(plain.state(self.pid)["assistant"])

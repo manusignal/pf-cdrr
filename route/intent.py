@@ -47,6 +47,14 @@ Then fill in the rest:
 The request may be in any language.
 Answer with one JSON object and nothing else."""
 
+# A model tuned on this task has learned the instructions. It only needs to know which task it is.
+TUNED = "manurouter"
+SHORT = "Read a request for a PCB routing tool. Decide the task, give every listed name a role, and quote the words for each answer. Reply with one JSON object."
+
+
+def system(model):
+    return SHORT if (model or "").lower().startswith(TUNED) else SYSTEM
+
 
 def facts(scene, text=None):
     """What the model is told. Names only, no geometry.
@@ -106,6 +114,7 @@ def as_draft(answer, names, scene):
                  **{k: answer.get(k) for k in ("objective", "max_added_vias", "max_added_length_mm")},
                  words={k: answer.get(k + "_words") for k in ("layer", "objective", "limit")})
     given = answer.get("names")
+    draft["words"]["names"] = [v.get("words") for v in given.values() if isinstance(v, dict)] if isinstance(given, dict) else []
     for label, (kind, name) in names.items():
         item = given.get(label) if isinstance(given, dict) else None
         role = item.get("role") if isinstance(item, dict) else None
@@ -132,7 +141,7 @@ def ask(text, scene, endpoint, model=None, key=None, timeout=None):
     names, layers = labels(text, scene), [name for _, name in scene["cu_layers"]]
     timeout = timeout or float(os.environ.get("ROUTE_LLM_TIMEOUT", 300))
     body = dict(temperature=0, max_tokens=1500, messages=[
-        dict(role="system", content=SYSTEM),
+        dict(role="system", content=system(model)),
         dict(role="user", content="Names found, in order: " + (", ".join(names) or "none") + "\nCopper layers, top to bottom: " + ", ".join(layers) + "\n\nRequest:\n" + text)])
     if model:
         body["model"] = model
@@ -285,6 +294,13 @@ def resolve(text, draft, scene):
         words = (draft.get("words") or {}).get(kind)
         if not isinstance(words, str) or len(plain(words)) < 2 or plain(words) not in plain(text):
             return False
+        if kind == "objective":
+            # One phrase cannot prove two things. Small models give the words for a layer, a limit
+            # or a net to keep as the reason for a preference nobody stated.
+            said = draft.get("words") or {}
+            others = [said.get("layer"), said.get("limit"), *(said.get("names") or [])]
+            if any(isinstance(o, str) and len(plain(o)) >= 2 and (plain(o) in plain(words) or plain(words) in plain(o)) for o in others):
+                return False
         for name in names_used:
             words = words.replace(name, "")
         return len(plain(words)) >= 2

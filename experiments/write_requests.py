@@ -8,6 +8,7 @@ get the meaning wrong, so misses need a look by eye.
 """
 import argparse
 import json
+import os
 from pathlib import Path
 import random
 import re
@@ -29,7 +30,13 @@ OTHER_NEW = ["swap components {p} and {q}", "flip component {p} to the other sid
              "remove component {p}", "lock net {n}"]
 
 
-def invent(scene, rng, share=.15, tasks=OTHER, silent=0.0):
+# Training only. More voices and languages than the tests have.
+MORE = ["an engineer writing in Italian", "an engineer writing in Brazilian Portuguese", "an engineer writing in Japanese", "an engineer writing in Vietnamese",
+        "an engineer writing in Polish", "an engineer writing in Korean", "someone dictating a voice message without punctuation", "a test engineer reporting a fault first",
+        "a manager who is not technical", "a colleague answering an earlier message", "someone who writes one short line", "someone who writes a numbered list"]
+
+
+def invent(scene, rng, share=.15, tasks=OTHER, silent=0.0, rich=False):
     on = {}
     for pad in scene["pads"]:
         if pad[2]:
@@ -80,6 +87,11 @@ def invent(scene, rng, share=.15, tasks=OTHER, silent=0.0):
         k = rng.randint(1, 4)
         want["limits"] = {"vias": k}
         told.append(f"At most {k} vias may be added.")
+    if rich and rng.random() < .15:
+        near = next((p for p in reversed(parts) if p not in names and not on[p] & want["nets"]), None)
+        if near:
+            names.append(near)
+            told.append(f"As background only: you noticed the problem while looking at component {near}. Nothing has to happen to {near}.")
     want["nets"] = sorted(want["nets"] - set(want["protected"]))
     return dict(want=want, names=names, told=told)
 
@@ -93,24 +105,34 @@ def main():
     ap.add_argument("--other", type=float, default=.15, help="share of requests for something else than routing")
     ap.add_argument("--silent", type=float, default=0.0, help="share of those that do not say that no routing is wanted")
     ap.add_argument("--new-tasks", action="store_true")
+    ap.add_argument("--rich", action="store_true", help="more voices, languages and background remarks, for training")
+    ap.add_argument("--skip-boards", type=Path, nargs="*", default=[], help="request files whose boards must not be used")
+    ap.add_argument("--llm-model")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
     rng, rows, dropped = random.Random(args.seed), [], 0
     paths = sorted(args.boards.glob("*/processed.kicad_pcb"))
+    used = {r["board"] for f in args.skip_boards for r in json.loads(f.read_text())["requests"]}
+    paths = [p for p in paths if p.parent.name not in used]
+    voices, headers = VOICES + MORE if args.rich else VOICES, {"Content-Type": "application/json"}
+    if os.environ.get("ROUTE_LLM_KEY"):
+        headers["Authorization"] = "Bearer " + os.environ["ROUTE_LLM_KEY"]
     rng.shuffle(paths)
-    for path in paths:
+    for path in paths * (20 if args.rich else 1):
         if len(rows) >= args.count:
             break
         scene = load(path)
-        case = invent(scene, rng, args.other, OTHER_NEW if args.new_tasks else OTHER, args.silent)
+        case = invent(scene, rng, args.other, OTHER_NEW if args.new_tasks else OTHER, args.silent, args.rich)
         if not case:
             continue
-        voice = VOICES[(len(rows) + dropped) % len(VOICES)]
+        voice = voices[(len(rows) + dropped) % len(voices)]
         prompt = (f"You are {voice}. Write one chat message to a colleague who lays out circuit boards. The message must say all of this and nothing that "
                   "contradicts it:\n- " + "\n- ".join(case["told"]) + "\n\nUse your own words and vary them. Copy these names exactly, character by character, "
                   "without quotes: " + ", ".join(case["names"]) + ". Mention no other net, component or number. Answer with the message only.")
         body = dict(temperature=1.0, max_tokens=300, messages=[dict(role="user", content=prompt)], chat_template_kwargs=dict(enable_thinking=False))
-        call = urllib.request.Request(args.llm_url + "/chat/completions", json.dumps(body).encode(), {"Content-Type": "application/json"})
+        if args.llm_model:
+            body["model"] = args.llm_model
+        call = urllib.request.Request(args.llm_url + "/chat/completions", json.dumps(body).encode(), headers)
         text = json.load(urllib.request.urlopen(call, timeout=300))["choices"][0]["message"]["content"].strip().strip('"')
         found = intent.facts(scene, text)
         if set(found["nets_named_in_the_request"]) | set(found["components_named_in_the_request"]) != set(case["names"]):
@@ -119,6 +141,7 @@ def main():
         rows.append(dict(board=path.parent.name, voice=voice, text=text, **case))
         if len(rows) % 50 == 0:
             print(len(rows), "kept", dropped, "dropped", flush=True)
+            args.out.write_text(json.dumps(dict(writer=args.llm_url, dropped=dropped, requests=rows), indent=1, ensure_ascii=False) + "\n")
     args.out.write_text(json.dumps(dict(writer=args.llm_url, dropped=dropped, requests=rows), indent=1, ensure_ascii=False) + "\n")
     print(len(rows), "requests,", dropped, "dropped because a name was missing or added")
 

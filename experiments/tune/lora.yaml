@@ -1,0 +1,19 @@
+# mlx_lm.lora --config experiments/tune/lora.yaml --model MODEL --data DATA --adapter-path OUT --iters N
+train: true
+fine_tune_type: lora
+mask_prompt: true
+num_layers: -1
+batch_size: 1
+grad_accumulation_steps: 4
+grad_checkpoint: true
+learning_rate: 1.0e-4
+lora_parameters:
+  rank: 16
+  dropout: 0.05
+  scale: 2.0
+max_seq_length: 2048
+steps_per_report: 50
+steps_per_eval: 200
+val_batches: 25
+save_every: 200
+seed: 7
