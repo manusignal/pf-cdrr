@@ -155,6 +155,56 @@ GUIDED = [
 ]
 
 
+
+# Written on 30 December 2026, before the second round of tuning and before its training messages.
+# Opened once, at the end. Nobody looked at a result before that.
+HARD = [
+    ("nets", "{n} went the scenic route. Try again.", "n", "", None, None),
+    ("nets", "Whoever drew {n} was half asleep. Give me something sane.", "n", "", None, None),
+    ("nets", "{n} and {n2} both got mangled in the merge, sort them.", "n n2", "", None, None),
+    ("nets", "New path for {n} pls", "n", "", None, None),
+    ("nets", "ripup+retry {n} {n2} {n3}", "n n2 n3", "", None, None),
+    ("part", "The housing guys made me shove {p} over, its wires dangle now.", "p", "", None, None),
+    ("part", "{p} sits two millimeters further right than before. You know what to do.", "p", "", None, None),
+    ("part", "Mirrored {p} this morning and broke every connection it had.", "p", "", None, None),
+    ("protect", "{n2} took me three days. Breathe on it and we're done. {n} is yours.", "n", "n2", None, None),
+    ("protect", "EMC lab passed {n2}, so it's locked for good. {n} still needs a better path.", "n", "n2", None, None),
+    ("protect", "Work around {n2}, I can't requalify it. It's {n} that has to be redone.", "n", "n2", None, None),
+    ("protect", "{n} again please. Same answer as last time for {n2} and {n3}: no.", "n", "n2 n3", None, None),
+    ("protect", "Not {n2}! I said {n}. Redo that one.", "n", "n2", None, None),
+    ("protect", "If {n2} looks any different tomorrow I'll revert everything. Reroute {n}.", "n", "n2", None, None),
+    ("protect", "{p} got turned around, patch it up, though {n} has shipped and can't be altered.", "p", "n", None, None),
+    ("wish", "Redo {n}. Every millimeter counts on that clock.", "n", "", "length", None),
+    ("wish", "Redo {n}, and don't take any detours.", "n", "", "length", None),
+    ("wish", "New route for {n}. The fab charges us for holes, so go easy on them.", "n", "", "vias", None),
+    ("wish", "Repair {n}, but the reviewer hates big diffs.", "n", "", "minimal", None),
+    ("limit", "Redo {n}. I can live with {k} vias on top of what's there, that's it.", "n", "", None, "vias"),
+    ("limit", "Redo {n}, but it mustn't grow by more than {k} mm.", "n", "", None, "length_mm"),
+    ("limit", "Redo {n}. Via count has to stay where it is, not one more.", "n", "", None, "zero"),
+    ("layer", "{n} should live on the solder side from now on.", "n", "", None, None, dict(layers=BOTTOM)),
+    ("layer", "Get {n} off the back, everything up front.", "n", "", None, None, dict(layers=TOP)),
+    ("layer", "The heatsink covers the top, so {n} has to go underneath.", "n", "", None, None, dict(layers=BOTTOM)),
+    ("avoid", "{a} runs hot. Give {n} another path with some distance from it.", "n", "", None, None, dict(avoid="a")),
+    ("avoid", "Somebody has to solder {a} by hand, so no traces next to it when you redo {n}.", "n", "", None, None, dict(avoid="a")),
+    ("avoid", "{n} again, and give {a} a wide berth.", "n", "", None, None, dict(avoid="a")),
+    ("mixed", "{p} moved, {n} didn't and won't. Reconnect, {k} new vias tops.", "p", "n", None, "vias"),
+    ("mixed", "Redo {n} on the back, keep off {a}, and {n2} is sacred.", "n", "n2", None, None, dict(layers=BOTTOM, avoid="a")),
+    ("plain", "I was probing {a} when I saw that {n} is a mess. Redo it.", "n", "", None, None, {}),
+    ("plain", "Ignore {a} for now. Just {n}, new route.", "n", "", None, None, {}),
+    ("other language", "{n} bitte nochmal sauber ziehen, {n2} ist abgenommen.", "n", "n2", None, None),
+    ("other language", "Refais {n}, et surtout pas un seul via de plus.", "n", "", None, "zero"),
+    ("other language", "Hay que rehacer {n}; {n2} ni tocarla.", "n", "n2", None, None),
+    ("other language", "{n} 重新走一下，走背面，离 {a} 远点。", "n", "", None, None, dict(layers=BOTTOM, avoid="a")),
+    ("stop", "Can you nudge {p} so there's room for the screw?", None, "", None, None),
+    ("stop", "What does {n} do on this board?", None, "", None, None),
+    ("stop", "{n} needs a fatter trace.", None, "", None, None),
+    ("stop", "Tie {n} to {n2} with a zero ohm link.", None, "", None, None),
+    ("stop", "Redo all the high speed stuff.", None, "", None, None),
+    ("stop", "Redo {n} and {bad}.", None, "", None, None),
+    ("stop", "Redo {n}. Oh, and nobody may modify {n}.", None, "", None, None),
+    ("stop", "{p} is out of stock, find me another one.", None, "", None, None),
+]
+
 def load(path):
     """Names only, read straight from the board file."""
     root = board_v9.parse(path.read_text(encoding="utf-8", errors="replace"))
@@ -246,7 +296,7 @@ def main():
     ap.add_argument("--reader", choices=["rules", "model"], required=True)
     ap.add_argument("--count", type=int, default=222)
     ap.add_argument("--seed", type=int, default=1)
-    ap.add_argument("--set", choices=["first", "fresh", "last", "guided"], default="first")
+    ap.add_argument("--set", choices=["first", "fresh", "last", "guided", "hard"], default="first")
     ap.add_argument("--llm-url")
     ap.add_argument("--llm-model")
     ap.add_argument("--out", type=Path, required=True)
@@ -254,7 +304,7 @@ def main():
     rng = random.Random(args.seed)
     paths = sorted(args.boards.glob("*/processed.kicad_pcb"))
     rng.shuffle(paths)
-    rows, turn, asks = [], 0, dict(first=ASKS, fresh=FRESH, last=LAST, guided=GUIDED)[args.set]
+    rows, turn, asks = [], 0, dict(first=ASKS, fresh=FRESH, last=LAST, guided=GUIDED, hard=HARD)[args.set]
     for path in paths:
         if len(rows) >= args.count:
             break
