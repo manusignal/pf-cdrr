@@ -17,6 +17,7 @@ import urllib.request
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from bench_intent import intent, load
+from tune import wide
 
 VOICES = ["a terse senior PCB designer", "a chatty hardware intern", "an engineer whose first language is not English, with small grammar mistakes",
           "someone typing fast on a phone, lower case and abbreviations, but names copied exactly", "a formal project lead", "an annoyed engineer late at night",
@@ -107,6 +108,7 @@ def main():
     ap.add_argument("--new-tasks", action="store_true")
     ap.add_argument("--rich", action="store_true", help="more voices, languages and background remarks, for training")
     ap.add_argument("--skip-boards", type=Path, nargs="*", default=[], help="request files whose boards must not be used")
+    ap.add_argument("--wide", action="store_true", help="cases and manners of the second tuning round")
     ap.add_argument("--llm-model")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
@@ -114,28 +116,29 @@ def main():
     paths = sorted(args.boards.glob("*/processed.kicad_pcb"))
     used = {r["board"] for f in args.skip_boards for r in json.loads(f.read_text())["requests"]}
     paths = [p for p in paths if p.parent.name not in used]
-    voices, headers = VOICES + MORE if args.rich else VOICES, {"Content-Type": "application/json"}
+    voices, headers = VOICES + MORE if args.rich or args.wide else VOICES, {"Content-Type": "application/json"}
     if os.environ.get("ROUTE_LLM_KEY"):
         headers["Authorization"] = "Bearer " + os.environ["ROUTE_LLM_KEY"]
     rng.shuffle(paths)
-    for path in paths * (20 if args.rich else 1):
+    for path in paths * (60 if args.rich or args.wide else 1):
         if len(rows) >= args.count:
             break
         scene = load(path)
-        case = invent(scene, rng, args.other, OTHER_NEW if args.new_tasks else OTHER, args.silent, args.rich)
+        case = wide.invent(scene, rng) if args.wide else invent(scene, rng, args.other, OTHER_NEW if args.new_tasks else OTHER, args.silent, args.rich)
         if not case:
             continue
         voice = voices[(len(rows) + dropped) % len(voices)]
         prompt = (f"You are {voice}. Write one chat message to a colleague who lays out circuit boards. The message must say all of this and nothing that "
                   "contradicts it:\n- " + "\n- ".join(case["told"]) + "\n\nUse your own words and vary them. Copy these names exactly, character by character, "
-                  "without quotes: " + ", ".join(case["names"]) + ". Mention no other net, component or number. Answer with the message only.")
+                  "without quotes: " + (", ".join([*case["names"], *([case["extra"]] if case.get("extra") else [])]) or "none") + ". Mention no other net, component or number. Answer with the message only."
+                  + (" " + rng.choice(wide.MANNERS) if args.wide else ""))
         body = dict(temperature=1.0, max_tokens=300, messages=[dict(role="user", content=prompt)], chat_template_kwargs=dict(enable_thinking=False))
         if args.llm_model:
             body["model"] = args.llm_model
         call = urllib.request.Request(args.llm_url + "/chat/completions", json.dumps(body).encode(), headers)
         text = json.load(urllib.request.urlopen(call, timeout=300))["choices"][0]["message"]["content"].strip().strip('"')
         found = intent.facts(scene, text)
-        if set(found["nets_named_in_the_request"]) | set(found["components_named_in_the_request"]) != set(case["names"]):
+        if case.get("extra") and case["extra"] not in text or set(found["nets_named_in_the_request"]) | set(found["components_named_in_the_request"]) != set(case["names"]):
             dropped += 1
             continue
         rows.append(dict(board=path.parent.name, voice=voice, text=text, **case))

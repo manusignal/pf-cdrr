@@ -30,6 +30,8 @@ def prompt(text, scene):
 def roles(case):
     """The role each name was given when the request was drawn."""
     told, want = " ".join(case["told"]), case["want"]
+    if case.get("answer"):
+        return case["answer"]["roles"]
     out = {}
     for name in case["names"]:
         if want is None or re.search(rf"looking at component {re.escape(name)}\.", told):
@@ -60,7 +62,11 @@ def target(case, answer, names):
         said[key] = quote(answer.get(key + "_words")) if value else None
         if value and said[key] is None:
             return None
-    return dict(task_words=quote(answer.get("task_words")), task="reroute" if want else "other", names=listed, missing=None,
+    given = case.get("answer")
+    missing = quote(answer.get("missing")) if given and given["missing"] else None
+    if given and given["missing"] and missing is None:
+        return None
+    return dict(task_words=quote(answer.get("task_words")), task="reroute" if want or given else "other", names=listed, missing=missing,
                 layer_words=said["layer"], layer=guide.get("layers", []), objective_words=said["objective"], objective=fields["objective"],
                 limit_words=said["limit"], max_added_vias=limits.get("vias"), max_added_length_mm=limits.get("length_mm"))
 
