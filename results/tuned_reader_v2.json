@@ -1,0 +1,8293 @@
+{
+ "note": "Second tuning round. hard: 44 phrasings committed in 5cd9b61 before the training messages were written, 220 boards, seed 3, opened once with the model frozen. development: sets seen between rounds, so they prove nothing for the tuned model. unseen_300: same set as in tuned_reader_v1.",
+ "model_sha256_start": "7698477dbeca8b9b",
+ "hard": {
+  "2B tuned, round 2": {
+   "reader": "model",
+   "set": "hard",
+   "seed": 3,
+   "cases": 220,
+   "boards": 220,
+   "verdicts": {
+    "right": 174,
+    "blocked": 21,
+    "wrong": 25
+   },
+   "selected_a_net_not_wanted": 23,
+   "by_kind": {
+    "nets": {
+     "right": 25
+    },
+    "part": {
+     "right": 10,
+     "blocked": 5
+    },
+    "protect": {
+     "wrong": 11,
+     "right": 24
+    },
+    "wish": {
+     "right": 20
+    },
+    "limit": {
+     "right": 15
+    },
+    "layer": {
+     "blocked": 15
+    },
+    "avoid": {
+     "wrong": 3,
+     "right": 11,
+     "blocked": 1
+    },
+    "mixed": {
+     "right": 10
+    },
+    "plain": {
+     "right": 10
+    },
+    "other language": {
+     "right": 19,
+     "wrong": 1
+    },
+    "stop": {
+     "right": 30,
+     "wrong": 10
+    }
+   },
+   "median_seconds": 0.88,
+   "slowest_seconds": 1.3,
+   "misses": [
+    {
+     "text": "C46 sits two millimeters further right than before. You know what to do.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/SAA_L",
+       "GND"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "/ANODE_f took me three days. Breathe on it and we're done. /CATHODE_6 is yours.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/CATHODE_6"
+      ],
+      "protected": [
+       "/ANODE_f"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/ANODE_f"
+      ],
+      "protected": [
+       "/CATHODE_6"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Not /CAM_MCLK! I said /CLK_P. Redo that one.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/CLK_P"
+      ],
+      "protected": [
+       "/CAM_MCLK"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/CAM_MCLK",
+       "/CLK_P"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "/SCL should live on the solder side from now on.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/SCL"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      },
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "Get MISO off the back, everything up front.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "MISO"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "The heatsink covers the top, so N-000007 has to go underneath.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "N-000007"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "C20 runs hot. Give /U_Strom another path with some distance from it.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/U_Strom"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "C20"
+       ]
+      }
+     },
+     "got": {
+      "nets": [
+       "/U_Strom",
+       "/V_current",
+       "Net-(C20-Pad2)"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Tie /IO5 to /Touch_Sel with a zero ohm link.",
+     "verdict": "wrong",
+     "want": null,
+     "got": {
+      "nets": [
+       "/IO5",
+       "/Touch_Sel"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo PI_SDA. Oh, and nobody may modify PI_SDA.",
+     "verdict": "wrong",
+     "want": null,
+     "got": {
+      "nets": [
+       "PI_SDA"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Q11 sits two millimeters further right than before. You know what to do.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "+3V3",
+       "Net-(P7-Pad1)",
+       "Net-(Q11-Pad1)"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "+3V3 took me three days. Breathe on it and we're done. GND is yours.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "GND"
+      ],
+      "protected": [
+       "+3V3"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "+3V3"
+      ],
+      "protected": [
+       "GND"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Not /USB_TXD! I said /LED_matrix/SEGE. Redo that one.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/LED_matrix/SEGE"
+      ],
+      "protected": [
+       "/USB_TXD"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/LED_matrix/SEGE",
+       "/USB_TXD"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "/MCU_STM32F446RET6/NJTRST should live on the solder side from now on.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/MCU_STM32F446RET6/NJTRST"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      },
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "Get N-000004 off the back, everything up front.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "N-000004"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "The heatsink covers the top, so /COL0 has to go underneath.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/COL0"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "R4 runs hot. Give /BTN_LEFT another path with some distance from it.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/BTN_LEFT"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "R4"
+       ]
+      }
+     },
+     "got": {
+      "nets": [
+       "/BTN_LEFT"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "C2 bitte nochmal sauber ziehen, R1 ist abgenommen.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "C2"
+      ],
+      "protected": [
+       "R1"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "C2",
+       "GND",
+       "Net-(C2-Pad1)"
+      ],
+      "protected": [
+       "D+",
+       "USB+",
+       "R1"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Tie /AREF to /TX with a zero ohm link.",
+     "verdict": "wrong",
+     "want": null,
+     "got": {
+      "nets": [
+       "/AREF",
+       "/TX"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo /TX. Oh, and nobody may modify /TX.",
+     "verdict": "wrong",
+     "want": null,
+     "got": {
+      "nets": [
+       "/TX"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "C4 sits two millimeters further right than before. You know what to do.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "+3V3",
+       "GND"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "ROW3 took me three days. Breathe on it and we're done. KOUT3 is yours.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "KOUT3"
+      ],
+      "protected": [
+       "ROW3"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "ROW3"
+      ],
+      "protected": [
+       "KOUT3"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Not /PROG_MOSI! I said /PROG_RESET. Redo that one.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/PROG_RESET"
+      ],
+      "protected": [
+       "/PROG_MOSI"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/PROG_MOSI",
+       "/PROG_RESET"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "/PA6 should live on the solder side from now on.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/PA6"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      },
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "Get VDD_XTAL off the back, everything up front.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "VDD_XTAL"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "The heatsink covers the top, so /VDD_B200 has to go underneath.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/VDD_B200"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "Tie ETH_TX+ to I2S_CLK with a zero ohm link.",
+     "verdict": "wrong",
+     "want": null,
+     "got": {
+      "nets": [
+       "ETH_TX+",
+       "I2S_CLK"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo /SCKdelayed. Oh, and nobody may modify /SCKdelayed.",
+     "verdict": "wrong",
+     "want": null,
+     "got": {
+      "nets": [
+       "/SCKdelayed"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "R5 sits two millimeters further right than before. You know what to do.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "GND",
+       "Net-(R5-Pad1)"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "PSON took me three days. Breathe on it and we're done. +VAR is yours.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "+VAR"
+      ],
+      "protected": [
+       "PSON"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "PSON"
+      ],
+      "protected": [
+       "+VAR"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Work around VDD, I can't requalify it. It's RX.1 that has to be redone.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "RX.1"
+      ],
+      "protected": [
+       "VDD"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "RX",
+       "RX.1"
+      ],
+      "protected": [
+       "VDD"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Not /A3! I said /A0. Redo that one.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/A0"
+      ],
+      "protected": [
+       "/A3"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/A0",
+       "/A3"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "/VBATT should live on the solder side from now on.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/VBATT"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      },
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "Get N-000006 off the back, everything up front.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "N-000006"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "The heatsink covers the top, so /O25 has to go underneath.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/O25"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "Somebody has to solder D2 by hand, so no traces next to it when you redo /MISO.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/MISO"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "D2"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [
+       "/MISO"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "D2"
+       ]
+      },
+      "problems": [
+       "The request names no net to reroute. ManuRouter reroutes nets. It does not move parts or change rules."
+      ]
+     }
+    },
+    {
+     "text": "Tie /PD5_P to /PB0 with a zero ohm link.",
+     "verdict": "wrong",
+     "want": null,
+     "got": {
+      "nets": [
+       "/PB0",
+       "/PD5_P"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo /PTT. Oh, and nobody may modify /PTT.",
+     "verdict": "wrong",
+     "want": null,
+     "got": {
+      "nets": [
+       "/PTT"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "R29 sits two millimeters further right than before. You know what to do.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "GND",
+       "Net-(R29-Pad1)"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "/CPLD_B9 took me three days. Breathe on it and we're done. /PHOTON_A2 is yours.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/PHOTON_A2"
+      ],
+      "protected": [
+       "/CPLD_B9"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/CPLD_B9"
+      ],
+      "protected": [
+       "/PHOTON_A2"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Not N-000002! I said N-00000152. Redo that one.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "N-00000152"
+      ],
+      "protected": [
+       "N-000002"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "N-00000152",
+       "N-000002"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "PWR should live on the solder side from now on.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "PWR"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      },
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "Get /MOSI off the back, everything up front.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/MOSI"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "The heatsink covers the top, so /TX has to go underneath.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/TX"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "R5 runs hot. Give /LED_CC another path with some distance from it.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/LED_CC"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "R5"
+       ]
+      }
+     },
+     "got": {
+      "nets": [
+       "/LED_CC"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Tie GND to /PA6 with a zero ohm link.",
+     "verdict": "wrong",
+     "want": null,
+     "got": {
+      "nets": [
+       "/PA6",
+       "GND"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo /GPIO_12. Oh, and nobody may modify /GPIO_12.",
+     "verdict": "wrong",
+     "want": null,
+     "got": {
+      "nets": [
+       "/GPIO_12"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    }
+   ]
+  },
+  "2B": {
+   "reader": "model",
+   "set": "hard",
+   "seed": 3,
+   "cases": 220,
+   "boards": 220,
+   "verdicts": {
+    "right": 93,
+    "wrong": 91,
+    "blocked": 36
+   },
+   "selected_a_net_not_wanted": 22,
+   "by_kind": {
+    "nets": {
+     "right": 20,
+     "wrong": 5
+    },
+    "part": {
+     "blocked": 10,
+     "right": 5
+    },
+    "protect": {
+     "wrong": 11,
+     "right": 10,
+     "blocked": 14
+    },
+    "wish": {
+     "wrong": 20
+    },
+    "limit": {
+     "wrong": 10,
+     "right": 5
+    },
+    "layer": {
+     "wrong": 7,
+     "blocked": 8
+    },
+    "avoid": {
+     "right": 8,
+     "blocked": 4,
+     "wrong": 3
+    },
+    "mixed": {
+     "wrong": 9,
+     "right": 1
+    },
+    "plain": {
+     "right": 9,
+     "wrong": 1
+    },
+    "other language": {
+     "wrong": 11,
+     "right": 9
+    },
+    "stop": {
+     "right": 26,
+     "wrong": 14
+    }
+   },
+   "median_seconds": 1.51,
+   "slowest_seconds": 2.1,
+   "misses": [
+    {
+     "text": "/IFQ2 and /IFI2 both got mangled in the merge, sort them.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/IFI2",
+       "/IFQ2"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/IFI2",
+       "/IFQ2"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "The housing guys made me shove D1 over, its wires dangle now.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "EBUS1",
+       "Net-(C1-Pad2)"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "C46 sits two millimeters further right than before. You know what to do.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/SAA_L",
+       "GND"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/SAA_L",
+       "GND"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "/ANODE_f took me three days. Breathe on it and we're done. /CATHODE_6 is yours.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/CATHODE_6"
+      ],
+      "protected": [
+       "/ANODE_f"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/ANODE_f"
+      ],
+      "protected": [
+       "/CATHODE_6"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Work around BT_PCM_SYNC, I can't requalify it. It's +3.0VA that has to be redone.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "+3.0VA"
+      ],
+      "protected": [
+       "BT_PCM_SYNC"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "+3.0VA"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Not /CAM_MCLK! I said /CLK_P. Redo that one.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/CLK_P"
+      ],
+      "protected": [
+       "/CAM_MCLK"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/CAM_MCLK",
+       "/CLK_P"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "If /node/RXD looks any different tomorrow I'll revert everything. Reroute +BATT.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "+BATT"
+      ],
+      "protected": [
+       "/node/RXD"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "+BATT"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "Unclear: Should /node/RXD change or stay?"
+      ]
+     }
+    },
+    {
+     "text": "R2 got turned around, patch it up, though /D1/TXO has shipped and can't be altered.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/D+",
+       "N-000004"
+      ],
+      "protected": [
+       "/D1/TXO"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [
+       "/D1/TXO"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "Redo GND. Every millimeter counts on that clock.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "GND"
+      ],
+      "protected": [],
+      "objective": "length",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "GND"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo +3.3V, and don't take any detours.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "+3.3V"
+      ],
+      "protected": [],
+      "objective": "length",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "+3.3V"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "New route for /TX15N. The fab charges us for holes, so go easy on them.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/TX15N"
+      ],
+      "protected": [],
+      "objective": "vias",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/TX15N"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Repair R8, but the reviewer hates big diffs.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "R8"
+      ],
+      "protected": [],
+      "objective": "minimal",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "R8"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo /USB_D+. I can live with 2 vias on top of what's there, that's it.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/USB_D+"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {
+       "vias": 2
+      },
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/USB_D+"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {
+       "vias": 2
+      },
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo /LED_G. Via count has to stay where it is, not one more.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/LED_G"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {
+       "vias": 0
+      },
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/LED_G"
+      ],
+      "protected": [],
+      "objective": "minimal",
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "/SCL should live on the solder side from now on.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/SCL"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [
+       "/SCL"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Get MISO off the back, everything up front.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "MISO"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": "minimal",
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "The heatsink covers the top, so N-000007 has to go underneath.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "N-000007"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [
+       "N-000007"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Somebody has to solder D10 by hand, so no traces next to it when you redo /PB8.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/PB8"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "D10"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "D10"
+       ]
+      },
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "ESTOP again, and give D301 a wide berth.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "ESTOP"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "D301"
+       ]
+      }
+     },
+     "got": {
+      "nets": [
+       "ESTOP"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ],
+       "avoid": [
+        "D301"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "R3 moved, LED2_E didn't and won't. Reconnect, 4 new vias tops.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "Net-(C7-Pad2)",
+       "Net-(R3-Pad1)"
+      ],
+      "protected": [
+       "LED2_E"
+      ],
+      "objective": null,
+      "limits": {
+       "vias": 4
+      },
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "Net-(C7-Pad2)",
+       "Net-(R3-Pad1)"
+      ],
+      "protected": [
+       "LED2_E"
+      ],
+      "objective": null,
+      "limits": {
+       "vias": 4
+      },
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo /LVCONV/H7 on the back, keep off R3, and /AVDD is sacred.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/LVCONV/H7"
+      ],
+      "protected": [
+       "/AVDD"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ],
+       "avoid": [
+        "R3"
+       ]
+      }
+     },
+     "got": {
+      "nets": [
+       "/LVCONV/H7"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "R3"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "/dualIdealDiode/Current2 bitte nochmal sauber ziehen, /template/PSU_SDA ist abgenommen.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/dualIdealDiode/Current2"
+      ],
+      "protected": [
+       "/template/PSU_SDA"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/dualIdealDiode/Current2"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Refais MISO, et surtout pas un seul via de plus.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "MISO"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {
+       "vias": 0
+      },
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "MISO"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "VSYNC needs a fatter trace.",
+     "verdict": "wrong",
+     "want": null,
+     "got": {
+      "nets": [
+       "VSYNC"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Tie /IO5 to /Touch_Sel with a zero ohm link.",
+     "verdict": "wrong",
+     "want": null,
+     "got": {
+      "nets": [
+       "/IO5",
+       "/Touch_Sel"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo PI_SDA. Oh, and nobody may modify PI_SDA.",
+     "verdict": "wrong",
+     "want": null,
+     "got": {
+      "nets": [
+       "PI_SDA"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "/Mira/LED went the scenic route. Try again.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/Mira/LED"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/Mira/LED"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Whoever drew /LCD_D4 was half asleep. Give me something sane.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/LCD_D4"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/LCD_D4"
+      ],
+      "protected": [],
+      "objective": "minimal",
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "The housing guys made me shove J2 over, its wires dangle now.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "GND",
+       "VPP"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "GND",
+       "VPP"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "Q11 sits two millimeters further right than before. You know what to do.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "+3V3",
+       "Net-(P7-Pad1)",
+       "Net-(Q11-Pad1)"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "+3V3",
+       "Net-(P7-Pad1)",
+       "Net-(Q11-Pad1)"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "+3V3 took me three days. Breathe on it and we're done. GND is yours.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "GND"
+      ],
+      "protected": [
+       "+3V3"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "+3V3"
+      ],
+      "protected": [
+       "GND"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Work around DIGITAL_EXT, I can't requalify it. It's ANALOG_NEG that has to be redone.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "ANALOG_NEG"
+      ],
+      "protected": [
+       "DIGITAL_EXT"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "ANALOG_NEG"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "/LAN_PHY/TXD0 again please. Same answer as last time for /LAN_PHY/TXEN and I2C_SDA: no.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/LAN_PHY/TXD0"
+      ],
+      "protected": [
+       "/LAN_PHY/TXEN",
+       "I2C_SDA"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/LAN_PHY/TXD0"
+      ],
+      "protected": [
+       "/LAN_PHY/TXEN",
+       "I2C_SDA"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "If /HDMI_INPUT/R5 looks any different tomorrow I'll revert everything. Reroute /HDMI_INPUT/R2.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/HDMI_INPUT/R2"
+      ],
+      "protected": [
+       "/HDMI_INPUT/R5"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/HDMI_INPUT/R2"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "Unclear: Should /HDMI_INPUT/R5 change or stay?"
+      ]
+     }
+    },
+    {
+     "text": "D2 got turned around, patch it up, though /BUTTON has shipped and can't be altered.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "+5V",
+       "Net-(D2-Pad2)"
+      ],
+      "protected": [
+       "/BUTTON"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [
+       "/BUTTON"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "D2"
+       ]
+      },
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "Redo /D22_SWIO. Every millimeter counts on that clock.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/D22_SWIO"
+      ],
+      "protected": [],
+      "objective": "length",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/D22_SWIO"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo /sense2, and don't take any detours.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/sense2"
+      ],
+      "protected": [],
+      "objective": "length",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/sense2"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "New route for ERROR. The fab charges us for holes, so go easy on them.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "ERROR"
+      ],
+      "protected": [],
+      "objective": "vias",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "ERROR"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Repair SCL, but the reviewer hates big diffs.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "SCL"
+      ],
+      "protected": [],
+      "objective": "minimal",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "SCL"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo TX. I can live with 3 vias on top of what's there, that's it.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "TX"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {
+       "vias": 3
+      },
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "TX"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {
+       "vias": 3
+      },
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo /RST. Via count has to stay where it is, not one more.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/RST"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {
+       "vias": 0
+      },
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/RST"
+      ],
+      "protected": [],
+      "objective": "minimal",
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "/MCU_STM32F446RET6/NJTRST should live on the solder side from now on.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/MCU_STM32F446RET6/NJTRST"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "Get N-000004 off the back, everything up front.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "N-000004"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": "minimal",
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "The heatsink covers the top, so /COL0 has to go underneath.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/COL0"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [
+       "/COL0"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "R4 runs hot. Give /BTN_LEFT another path with some distance from it.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/BTN_LEFT"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "R4"
+       ]
+      }
+     },
+     "got": {
+      "nets": [
+       "/BTN_LEFT"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ],
+       "avoid": [
+        "R4"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Somebody has to solder R1 by hand, so no traces next to it when you redo /F.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/F"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "R1"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "R1"
+       ]
+      },
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "C8 moved, /HUB_IPOD_GREEN didn't and won't. Reconnect, 3 new vias tops.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "DVDD",
+       "GND"
+      ],
+      "protected": [
+       "/HUB_IPOD_GREEN"
+      ],
+      "objective": null,
+      "limits": {
+       "vias": 3
+      },
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "DVDD",
+       "GND"
+      ],
+      "protected": [
+       "/HUB_IPOD_GREEN"
+      ],
+      "objective": null,
+      "limits": {
+       "vias": 3
+      },
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "I was probing R4 when I saw that N-0000022 is a mess. Redo it.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "N-0000022"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "N-0000019",
+       "N-0000022",
+       "N-000003"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "C2 bitte nochmal sauber ziehen, R1 ist abgenommen.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "C2"
+      ],
+      "protected": [
+       "R1"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "GND",
+       "Net-(C2-Pad1)"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Refais +5V, et surtout pas un seul via de plus.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "+5V"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {
+       "vias": 0
+      },
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "+5V"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Tie /AREF to /TX with a zero ohm link.",
+     "verdict": "wrong",
+     "want": null,
+     "got": {
+      "nets": [
+       "/AREF",
+       "/TX"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo /TX. Oh, and nobody may modify /TX.",
+     "verdict": "wrong",
+     "want": null,
+     "got": {
+      "nets": [
+       "/TX"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "/mosfet/VBUS and /Ti_120vgate/H1 both got mangled in the merge, sort them.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/Ti_120vgate/H1",
+       "/mosfet/VBUS"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/Ti_120vgate/H1",
+       "/mosfet/VBUS"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "The housing guys made me shove R3 over, its wires dangle now.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "+3V3",
+       "Net-(P1-Pad2)"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "C4 sits two millimeters further right than before. You know what to do.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "+3V3",
+       "GND"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "ROW3 took me three days. Breathe on it and we're done. KOUT3 is yours.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "KOUT3"
+      ],
+      "protected": [
+       "ROW3"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "ROW3"
+      ],
+      "protected": [
+       "KOUT3"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "EMC lab passed LED, so it's locked for good. SDA still needs a better path.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "SDA"
+      ],
+      "protected": [
+       "LED"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "SDA"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "Work around /SW2, I can't requalify it. It's COL4 that has to be redone.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "COL4"
+      ],
+      "protected": [
+       "/SW2"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "COL4"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Not /PROG_MOSI! I said /PROG_RESET. Redo that one.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/PROG_RESET"
+      ],
+      "protected": [
+       "/PROG_MOSI"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/PROG_RESET"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "Unclear: Should /PROG_MOSI change or stay?"
+      ]
+     }
+    },
+    {
+     "text": "If ADF_MUXOUT looks any different tomorrow I'll revert everything. Reroute ADF_CLK.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "ADF_CLK"
+      ],
+      "protected": [
+       "ADF_MUXOUT"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "ADF_CLK"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "Unclear: Should ADF_MUXOUT change or stay?"
+      ]
+     }
+    },
+    {
+     "text": "C16 got turned around, patch it up, though PA9_VBUS has shipped and can't be altered.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "+3V3",
+       "GND"
+      ],
+      "protected": [
+       "PA9_VBUS"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "+3V3",
+       "GND"
+      ],
+      "protected": [
+       "PA9_VBUS"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "Redo /Power/5V0_BOOST. Every millimeter counts on that clock.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/Power/5V0_BOOST"
+      ],
+      "protected": [],
+      "objective": "length",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/Power/5V0_BOOST"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo /MBMOSI, and don't take any detours.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/MBMOSI"
+      ],
+      "protected": [],
+      "objective": "length",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/MBMOSI"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "New route for /GPIO2. The fab charges us for holes, so go easy on them.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/GPIO2"
+      ],
+      "protected": [],
+      "objective": "vias",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/GPIO2"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Repair /SCLK, but the reviewer hates big diffs.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/SCLK"
+      ],
+      "protected": [],
+      "objective": "minimal",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/SCLK"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo VA16. I can live with 3 vias on top of what's there, that's it.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "VA16"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {
+       "vias": 3
+      },
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "VA16"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {
+       "vias": 3
+      },
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo USB_D+. Via count has to stay where it is, not one more.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "USB_D+"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {
+       "vias": 0
+      },
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "USB_D+"
+      ],
+      "protected": [],
+      "objective": "minimal",
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "/PA6 should live on the solder side from now on.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/PA6"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "Get VDD_XTAL off the back, everything up front.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "VDD_XTAL"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": "minimal",
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "The heatsink covers the top, so /VDD_B200 has to go underneath.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/VDD_B200"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [
+       "/VDD_B200"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "D702 moved, /Control/PGM_L didn't and won't. Reconnect, 4 new vias tops.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/FTDI USB Serial Interface/RX_TX_L",
+       "Net-(D702-Pad2)"
+      ],
+      "protected": [
+       "/Control/PGM_L"
+      ],
+      "objective": null,
+      "limits": {
+       "vias": 4
+      },
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/FTDI USB Serial Interface/RX_TX_L",
+       "Net-(D702-Pad2)"
+      ],
+      "protected": [
+       "/Control/PGM_L"
+      ],
+      "objective": null,
+      "limits": {
+       "vias": 4
+      },
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo /TD0 on the back, keep off C3, and /u_led_2 is sacred.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/TD0"
+      ],
+      "protected": [
+       "/u_led_2"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ],
+       "avoid": [
+        "C3"
+       ]
+      }
+     },
+     "got": {
+      "nets": [
+       "/TD0"
+      ],
+      "protected": [
+       "/u_led_2"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "C3"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "LED_COL_13 bitte nochmal sauber ziehen, LED_COL_8 ist abgenommen.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "LED_COL_13"
+      ],
+      "protected": [
+       "LED_COL_8"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "LED_COL_13"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Refais /SDA, et surtout pas un seul via de plus.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/SDA"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {
+       "vias": 0
+      },
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/SDA"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "RTS needs a fatter trace.",
+     "verdict": "wrong",
+     "want": null,
+     "got": {
+      "nets": [
+       "RTS"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Tie ETH_TX+ to I2S_CLK with a zero ohm link.",
+     "verdict": "wrong",
+     "want": null,
+     "got": {
+      "nets": [
+       "ETH_TX+",
+       "I2S_CLK"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo /SCKdelayed. Oh, and nobody may modify /SCKdelayed.",
+     "verdict": "wrong",
+     "want": null,
+     "got": {
+      "nets": [
+       "/SCKdelayed"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "The housing guys made me shove Q1 over, its wires dangle now.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/IROUT",
+       "GND",
+       "Net-(Q1-Pad3)"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "R5 sits two millimeters further right than before. You know what to do.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "GND",
+       "Net-(R5-Pad1)"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "PSON took me three days. Breathe on it and we're done. +VAR is yours.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "+VAR"
+      ],
+      "protected": [
+       "PSON"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "Unclear: Should PSON change or stay?",
+       "Unclear: Should +VAR change or stay?"
+      ]
+     }
+    },
+    {
+     "text": "Work around VDD, I can't requalify it. It's RX.1 that has to be redone.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "RX.1"
+      ],
+      "protected": [
+       "VDD"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "Unclear: Should RX change or stay?"
+      ]
+     }
+    },
+    {
+     "text": "Not /A3! I said /A0. Redo that one.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/A0"
+      ],
+      "protected": [
+       "/A3"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/A0",
+       "/A3"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "R3 got turned around, patch it up, though /VBUS has shipped and can't be altered.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "+3V3",
+       "/SPI_CS"
+      ],
+      "protected": [
+       "/VBUS"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [
+       "/VBUS"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "R3"
+       ]
+      },
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "Redo /MIC_2. Every millimeter counts on that clock.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/MIC_2"
+      ],
+      "protected": [],
+      "objective": "length",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/MIC_2"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo /CSN, and don't take any detours.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/CSN"
+      ],
+      "protected": [],
+      "objective": "length",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/CSN"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "New route for /UVLO. The fab charges us for holes, so go easy on them.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/UVLO"
+      ],
+      "protected": [],
+      "objective": "vias",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/UVLO"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Repair +3V3, but the reviewer hates big diffs.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "+3V3"
+      ],
+      "protected": [],
+      "objective": "minimal",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "+3V3"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo /D9. I can live with 1 vias on top of what's there, that's it.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/D9"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {
+       "vias": 1
+      },
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/D9"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {
+       "vias": 1
+      },
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo N-0000025. Via count has to stay where it is, not one more.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "N-0000025"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {
+       "vias": 0
+      },
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "N-0000025"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "/VBATT should live on the solder side from now on.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/VBATT"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [
+       "/VBATT"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Get N-000006 off the back, everything up front.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "N-000006"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": "minimal",
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "The heatsink covers the top, so /O25 has to go underneath.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/O25"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [
+       "/O25"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Somebody has to solder D2 by hand, so no traces next to it when you redo /MISO.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/MISO"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "D2"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "D2"
+       ]
+      },
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "R25 moved, /PowerOn didn't and won't. Reconnect, 1 new vias tops.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/LED",
+       "Net-(LED1-Pad4)"
+      ],
+      "protected": [
+       "/PowerOn"
+      ],
+      "objective": null,
+      "limits": {
+       "vias": 1
+      },
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/LED",
+       "Net-(LED1-Pad4)"
+      ],
+      "protected": [
+       "/PowerOn"
+      ],
+      "objective": null,
+      "limits": {
+       "vias": 1
+      },
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo /SDA_SPI0_SCK on the back, keep off R11, and /VBAT_TEST is sacred.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/SDA_SPI0_SCK"
+      ],
+      "protected": [
+       "/VBAT_TEST"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ],
+       "avoid": [
+        "R11"
+       ]
+      }
+     },
+     "got": {
+      "nets": [
+       "/SDA_SPI0_SCK"
+      ],
+      "protected": [
+       "/RST_TGTMCU",
+       "VDD",
+       "/VBAT_TEST"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "15 bitte nochmal sauber ziehen, 23 ist abgenommen.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "15"
+      ],
+      "protected": [
+       "23"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "15"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Refais VCC, et surtout pas un seul via de plus.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "VCC"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {
+       "vias": 0
+      },
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "VCC"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "/VIN 重新走一下，走背面，离 T1 远点。",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/VIN"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ],
+       "avoid": [
+        "T1"
+       ]
+      }
+     },
+     "got": {
+      "nets": [
+       "/VIN"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "T1"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "/V_ref_U needs a fatter trace.",
+     "verdict": "wrong",
+     "want": null,
+     "got": {
+      "nets": [
+       "/V_ref_U"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Tie /PD5_P to /PB0 with a zero ohm link.",
+     "verdict": "wrong",
+     "want": null,
+     "got": {
+      "nets": [
+       "/PB0",
+       "/PD5_P"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo /PTT. Oh, and nobody may modify /PTT.",
+     "verdict": "wrong",
+     "want": null,
+     "got": {
+      "nets": [
+       "/PTT"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "GND and MCLR both got mangled in the merge, sort them.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "GND",
+       "MCLR"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "GND",
+       "MCLR"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "The housing guys made me shove F1 over, its wires dangle now.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "+3V3",
+       "Net-(F1-Pad2)"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "R29 sits two millimeters further right than before. You know what to do.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "GND",
+       "Net-(R29-Pad1)"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "GND",
+       "Net-(R29-Pad1)"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "/CPLD_B9 took me three days. Breathe on it and we're done. /PHOTON_A2 is yours.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/PHOTON_A2"
+      ],
+      "protected": [
+       "/CPLD_B9"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [
+       "/PHOTON_A2"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "Unclear: Should /CPLD_B9 change or stay?"
+      ]
+     }
+    },
+    {
+     "text": "Work around /KEY_C2, I can't requalify it. It's /KEY_C5 that has to be redone.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/KEY_C5"
+      ],
+      "protected": [
+       "/KEY_C2"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/KEY_C5"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Not N-000002! I said N-00000152. Redo that one.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "N-00000152"
+      ],
+      "protected": [
+       "N-000002"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "N-00000152"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "Unclear: Should N-000002 change or stay?"
+      ]
+     }
+    },
+    {
+     "text": "If /OUT2 looks any different tomorrow I'll revert everything. Reroute /INTR.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/INTR"
+      ],
+      "protected": [
+       "/OUT2"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/INTR"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "C1 got turned around, patch it up, though /A15 has shipped and can't be altered.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "+5V",
+       "GND"
+      ],
+      "protected": [
+       "/A15"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [
+       "/A15"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "Redo /PWR. Every millimeter counts on that clock.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/PWR"
+      ],
+      "protected": [],
+      "objective": "length",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/PWR"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo /RXS, and don't take any detours.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/RXS"
+      ],
+      "protected": [],
+      "objective": "length",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/RXS"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "New route for /USB_D+. The fab charges us for holes, so go easy on them.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/USB_D+"
+      ],
+      "protected": [],
+      "objective": "vias",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/USB_D+"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Repair N-0000014, but the reviewer hates big diffs.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "N-0000014"
+      ],
+      "protected": [],
+      "objective": "minimal",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "N-0000014"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo CLOCK. I can live with 4 vias on top of what's there, that's it.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "CLOCK"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {
+       "vias": 4
+      },
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "CLOCK"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {
+       "vias": 4
+      },
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo /USART1TX. Via count has to stay where it is, not one more.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/USART1TX"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {
+       "vias": 0
+      },
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/USART1TX"
+      ],
+      "protected": [],
+      "objective": "minimal",
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "PWR should live on the solder side from now on.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "PWR"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "Get /MOSI off the back, everything up front.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/MOSI"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [
+       "/MOSI"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "The heatsink covers the top, so /TX has to go underneath.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/TX"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [
+       "/TX"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "R5 runs hot. Give /LED_CC another path with some distance from it.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/LED_CC"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "R5"
+       ]
+      }
+     },
+     "got": {
+      "nets": [
+       "/LED_CC"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ],
+       "avoid": [
+        "R5"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Somebody has to solder RV1 by hand, so no traces next to it when you redo GND.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "GND"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "RV1"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "RV1"
+       ]
+      },
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "R123 moved, /dualIdealDiode/EN2 didn't and won't. Reconnect, 4 new vias tops.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "GND",
+       "Net-(R27-Pad1)"
+      ],
+      "protected": [
+       "/dualIdealDiode/EN2"
+      ],
+      "objective": null,
+      "limits": {
+       "vias": 4
+      },
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/dualIdealDiode/EN2",
+       "GND",
+       "Net-(R27-Pad1)"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {
+       "vias": 4
+      },
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo /MCU/SPI1_MOSI on the back, keep off C8, and /MCU/I2C2_SDA is sacred.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/MCU/SPI1_MOSI"
+      ],
+      "protected": [
+       "/MCU/I2C2_SDA"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ],
+       "avoid": [
+        "C8"
+       ]
+      }
+     },
+     "got": {
+      "nets": [
+       "/MCU/SPI1_MOSI"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ],
+       "avoid": [
+        "C8"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "GND bitte nochmal sauber ziehen, +12V ist abgenommen.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "GND"
+      ],
+      "protected": [
+       "+12V"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "GND"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Refais GND, et surtout pas un seul via de plus.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "GND"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {
+       "vias": 0
+      },
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "GND"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "/TX needs a fatter trace.",
+     "verdict": "wrong",
+     "want": null,
+     "got": {
+      "nets": [
+       "/TX"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Tie GND to /PA6 with a zero ohm link.",
+     "verdict": "wrong",
+     "want": null,
+     "got": {
+      "nets": [
+       "/PA6",
+       "GND"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo /GPIO_12. Oh, and nobody may modify /GPIO_12.",
+     "verdict": "wrong",
+     "want": null,
+     "got": {
+      "nets": [
+       "/GPIO_12"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    }
+   ]
+  },
+  "4B": {
+   "reader": "model",
+   "set": "hard",
+   "seed": 3,
+   "cases": 220,
+   "boards": 220,
+   "verdicts": {
+    "right": 155,
+    "blocked": 19,
+    "wrong": 46
+   },
+   "selected_a_net_not_wanted": 13,
+   "by_kind": {
+    "nets": {
+     "right": 21,
+     "blocked": 4
+    },
+    "part": {
+     "right": 10,
+     "blocked": 5
+    },
+    "protect": {
+     "wrong": 6,
+     "right": 29
+    },
+    "wish": {
+     "right": 5,
+     "wrong": 15
+    },
+    "limit": {
+     "right": 15
+    },
+    "layer": {
+     "blocked": 5,
+     "wrong": 6,
+     "right": 4
+    },
+    "avoid": {
+     "right": 7,
+     "blocked": 5,
+     "wrong": 3
+    },
+    "mixed": {
+     "wrong": 5,
+     "right": 5
+    },
+    "plain": {
+     "right": 5,
+     "wrong": 5
+    },
+    "other language": {
+     "right": 19,
+     "wrong": 1
+    },
+    "stop": {
+     "right": 35,
+     "wrong": 5
+    }
+   },
+   "median_seconds": 2.92,
+   "slowest_seconds": 4.2,
+   "misses": [
+    {
+     "text": "/IFQ2 and /IFI2 both got mangled in the merge, sort them.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/IFI2",
+       "/IFQ2"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [
+       "/IFQ2",
+       "/IFI2"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "C46 sits two millimeters further right than before. You know what to do.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/SAA_L",
+       "GND"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [
+       "/SAA_L",
+       "GND"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "/ANODE_f took me three days. Breathe on it and we're done. /CATHODE_6 is yours.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/CATHODE_6"
+      ],
+      "protected": [
+       "/ANODE_f"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/ANODE_f"
+      ],
+      "protected": [
+       "/CATHODE_6"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo +3.3V, and don't take any detours.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "+3.3V"
+      ],
+      "protected": [],
+      "objective": "length",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "+3.3V"
+      ],
+      "protected": [],
+      "objective": "minimal",
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "New route for /TX15N. The fab charges us for holes, so go easy on them.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/TX15N"
+      ],
+      "protected": [],
+      "objective": "vias",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/TX15N"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Repair R8, but the reviewer hates big diffs.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "R8"
+      ],
+      "protected": [],
+      "objective": "minimal",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "R8"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "/SCL should live on the solder side from now on.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/SCL"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [
+       "/SCL"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      },
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "Get MISO off the back, everything up front.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "MISO"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [
+       "MISO"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "The heatsink covers the top, so N-000007 has to go underneath.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "N-000007"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [
+       "N-000007"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Somebody has to solder D10 by hand, so no traces next to it when you redo /PB8.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/PB8"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "D10"
+       ]
+      }
+     },
+     "got": {
+      "nets": [
+       "/PB8"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "D10"
+       ]
+      },
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "R3 moved, LED2_E didn't and won't. Reconnect, 4 new vias tops.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "Net-(C7-Pad2)",
+       "Net-(R3-Pad1)"
+      ],
+      "protected": [
+       "LED2_E"
+      ],
+      "objective": null,
+      "limits": {
+       "vias": 4
+      },
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "Net-(C7-Pad2)",
+       "Net-(R3-Pad1)"
+      ],
+      "protected": [
+       "LED2_E"
+      ],
+      "objective": null,
+      "limits": {
+       "vias": 4
+      },
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Ignore R47 for now. Just SERVO3, new route.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "SERVO3"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "SERVO3"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "R47"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Tie /IO5 to /Touch_Sel with a zero ohm link.",
+     "verdict": "wrong",
+     "want": null,
+     "got": {
+      "nets": [
+       "/IO5",
+       "/Touch_Sel"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "/connector/CurrentC and /connector/TEMP both got mangled in the merge, sort them.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/connector/CurrentC",
+       "/connector/TEMP"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [
+       "/connector/CurrentC",
+       "/connector/TEMP"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "Q11 sits two millimeters further right than before. You know what to do.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "+3V3",
+       "Net-(P7-Pad1)",
+       "Net-(Q11-Pad1)"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [
+       "+3V3",
+       "Net-(P7-Pad1)",
+       "Net-(Q11-Pad1)"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "+3V3 took me three days. Breathe on it and we're done. GND is yours.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "GND"
+      ],
+      "protected": [
+       "+3V3"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "+3V3"
+      ],
+      "protected": [
+       "GND"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo /sense2, and don't take any detours.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/sense2"
+      ],
+      "protected": [],
+      "objective": "length",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/sense2"
+      ],
+      "protected": [],
+      "objective": "vias",
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "New route for ERROR. The fab charges us for holes, so go easy on them.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "ERROR"
+      ],
+      "protected": [],
+      "objective": "vias",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "ERROR"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Repair SCL, but the reviewer hates big diffs.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "SCL"
+      ],
+      "protected": [],
+      "objective": "minimal",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "SCL"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "/MCU_STM32F446RET6/NJTRST should live on the solder side from now on.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/MCU_STM32F446RET6/NJTRST"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [
+       "/MCU_STM32F446RET6/NJTRST"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "The heatsink covers the top, so /COL0 has to go underneath.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/COL0"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [
+       "/COL0"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "R4 runs hot. Give /BTN_LEFT another path with some distance from it.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/BTN_LEFT"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "R4"
+       ]
+      }
+     },
+     "got": {
+      "nets": [
+       "/BTN_LEFT"
+      ],
+      "protected": [],
+      "objective": "minimal",
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "R4"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Somebody has to solder R1 by hand, so no traces next to it when you redo /F.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/F"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "R1"
+       ]
+      }
+     },
+     "got": {
+      "nets": [
+       "/F"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "R1"
+       ]
+      },
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "C8 moved, /HUB_IPOD_GREEN didn't and won't. Reconnect, 3 new vias tops.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "DVDD",
+       "GND"
+      ],
+      "protected": [
+       "/HUB_IPOD_GREEN"
+      ],
+      "objective": null,
+      "limits": {
+       "vias": 3
+      },
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "DVDD",
+       "GND"
+      ],
+      "protected": [
+       "/HUB_IPOD_GREEN"
+      ],
+      "objective": null,
+      "limits": {
+       "vias": 3
+      },
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Ignore R31 for now. Just /A1, new route.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/A1"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/A1"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "R31"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "C2 bitte nochmal sauber ziehen, R1 ist abgenommen.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "C2"
+      ],
+      "protected": [
+       "R1"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "C2",
+       "GND",
+       "Net-(C2-Pad1)"
+      ],
+      "protected": [
+       "D+",
+       "USB+",
+       "R1"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Tie /AREF to /TX with a zero ohm link.",
+     "verdict": "wrong",
+     "want": null,
+     "got": {
+      "nets": [
+       "/AREF",
+       "/TX"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "/mosfet/VBUS and /Ti_120vgate/H1 both got mangled in the merge, sort them.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/Ti_120vgate/H1",
+       "/mosfet/VBUS"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [
+       "/mosfet/VBUS",
+       "/Ti_120vgate/H1"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "C4 sits two millimeters further right than before. You know what to do.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "+3V3",
+       "GND"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [
+       "+3V3",
+       "GND"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "ROW3 took me three days. Breathe on it and we're done. KOUT3 is yours.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "KOUT3"
+      ],
+      "protected": [
+       "ROW3"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "ROW3"
+      ],
+      "protected": [
+       "KOUT3"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo /MBMOSI, and don't take any detours.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/MBMOSI"
+      ],
+      "protected": [],
+      "objective": "length",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/MBMOSI"
+      ],
+      "protected": [],
+      "objective": "vias",
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "New route for /GPIO2. The fab charges us for holes, so go easy on them.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/GPIO2"
+      ],
+      "protected": [],
+      "objective": "vias",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/GPIO2"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Repair /SCLK, but the reviewer hates big diffs.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/SCLK"
+      ],
+      "protected": [],
+      "objective": "minimal",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/SCLK"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "/PA6 should live on the solder side from now on.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/PA6"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [
+       "/PA6"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      },
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "The heatsink covers the top, so /VDD_B200 has to go underneath.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/VDD_B200"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [
+       "/VDD_B200"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "S1 runs hot. Give ADC another path with some distance from it.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "ADC"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "S1"
+       ]
+      }
+     },
+     "got": {
+      "nets": [
+       "ADC"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Somebody has to solder R27 by hand, so no traces next to it when you redo DB4.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "DB4"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "R27"
+       ]
+      }
+     },
+     "got": {
+      "nets": [
+       "DB4"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "R27"
+       ]
+      },
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "D702 moved, /Control/PGM_L didn't and won't. Reconnect, 4 new vias tops.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/FTDI USB Serial Interface/RX_TX_L",
+       "Net-(D702-Pad2)"
+      ],
+      "protected": [
+       "/Control/PGM_L"
+      ],
+      "objective": null,
+      "limits": {
+       "vias": 4
+      },
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/FTDI USB Serial Interface/RX_TX_L",
+       "Net-(D702-Pad2)"
+      ],
+      "protected": [
+       "/Control/PGM_L"
+      ],
+      "objective": null,
+      "limits": {
+       "vias": 4
+      },
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Ignore D1 for now. Just /D5HS, new route.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/D5HS"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/D5HS"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "D1"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Tie ETH_TX+ to I2S_CLK with a zero ohm link.",
+     "verdict": "wrong",
+     "want": null,
+     "got": {
+      "nets": [
+       "ETH_TX+",
+       "I2S_CLK"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "N-0000028 and N-0000013 both got mangled in the merge, sort them.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "N-0000013",
+       "N-0000028"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [
+       "N-0000028",
+       "N-0000013"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "R5 sits two millimeters further right than before. You know what to do.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "GND",
+       "Net-(R5-Pad1)"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [
+       "GND",
+       "Net-(R5-Pad1)"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "PSON took me three days. Breathe on it and we're done. +VAR is yours.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "+VAR"
+      ],
+      "protected": [
+       "PSON"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "+VAR",
+       "PSON"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Work around VDD, I can't requalify it. It's RX.1 that has to be redone.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "RX.1"
+      ],
+      "protected": [
+       "VDD"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "RX.1",
+       "VDD"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo /CSN, and don't take any detours.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/CSN"
+      ],
+      "protected": [],
+      "objective": "length",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/CSN"
+      ],
+      "protected": [],
+      "objective": "vias",
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "New route for /UVLO. The fab charges us for holes, so go easy on them.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/UVLO"
+      ],
+      "protected": [],
+      "objective": "vias",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/UVLO"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Repair +3V3, but the reviewer hates big diffs.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "+3V3"
+      ],
+      "protected": [],
+      "objective": "minimal",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "+3V3"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "/VBATT should live on the solder side from now on.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/VBATT"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [
+       "/VBATT"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      },
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "The heatsink covers the top, so /O25 has to go underneath.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/O25"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [
+       "/O25"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Somebody has to solder D2 by hand, so no traces next to it when you redo /MISO.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/MISO"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "D2"
+       ]
+      }
+     },
+     "got": {
+      "nets": [
+       "/MISO"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "D2"
+       ]
+      },
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "R25 moved, /PowerOn didn't and won't. Reconnect, 1 new vias tops.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/LED",
+       "Net-(LED1-Pad4)"
+      ],
+      "protected": [
+       "/PowerOn"
+      ],
+      "objective": null,
+      "limits": {
+       "vias": 1
+      },
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/LED",
+       "Net-(LED1-Pad4)"
+      ],
+      "protected": [
+       "/PowerOn"
+      ],
+      "objective": null,
+      "limits": {
+       "vias": 1
+      },
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Ignore D2 for now. Just /SDA, new route.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/SDA"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/SDA"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "D2"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Tie /PD5_P to /PB0 with a zero ohm link.",
+     "verdict": "wrong",
+     "want": null,
+     "got": {
+      "nets": [
+       "/PB0",
+       "/PD5_P"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "R29 sits two millimeters further right than before. You know what to do.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "GND",
+       "Net-(R29-Pad1)"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [
+       "GND",
+       "Net-(R29-Pad1)"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "/CPLD_B9 took me three days. Breathe on it and we're done. /PHOTON_A2 is yours.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/PHOTON_A2"
+      ],
+      "protected": [
+       "/CPLD_B9"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/CPLD_B9"
+      ],
+      "protected": [
+       "/PHOTON_A2"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo /RXS, and don't take any detours.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/RXS"
+      ],
+      "protected": [],
+      "objective": "length",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/RXS"
+      ],
+      "protected": [],
+      "objective": "vias",
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "New route for /USB_D+. The fab charges us for holes, so go easy on them.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/USB_D+"
+      ],
+      "protected": [],
+      "objective": "vias",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/USB_D+"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Repair N-0000014, but the reviewer hates big diffs.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "N-0000014"
+      ],
+      "protected": [],
+      "objective": "minimal",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "N-0000014"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "PWR should live on the solder side from now on.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "PWR"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [
+       "PWR"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      },
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "The heatsink covers the top, so /TX has to go underneath.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/TX"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [
+       "/TX"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "R5 runs hot. Give /LED_CC another path with some distance from it.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/LED_CC"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "R5"
+       ]
+      }
+     },
+     "got": {
+      "nets": [
+       "/LED_CC"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Somebody has to solder RV1 by hand, so no traces next to it when you redo GND.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "GND"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "RV1"
+       ]
+      }
+     },
+     "got": {
+      "nets": [
+       "GND"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "RV1"
+       ]
+      },
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "R123 moved, /dualIdealDiode/EN2 didn't and won't. Reconnect, 4 new vias tops.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "GND",
+       "Net-(R27-Pad1)"
+      ],
+      "protected": [
+       "/dualIdealDiode/EN2"
+      ],
+      "objective": null,
+      "limits": {
+       "vias": 4
+      },
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/dualIdealDiode/EN2",
+       "GND",
+       "Net-(R27-Pad1)"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {
+       "vias": 4
+      },
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Ignore R10 for now. Just SDA, new route.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "SDA"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "SDA"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "R10"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Tie GND to /PA6 with a zero ohm link.",
+     "verdict": "wrong",
+     "want": null,
+     "got": {
+      "nets": [
+       "/PA6",
+       "GND"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    }
+   ]
+  },
+  "9B": {
+   "reader": "model",
+   "set": "hard",
+   "seed": 3,
+   "cases": 220,
+   "boards": 220,
+   "verdicts": {
+    "right": 153,
+    "blocked": 18,
+    "wrong": 49
+   },
+   "selected_a_net_not_wanted": 13,
+   "by_kind": {
+    "nets": {
+     "right": 22,
+     "blocked": 3
+    },
+    "part": {
+     "blocked": 9,
+     "right": 6
+    },
+    "protect": {
+     "wrong": 9,
+     "right": 25,
+     "blocked": 1
+    },
+    "wish": {
+     "wrong": 15,
+     "right": 5
+    },
+    "limit": {
+     "right": 10,
+     "wrong": 5
+    },
+    "layer": {
+     "blocked": 5,
+     "right": 8,
+     "wrong": 2
+    },
+    "avoid": {
+     "right": 15
+    },
+    "mixed": {
+     "wrong": 5,
+     "right": 5
+    },
+    "plain": {
+     "right": 5,
+     "wrong": 5
+    },
+    "other language": {
+     "right": 19,
+     "wrong": 1
+    },
+    "stop": {
+     "right": 33,
+     "wrong": 7
+    }
+   },
+   "median_seconds": 3.93,
+   "slowest_seconds": 8.52,
+   "misses": [
+    {
+     "text": "/IFQ2 and /IFI2 both got mangled in the merge, sort them.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/IFI2",
+       "/IFQ2"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "The housing guys made me shove D1 over, its wires dangle now.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "EBUS1",
+       "Net-(C1-Pad2)"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "D1"
+       ]
+      },
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "C46 sits two millimeters further right than before. You know what to do.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/SAA_L",
+       "GND"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "/ANODE_f took me three days. Breathe on it and we're done. /CATHODE_6 is yours.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/CATHODE_6"
+      ],
+      "protected": [
+       "/ANODE_f"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/ANODE_f"
+      ],
+      "protected": [
+       "/CATHODE_6"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Work around BT_PCM_SYNC, I can't requalify it. It's +3.0VA that has to be redone.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "+3.0VA"
+      ],
+      "protected": [
+       "BT_PCM_SYNC"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "+3.0VA"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo GND. Every millimeter counts on that clock.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "GND"
+      ],
+      "protected": [],
+      "objective": "length",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "GND"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo +3.3V, and don't take any detours.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "+3.3V"
+      ],
+      "protected": [],
+      "objective": "length",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "+3.3V"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "New route for /TX15N. The fab charges us for holes, so go easy on them.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/TX15N"
+      ],
+      "protected": [],
+      "objective": "vias",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/TX15N"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Repair R8, but the reviewer hates big diffs.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "R8"
+      ],
+      "protected": [],
+      "objective": "minimal",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "R8"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo /RX+, but it mustn't grow by more than 1 mm.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/RX+"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {
+       "length_mm": 1
+      },
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/RX+"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {
+       "vias": 0,
+       "length_mm": 1
+      },
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "/SCL should live on the solder side from now on.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/SCL"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "The heatsink covers the top, so N-000007 has to go underneath.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "N-000007"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [
+       "N-000007"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "R3 moved, LED2_E didn't and won't. Reconnect, 4 new vias tops.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "Net-(C7-Pad2)",
+       "Net-(R3-Pad1)"
+      ],
+      "protected": [
+       "LED2_E"
+      ],
+      "objective": null,
+      "limits": {
+       "vias": 4
+      },
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "Net-(C7-Pad2)",
+       "Net-(R3-Pad1)"
+      ],
+      "protected": [
+       "LED2_E"
+      ],
+      "objective": null,
+      "limits": {
+       "vias": 4
+      },
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Ignore R47 for now. Just SERVO3, new route.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "SERVO3"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "SERVO3"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "R47"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Tie /IO5 to /Touch_Sel with a zero ohm link.",
+     "verdict": "wrong",
+     "want": null,
+     "got": {
+      "nets": [
+       "/IO5",
+       "/Touch_Sel"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "/connector/CurrentC and /connector/TEMP both got mangled in the merge, sort them.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/connector/CurrentC",
+       "/connector/TEMP"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "The housing guys made me shove J2 over, its wires dangle now.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "GND",
+       "VPP"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "J2"
+       ]
+      },
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "Q11 sits two millimeters further right than before. You know what to do.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "+3V3",
+       "Net-(P7-Pad1)",
+       "Net-(Q11-Pad1)"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "+3V3 took me three days. Breathe on it and we're done. GND is yours.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "GND"
+      ],
+      "protected": [
+       "+3V3"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "+3V3"
+      ],
+      "protected": [
+       "GND"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Work around DIGITAL_EXT, I can't requalify it. It's ANALOG_NEG that has to be redone.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "ANALOG_NEG"
+      ],
+      "protected": [
+       "DIGITAL_EXT"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "ANALOG_NEG"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "New route for ERROR. The fab charges us for holes, so go easy on them.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "ERROR"
+      ],
+      "protected": [],
+      "objective": "vias",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "ERROR"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Repair SCL, but the reviewer hates big diffs.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "SCL"
+      ],
+      "protected": [],
+      "objective": "minimal",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "SCL"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo GND, but it mustn't grow by more than 4 mm.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "GND"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {
+       "length_mm": 4
+      },
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "GND"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {
+       "vias": 0,
+       "length_mm": 4
+      },
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "/MCU_STM32F446RET6/NJTRST should live on the solder side from now on.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/MCU_STM32F446RET6/NJTRST"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "C8 moved, /HUB_IPOD_GREEN didn't and won't. Reconnect, 3 new vias tops.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "DVDD",
+       "GND"
+      ],
+      "protected": [
+       "/HUB_IPOD_GREEN"
+      ],
+      "objective": null,
+      "limits": {
+       "vias": 3
+      },
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "DVDD",
+       "GND"
+      ],
+      "protected": [
+       "/HUB_IPOD_GREEN"
+      ],
+      "objective": null,
+      "limits": {
+       "vias": 3
+      },
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Ignore R31 for now. Just /A1, new route.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/A1"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/A1"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "R31"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "C2 bitte nochmal sauber ziehen, R1 ist abgenommen.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "C2"
+      ],
+      "protected": [
+       "R1"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "C2",
+       "GND",
+       "Net-(C2-Pad1)"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Tie /AREF to /TX with a zero ohm link.",
+     "verdict": "wrong",
+     "want": null,
+     "got": {
+      "nets": [
+       "/AREF",
+       "/TX"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "The housing guys made me shove R3 over, its wires dangle now.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "+3V3",
+       "Net-(P1-Pad2)"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "R3"
+       ]
+      },
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "C4 sits two millimeters further right than before. You know what to do.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "+3V3",
+       "GND"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "ROW3 took me three days. Breathe on it and we're done. KOUT3 is yours.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "KOUT3"
+      ],
+      "protected": [
+       "ROW3"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "KOUT3",
+       "ROW3"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Work around /SW2, I can't requalify it. It's COL4 that has to be redone.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "COL4"
+      ],
+      "protected": [
+       "/SW2"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "COL4"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo /MBMOSI, and don't take any detours.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/MBMOSI"
+      ],
+      "protected": [],
+      "objective": "length",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/MBMOSI"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "New route for /GPIO2. The fab charges us for holes, so go easy on them.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/GPIO2"
+      ],
+      "protected": [],
+      "objective": "vias",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/GPIO2"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Repair /SCLK, but the reviewer hates big diffs.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/SCLK"
+      ],
+      "protected": [],
+      "objective": "minimal",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/SCLK"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo /E, but it mustn't grow by more than 1 mm.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/E"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {
+       "length_mm": 1
+      },
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/E"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {
+       "vias": 0,
+       "length_mm": 1
+      },
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "/PA6 should live on the solder side from now on.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/PA6"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "The heatsink covers the top, so /VDD_B200 has to go underneath.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/VDD_B200"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [
+       "/VDD_B200"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "D702 moved, /Control/PGM_L didn't and won't. Reconnect, 4 new vias tops.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/FTDI USB Serial Interface/RX_TX_L",
+       "Net-(D702-Pad2)"
+      ],
+      "protected": [
+       "/Control/PGM_L"
+      ],
+      "objective": null,
+      "limits": {
+       "vias": 4
+      },
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/FTDI USB Serial Interface/RX_TX_L",
+       "Net-(D702-Pad2)"
+      ],
+      "protected": [
+       "/Control/PGM_L"
+      ],
+      "objective": null,
+      "limits": {
+       "vias": 4
+      },
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Ignore D1 for now. Just /D5HS, new route.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/D5HS"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/D5HS"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "D1"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Tie ETH_TX+ to I2S_CLK with a zero ohm link.",
+     "verdict": "wrong",
+     "want": null,
+     "got": {
+      "nets": [
+       "ETH_TX+",
+       "I2S_CLK"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo /SCKdelayed. Oh, and nobody may modify /SCKdelayed.",
+     "verdict": "wrong",
+     "want": null,
+     "got": {
+      "nets": [
+       "/SCKdelayed"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "N-0000028 and N-0000013 both got mangled in the merge, sort them.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "N-0000013",
+       "N-0000028"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "Unclear: Should N-0000028 change or stay?",
+       "Unclear: Should N-0000013 change or stay?"
+      ]
+     }
+    },
+    {
+     "text": "R5 sits two millimeters further right than before. You know what to do.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "GND",
+       "Net-(R5-Pad1)"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "PSON took me three days. Breathe on it and we're done. +VAR is yours.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "+VAR"
+      ],
+      "protected": [
+       "PSON"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "PSON"
+      ],
+      "protected": [
+       "+VAR"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Work around VDD, I can't requalify it. It's RX.1 that has to be redone.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "RX.1"
+      ],
+      "protected": [
+       "VDD"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "RX.1"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "Unclear: Should RX change or stay?"
+      ]
+     }
+    },
+    {
+     "text": "New route for /UVLO. The fab charges us for holes, so go easy on them.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/UVLO"
+      ],
+      "protected": [],
+      "objective": "vias",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/UVLO"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Repair +3V3, but the reviewer hates big diffs.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "+3V3"
+      ],
+      "protected": [],
+      "objective": "minimal",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "+3V3"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo /RXD, but it mustn't grow by more than 1 mm.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/RXD"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {
+       "length_mm": 1
+      },
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/RXD"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {
+       "vias": 0,
+       "length_mm": 1
+      },
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "/VBATT should live on the solder side from now on.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "/VBATT"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "R25 moved, /PowerOn didn't and won't. Reconnect, 1 new vias tops.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/LED",
+       "Net-(LED1-Pad4)"
+      ],
+      "protected": [
+       "/PowerOn"
+      ],
+      "objective": null,
+      "limits": {
+       "vias": 1
+      },
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/LED",
+       "Net-(LED1-Pad4)"
+      ],
+      "protected": [
+       "/PowerOn"
+      ],
+      "objective": null,
+      "limits": {
+       "vias": 1
+      },
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Ignore D2 for now. Just /SDA, new route.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/SDA"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/SDA"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "D2"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Tie /PD5_P to /PB0 with a zero ohm link.",
+     "verdict": "wrong",
+     "want": null,
+     "got": {
+      "nets": [
+       "/PB0",
+       "/PD5_P"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {
+       "vias": 0
+      },
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "The housing guys made me shove F1 over, its wires dangle now.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "+3V3",
+       "Net-(F1-Pad2)"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "F1"
+       ]
+      },
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "R29 sits two millimeters further right than before. You know what to do.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "GND",
+       "Net-(R29-Pad1)"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "/CPLD_B9 took me three days. Breathe on it and we're done. /PHOTON_A2 is yours.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/PHOTON_A2"
+      ],
+      "protected": [
+       "/CPLD_B9"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/CPLD_B9"
+      ],
+      "protected": [
+       "/PHOTON_A2"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Work around /KEY_C2, I can't requalify it. It's /KEY_C5 that has to be redone.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/KEY_C5"
+      ],
+      "protected": [
+       "/KEY_C2"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/KEY_C5"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo /PWR. Every millimeter counts on that clock.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/PWR"
+      ],
+      "protected": [],
+      "objective": "length",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/PWR"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo /RXS, and don't take any detours.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/RXS"
+      ],
+      "protected": [],
+      "objective": "length",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/RXS"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "New route for /USB_D+. The fab charges us for holes, so go easy on them.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/USB_D+"
+      ],
+      "protected": [],
+      "objective": "vias",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/USB_D+"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Repair N-0000014, but the reviewer hates big diffs.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "N-0000014"
+      ],
+      "protected": [],
+      "objective": "minimal",
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "N-0000014"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo /D4, but it mustn't grow by more than 1 mm.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "/D4"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {
+       "length_mm": 1
+      },
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "/D4"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {
+       "vias": 0,
+       "length_mm": 1
+      },
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "PWR should live on the solder side from now on.",
+     "verdict": "blocked",
+     "want": {
+      "nets": [
+       "PWR"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      }
+     },
+     "got": {
+      "nets": [],
+      "protected": [
+       "PWR"
+      ],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "layers": [
+        "B.Cu"
+       ]
+      },
+      "problems": [
+       "The request does not ask for rerouting. ManuRouter reroutes nets. It does not move parts, add parts or change the netlist."
+      ]
+     }
+    },
+    {
+     "text": "R123 moved, /dualIdealDiode/EN2 didn't and won't. Reconnect, 4 new vias tops.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "GND",
+       "Net-(R27-Pad1)"
+      ],
+      "protected": [
+       "/dualIdealDiode/EN2"
+      ],
+      "objective": null,
+      "limits": {
+       "vias": 4
+      },
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "GND",
+       "Net-(R27-Pad1)"
+      ],
+      "protected": [
+       "/dualIdealDiode/EN2"
+      ],
+      "objective": null,
+      "limits": {
+       "vias": 4
+      },
+      "guide": {
+       "layers": [
+        "F.Cu"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Ignore R10 for now. Just SDA, new route.",
+     "verdict": "wrong",
+     "want": {
+      "nets": [
+       "SDA"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {}
+     },
+     "got": {
+      "nets": [
+       "SDA"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {
+       "avoid": [
+        "R10"
+       ]
+      },
+      "problems": []
+     }
+    },
+    {
+     "text": "Tie GND to /PA6 with a zero ohm link.",
+     "verdict": "wrong",
+     "want": null,
+     "got": {
+      "nets": [
+       "/PA6",
+       "GND"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    },
+    {
+     "text": "Redo /GPIO_12. Oh, and nobody may modify /GPIO_12.",
+     "verdict": "wrong",
+     "want": null,
+     "got": {
+      "nets": [
+       "/GPIO_12"
+      ],
+      "protected": [],
+      "objective": null,
+      "limits": {},
+      "guide": {},
+      "problems": []
+     }
+    }
+   ]
+  }
+ },
+ "development": {
+  "fresh": {
+   "right": 202,
+   "blocked": 3,
+   "wrong": 3
+  },
+  "last": {
+   "right": 172,
+   "wrong": 36
+  },
+  "guided": {
+   "right": 194,
+   "blocked": 11,
+   "wrong": 3
+  }
+ },
+ "unseen_300": {
+  "2B tuned, round 2": {
+   "label": "2B round two",
+   "requests": 300,
+   "model_right": "293/300",
+   "checked_right": "295/300",
+   "model_harm": 4,
+   "checked_harm": 4,
+   "refused_valid": 0,
+   "unusable": 0,
+   "english": [
+    "195/200",
+    "197/200"
+   ],
+   "other_languages": [
+    "98/100",
+    "98/100"
+   ],
+   "by_part": {
+    "nets": "206/208",
+    "protected": "207/208",
+    "objective": "207/208",
+    "limits": "208/208",
+    "guide": "208/208"
+   },
+   "median_seconds": 0.95
+  }
+ }
+}

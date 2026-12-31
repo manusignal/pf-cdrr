@@ -109,6 +109,7 @@ def main():
     ap.add_argument("--rich", action="store_true", help="more voices, languages and background remarks, for training")
     ap.add_argument("--skip-boards", type=Path, nargs="*", default=[], help="request files whose boards must not be used")
     ap.add_argument("--wide", action="store_true", help="cases and manners of the second tuning round")
+    ap.add_argument("--verbs", action="store_true", help="with --wide, ask for routing in other verbs")
     ap.add_argument("--llm-model")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
@@ -124,7 +125,7 @@ def main():
         if len(rows) >= args.count:
             break
         scene = load(path)
-        case = wide.invent(scene, rng) if args.wide else invent(scene, rng, args.other, OTHER_NEW if args.new_tasks else OTHER, args.silent, args.rich)
+        case = wide.invent(scene, rng, args.verbs) if args.wide else invent(scene, rng, args.other, OTHER_NEW if args.new_tasks else OTHER, args.silent, args.rich)
         if not case:
             continue
         voice = voices[(len(rows) + dropped) % len(voices)]

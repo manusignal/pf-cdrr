@@ -17,10 +17,15 @@ MOVED = ["was moved", "was rotated", "was replaced by another package", "was shi
 OTHER = ["move component {p} a bit", "delete net {n}", "make net {n} wider", "add a test point to net {n}", "find a replacement for component {p}", "tell them how long net {n} is", "rename net {n}",
          "rotate component {p}", "connect net {n} to net {m}", "explain what component {p} does", "bring component {p} nearer to the edge", "add a capacitor next to component {p}", "make the text of component {p} smaller",
          "tell them whether net {n} is all right", "split net {n} in two", "order more of component {p}", "raise the current rating of net {n}", "put component {p} on a different footprint"]
+# Third batch. The second one always said "must get a new track", and the model took "fix it" for other work.
+REDO = ["must be fixed", "must be repaired", "has to change", "must be redone", "needs work", "must be cleaned up", "is to be improved", "must be laid out differently", "has to be corrected", "must be done over",
+        "should be changed", "must be reworked", "needs repair", "must take another way", "is wrong and has to be put right"]
+RESTORE = ["must be connected again", "needs its wiring repaired", "lost its connections, fix them", "must be hooked up again", "has broken connections that need repair", "needs its nets fixed"]
+STAY = ["must stay as it is", "may not be changed", "is finished", "is not to be modified", "is approved and closed for changes", "must survive untouched", "would cause serious trouble if it changed", "is none of their business", "is fixed for good"]
 GROUPS = ["the clock lines", "the USB signals", "the power nets", "the memory bus", "the analog part", "all the slow signals", "the motor outputs", "the long ones on the left"]
 
 
-def invent(scene, rng):
+def invent(scene, rng, verbs=False):
     on = {}
     for pad in scene["pads"]:
         if pad[2]:
@@ -32,6 +37,8 @@ def invent(scene, rng):
     if len(plain) < 7 or len(parts) < 3:
         return None
     draw = rng.random()
+    if verbs:
+        draw = .1 if draw < .12 else 1  # Mostly routing work, in other verbs.
     if draw < .2:
         words = rng.choice(OTHER)
         names = [value for key, value in (("{n}", plain[0]), ("{m}", plain[1]), ("{p}", parts[0])) if key in words]
@@ -58,18 +65,18 @@ def invent(scene, rng):
     if rng.random() < .35:
         want["nets"] |= on[parts[0]]
         add(parts[0], "reroute")
-        told.append(f"Component {parts[0]} {rng.choice(MOVED)} and its connections must be restored.")
+        told.append(f"Component {parts[0]} {rng.choice(MOVED)} and " + (rng.choice(RESTORE) if verbs else "its connections must be restored") + ".")
     else:
         for n in plain[:rng.choice([1, 1, 1, 2, 3])]:
             want["nets"].add(n)
             add(n, "reroute")
-        told.append(" and ".join(f"Net {n}" for n in names) + " must get a new track." + rng.choice(WHY_REDO))
+        told.append(" and ".join(f"Net {n}" for n in names) + " " + (rng.choice(REDO) + ". Use such a verb and do not mention routing or tracks" if verbs else "must get a new track") + "." + rng.choice(WHY_REDO))
     if rng.random() < .45:
         for keep in [n for n in plain[3:] if n not in want["nets"]][:rng.choice([1, 1, 1, 2])]:
             want["protected"].append(keep)
             add(keep, "keep")
         if want["protected"]:
-            told.append(" and ".join(f"Net {n}" for n in want["protected"]) + " must stay as it is." + rng.choice(WHY_KEEP))
+            told.append(" and ".join(f"Net {n}" for n in want["protected"]) + " " + (rng.choice(STAY) if verbs else "must stay as it is") + "." + rng.choice(WHY_KEEP))
     if rng.random() < .3:
         side = rng.choice(["top", "bottom"])
         want["guide"]["layers"] = ["F.Cu" if side == "top" else "B.Cu"]
