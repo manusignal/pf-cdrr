@@ -72,8 +72,10 @@ for z in board.Zones():
     uid = z.m_Uuid.AsString()
     ids = [int(l) for l in z.GetLayerSet().Seq()]
     area = z.GetIsRuleArea()
+    # KiCad 10 renamed the ban on pours.
+    pour = getattr(z, "GetDoNotAllowCopperPour", None) or getattr(z, "GetDoNotAllowZoneFills", None)
     bans = [bool(f()) for f in (z.GetDoNotAllowTracks, z.GetDoNotAllowVias, z.GetDoNotAllowPads,
-                                z.GetDoNotAllowCopperPour, z.GetDoNotAllowFootprints)] if area else []
+                                pour, z.GetDoNotAllowFootprints)] if area else []
     setup = [int(z.GetMinThickness()), int(z.GetPadConnection()), int(z.GetThermalReliefGap()),
              int(z.GetThermalReliefSpokeWidth()), int(z.GetFillMode()), int(z.GetIslandRemovalMode()),
              int(z.GetMinIslandArea()), bool(z.IsLocked())]
@@ -329,6 +331,72 @@ def strays(source, areas, added):
                and any(item["description"].startswith(("Track", "Via")) for item in v["items"]))
 
 
+def pour_gaps(source, names, rip):
+    """Pads and track ends on poured nets that the pours miss, once the items in the way are gone.
+
+    KiCad refills a private copy and lists what is open. Of each open pair, the end that touches no
+    pour needs a track. Returned as [net, x, y] in nanometers.
+    """
+    path = Path(source).with_name("gaps.kicad_pcb")
+    path.with_suffix(".kicad_pro").write_bytes(Path(source).with_suffix(".kicad_pro").read_bytes())
+    with project_kept(path):
+        eco._run_py_isolated(f"""
+import json, pcbnew as k
+board = k.LoadBoard({str(source)!r})
+held = [t for t in board.GetTracks() if t.m_Uuid.AsString() in set({sorted(rip or [])!r})]
+for t in held:
+    board.Remove(t)
+if not k.ZONE_FILLER(board).Fill(board.Zones()) or not k.SaveBoard({str(path)!r}, board):
+    raise ValueError("KiCad could not refill the zones.")
+print(json.dumps(True))
+""")
+    found = [[item["uuid"] for item in row["items"]] for row in native.run(path)["unconnected_items"]]
+    if not found:
+        return []
+    return eco._run_py_isolated(f"""
+import json, pcbnew as k
+board = k.LoadBoard({str(path)!r})
+board.BuildConnectivity()
+links, names = board.GetConnectivity(), set({sorted(names)!r})
+things = {{t.m_Uuid.AsString(): t for t in board.GetTracks()}}
+for f in board.GetFootprints():
+    for p in f.Pads():
+        things[p.m_Uuid.AsString()] = p
+gaps = []
+for pair in {found!r}:
+    ends = [things[u] for u in pair if u in things]
+    alone = [t for t in ends if not any(x.GetClass() == "ZONE" for x in links.GetConnectedItems(t))]
+    for t in alone or ends[:1]:
+        at = t.GetPosition()
+        if t.GetNetname() in names and [t.GetNetname(), at.x, at.y] not in gaps:
+            gaps.append([t.GetNetname(), at.x, at.y])
+print(json.dumps(gaps))
+""")
+
+
+def straighten(source, target):
+    """Write a private copy with every curved track as short straight pieces. Return the pieces by identifier."""
+    with project_kept(target):
+        return eco._run_py_isolated(eco.CHORDS + f"""
+import json, pcbnew as k
+board = k.LoadBoard({str(source)!r})
+held, pieces = [t for t in board.GetTracks() if t.GetClass() == "PCB_ARC"], {{}}
+for arc in held:
+    way = chords(*bend(arc))
+    made = pieces[arc.m_Uuid.AsString()] = []
+    for (x, y), (u, v) in zip(way, way[1:]):
+        t = k.PCB_TRACK(board)
+        t.SetStart(k.VECTOR2I(x, y)); t.SetEnd(k.VECTOR2I(u, v)); t.SetWidth(arc.GetWidth()); t.SetLayer(arc.GetLayer()); t.SetNet(arc.GetNet())
+        t.SetLocked(arc.IsLocked())
+        board.Add(t)
+        made.append(t.m_Uuid.AsString())
+    board.Remove(arc)
+if not k.SaveBoard({str(target)!r}, board):
+    raise ValueError("Could not save the routing copy.")
+print(json.dumps(pieces))
+""")
+
+
 def inspect(path):
     """Snapshot one board file with its sibling project and optional rule file."""
     scene = snapshot(path)
@@ -414,6 +482,54 @@ def same_outline(a, b):
     return not left
 
 
+SIDE = 600_000        # nm between the edges of two tracks that still count as running side by side
+SKEW, APART = 0.5, .1  # mm of extra length difference and lost share of shared run that count as damage
+
+
+def pairs(nets):
+    """Differential pairs by KiCad's naming, such as USB_D+ and USB_D-, or CLK_P and CLK_N."""
+    have = set(nets)
+    return sorted((n, n[:-1] + other) for n in have for end, other in (("+", "-"), ("P", "N"), ("p", "n"))
+                  if n.endswith(end) and n[:-1] + other in have and (end == "+" or len(n) > 2 and n[-2] in "_-./D0123456789"))
+
+
+def pair_state(scene, one, two):
+    """Length of both nets, vias on both, and the share of the shorter one that runs beside the other."""
+    rows = [[t for t in scene["tracks"] if t[0] == net] for net in (one, two)]
+    length = [sum(dist(t[4:6], t[6:8]) for t in side) / NM for side in rows]
+    first, second = rows if length[0] <= length[1] else rows[::-1]
+    total = beside = 0
+    for _, layer, _, width, x, y, u, v in first:
+        steps = max(1, int(dist((x, y), (u, v)) / 200_000))
+        for i in range(steps):
+            f = (i + .5) / steps
+            px, py = x + f * (u - x), y + f * (v - y)
+            total += 1
+            for _, other, _, wide, a, b, c, d in second:
+                span = (c - a) ** 2 + (d - b) ** 2
+                g = max(0, min(1, ((px - a) * (c - a) + (py - b) * (d - b)) / span)) if other == layer and span else 0
+                if other == layer and dist((px, py), (a + g * (c - a), b + g * (d - b))) <= SIDE + (width + wide) / 2:
+                    beside += 1
+                    break
+    return dict(length=[round(v, 3) for v in length], vias=[sum(v[0] == net for v in scene["vias"]) for net in (one, two)],
+                beside=round(beside / total, 3) if total else 0)
+
+
+def pair_changes(before, after, changed):
+    """What a repair did to each differential pair it touched. KiCad's standard check does not look at this."""
+    out = []
+    for one, two in pairs(before["nets"]):
+        if not {one, two} & set(changed):
+            continue
+        a, b = pair_state(before, one, two), pair_state(after, one, two)
+        skew = [round(abs(s["length"][0] - s["length"][1]), 3) for s in (a, b)]
+        ran = min(a["length"]) > 0 and a["beside"] >= .5
+        out.append(dict(nets=[one, two], skew=skew, beside=[a["beside"], b["beside"]], vias=[a["vias"], b["vias"]],
+                        damaged=ran and (skew[1] - skew[0] > SKEW or a["beside"] - b["beside"] > APART
+                                         or abs(b["vias"][0] - b["vias"][1]) > abs(a["vias"][0] - a["vias"][1]))))
+    return out
+
+
 def compare(a, b, allowed):
     for field in ("cu_layers", "parts", "pads", "nets", "locked", "outlines"):
         if a[field] != b[field] and not (field == "outlines" and same_outline(a[field], b[field])):
@@ -424,6 +540,9 @@ def compare(a, b, allowed):
     protected = {t[0] for x in (a, b) for k in ("tracks", "vias") for t in x[k]} - set(allowed)
     if eco._copper_signature(a, protected) != eco._copper_signature(b, protected):
         raise ValueError("A protected net changed. Original preserved.")
+    bends = [sorted(t for t in x.get("arcs", []) if t[0] in protected) for x in (a, b)]
+    if bends[0] != bends[1]:
+        raise ValueError("A curved track on a protected net changed. Original preserved.")
     events = defaultdict(lambda: defaultdict(lambda: [0, 0]))
     for side, scene in enumerate((a, b)):
         for key, start, end in tracks(scene["tracks"]):
@@ -516,24 +635,28 @@ def objections(before, after):
 
 def difference(before, after):
     """Tracks and vias to remove, by identifier, and to add, to turn one board file into the other."""
-    sides = []
+    sides, curves = [], []
     for data in (before, after):
         root = board_v9.parse(data.decode())
         table = {n[1]: n[2] for n in root[1:] if isinstance(n, list) and n[0] == "net" and len(n) == 3}
         items = {}
         for node in root[1:]:
-            if isinstance(node, list) and node[0] in ("segment", "via"):
+            if isinstance(node, list) and node[0] in ("segment", "arc", "via"):
                 get = lambda name: (board_v9.child(node, name) or [None])[1:]
                 net = get("net")[0]
                 text = table.get(net, net if net.startswith('"') else f'"{net}"')
                 nm = lambda values: [round(float(v) * NM) for v in values[:2]]
                 uid = get("uuid")[0].strip('"')
                 name = json.loads(text)
+                if node[0] == "arc" and data is after:
+                    curves.append(uid)
                 items[uid] = (dict(net=name, layer=get("layer")[0].strip('"'), width=nm(get("width"))[0],
-                                   start=nm(get("start")), end=nm(get("end"))) if node[0] == "segment" else
+                                   start=nm(get("start")), end=nm(get("end"))) if node[0] != "via" else
                               dict(net=name, at=nm(get("at")), size=nm(get("size"))[0], drill=nm(get("drill"))[0]))
         sides.append(items)
     old, new = sides
+    if any(uid not in old or new[uid] != old[uid] for uid in curves):
+        raise ValueError("A repair cannot add a curved track.")
     added = [new[uid] for uid in new if uid not in old or new[uid] != old[uid]]
     return dict(remove=[uid for uid in old if uid not in new or new[uid] != old[uid]],
                 tracks=[item for item in added if "start" in item], vias=[item for item in added if "at" in item])
@@ -577,7 +700,7 @@ def clean(scene):
     return scene["drc"] == CLEAN and result.get("errors") == 0 and result.get("unconnected") == 0
 
 
-def repair(pcb, pro, before, names, goal="balanced", dru=None, spokes=False, mask=False, keep=False, guide=None):
+def repair(pcb, pro, before, names, goal="balanced", dru=None, spokes=False, mask=False, keep=False, guide=None, poured=False):
     if not names or not set(names) <= set(before["nets"]) - set(before["locked"]):
         raise ValueError("Choose editable nets present on this board.")
     # Keep mode removes only the items that take part in a violation and reconnects the rest.
@@ -594,12 +717,13 @@ def repair(pcb, pro, before, names, goal="balanced", dru=None, spokes=False, mas
         work, passed, guarded = src, None, 0
         # Pads joined only by a pour look open once the fill is cleared. The router leaves those
         # nets alone and KiCad judges them after the refill.
-        pours = sorted({z[2] for z in before.get("zones", []) if not z[4] and z[2]} - set(names))
+        pours = sorted({z[2] for z in before.get("zones", []) if not z[4] and z[2]} - (set() if poured else set(names)))
         hinted = pro
         opening = before.get("mask", 0) / NM if mask else 0
         guide = guidance(guide, before, names)
         areas = guide_areas(src, guide, names, rip) if guide else None
-        if zoned or dru is not None or opening or guide:
+        curved, routed_rip = bool(before.get("arcs")), rip
+        if zoned or dru is not None or opening or guide or curved:
             hinted, passed = hints.project(pro, dru.decode()) if dru is not None else (pro, None)
             if opening:
                 # A track inside a pad's solder mask opening would be exposed next to that pad.
@@ -611,18 +735,23 @@ def repair(pcb, pro, before, names, goal="balanced", dru=None, spokes=False, mas
                 guarded = guard(src, work, pours, min((c.get("clearance", 0) for c in classes), default=0) * NM)
             elif zoned:
                 refill(src, work, strip=True)
+            if curved:
+                pieces = straighten(work, work)
+                if rip is not None:
+                    routed_rip = sorted({p for uid in rip for p in pieces.get(uid, [uid])})
             if guide:
                 add_guide(work, work, areas)
+        gaps = pour_gaps(src, set(names) & set(pours), rip) if poured else []
         # Copper that stays may lie inside an area. The audit counts it, the final check does not.
         allowed = before["drc"]["errors"]
-        if guide:
+        if guide or curved:
             allowed = max(allowed, evaluate(work, work.with_suffix(".kicad_pro"))["errors"])
         result = eco.run_specctra_eco(
             work, root/"proposal.ses", project_path=work.with_suffix(".kicad_pro"), out_pcb_path=dst,
             engine="pns", lock_existing=True, eco_rip_nets=names,
             enable_highspeed=False, verify_roundtrip=True, time_budget_s=45, routing_goal=goal,
             inherit_violations=True, allowed_errors=allowed, eval_project_path=src.with_suffix(".kicad_pro"),
-            **({"pour_nets": pours} if pours else {}), eco_rip_items=rip,
+            **({"pour_nets": pours} if pours else {}), **({"pour_gaps": gaps} if gaps else {}), eco_rip_items=routed_rip,
         )
         # PNS sets temporary item locks. Transplant only the permitted copper
         # onto the original, then verify the actual board the user will export.
@@ -635,7 +764,7 @@ def repair(pcb, pro, before, names, goal="balanced", dru=None, spokes=False, mas
             for key in ("tracks", "vias")
         }))
         with project_kept(final):
-            eco._run_py_isolated(f"""
+            eco._run_py_isolated(eco.CHORDS + f"""
 import collections, json, pcbnew as k
 with open({str(transfer)!r}) as stream:
     selected = json.load(stream)
@@ -656,6 +785,15 @@ for net, x, y, width, drill, top, bottom in selected["vias"]:
     wanted[(net, x, y, width, drill, top, bottom)] += 1
 present = collections.Counter()
 for t in held:
+    if t.GetClass() == "PCB_ARC":
+        # A curve stays when the router kept all of its pieces. Otherwise the kept pieces become tracks.
+        way = chords(*bend(t))
+        parts = collections.Counter((t.GetNetname(), int(t.GetLayer()), t.GetWidth(), *sorted(((x, y), (u, v)))) for (x, y), (u, v) in zip(way, way[1:]))
+        if all(present[key] + n <= wanted[key] for key, n in parts.items()):
+            present.update(parts)
+        else:
+            original.Remove(t)
+        continue
     if isinstance(t, k.PCB_VIA):
         at = t.GetPosition()
         key = (t.GetNetname(), at.x, at.y, t.GetWidth(k.F_Cu), t.GetDrill(), int(t.TopLayer()), int(t.BottomLayer()))
@@ -722,12 +860,17 @@ print(json.dumps(dict(saved=True)))
                     raise Rejected({"against_guidance": 1})
                 guide = dict(guide, share=round(share, 3))
         report = {**comparison, "selected": names, "audit": audit, "seconds": result["total_elapsed_s"]}
+        touched = pair_changes(before, after, comparison["changes"])
+        if touched:
+            report["pairs"] = touched
         if after["native"]["errors"]:
             report["carried"] = after["native"]["errors"]
         if passed:
             report["rules"] = passed
         if keep:
             report["kept"] = True
+        if poured:
+            report["poured"] = True
         if guide:
             report["guide_areas"], report["guided"] = areas, guide
         if guarded:

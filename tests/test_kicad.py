@@ -35,6 +35,25 @@ def zoned(area=10, outline=4):
                 fills=[["z", 31, area * board.NM**2, 1, square]])
 
 
+class Pairs(unittest.TestCase):
+    def test_pair_names(self):
+        nets = ["USB_D+", "USB_D-", "CLK_P", "CLK_N", "D0P", "D0N", "+5V", "-5V", "STOP", "STON", "GND"]
+        self.assertEqual(board.pairs(nets), [("CLK_P", "CLK_N"), ("D0P", "D0N"), ("USB_D+", "USB_D-")])
+
+    def test_a_pair_pulled_apart_is_reported(self):
+        mm = 10 ** 6
+        line = lambda net, *way: [[net, 0, "F.Cu", mm // 5, *(int(v * mm) for v in (*a, *b))] for a, b in zip(way, way[1:])]
+        scene = lambda *tracks: dict(nets=["D+", "D-"], tracks=[t for group in tracks for t in group], vias=[])
+        before = scene(line("D+", (0, 0), (20, 0)), line("D-", (0, .4), (20, .4)))
+        kept = scene(line("D+", (0, 0), (20, 0)), line("D-", (0, .4), (19, .4), (20, .6)))
+        apart = scene(line("D+", (0, 0), (20, 0)), line("D-", (0, .4), (0, 6), (20, 6), (20, .4)))
+        self.assertFalse(board.pair_changes(before, kept, ["D-"])[0]["damaged"])
+        found, = board.pair_changes(before, apart, ["D-"])
+        self.assertTrue(found["damaged"])
+        self.assertAlmostEqual(found["skew"][1], 11.2)
+        self.assertEqual(board.pair_changes(before, apart, ["GND"]), [])
+
+
 class RuleHintTest(unittest.TestCase):
     def test_only_simple_clearances_reach_the_router(self):
         data, passed = hints.project(PROJECT, RULES.decode())
@@ -563,6 +582,38 @@ class NativeProject(unittest.TestCase):
             # The stand-in copper stays in the router's copy. Ground is identical to the input.
             ground = lambda s: sorted(map(tuple, (t for t in s["tracks"] if t[0] == "GND")))
             self.assertEqual(ground(again), ground(before))
+
+    def test_curved_tracks_survive_a_repair_of_another_net(self):
+        """The router works on straight pieces. The board the user gets keeps its curves."""
+        sample = Path(os.environ["ROUTE_TEST_BOARD"])
+        project = sample.with_suffix(".kicad_pro").read_bytes()
+        with tempfile.TemporaryDirectory() as d:
+            path = board.stage(d, "b", sample.read_bytes(), project)
+            board.eco._run_py_isolated(f"""
+import json, math, pcbnew as k
+b = k.LoadBoard({str(path)!r})
+t = max((t for t in b.GetTracks() if t.GetClass() == "PCB_TRACK" and t.GetNetname() == "/TCK"), key=lambda t: t.GetLength())
+a, e = t.GetStart(), t.GetEnd()
+dx, dy, n = e.x - a.x, e.y - a.y, math.hypot(e.x - a.x, e.y - a.y)
+arc = k.PCB_ARC(b)
+arc.SetStart(a); arc.SetEnd(e); arc.SetMid(k.VECTOR2I(int((a.x + e.x) / 2 - dy / n * 20000), int((a.y + e.y) / 2 + dx / n * 20000)))
+arc.SetWidth(t.GetWidth()); arc.SetLayer(t.GetLayer()); arc.SetNet(t.GetNet())
+b.Remove(t); b.Add(arc)
+k.SaveBoard({str(path)!r}, b)
+print(json.dumps(True))
+""")
+            pcb = path.read_bytes()
+        before = board.prepare(pcb, project)
+        self.assertEqual(len(before["arcs"]), 1)
+        self.assertEqual(before["arcs"][0][0], "/TCK")
+        data, after, report = board.repair(pcb, project, before, ["/TMS"])
+        self.assertEqual(after["arcs"], before["arcs"])
+        self.assertEqual(data.count(b"(arc\n"), pcb.count(b"(arc\n"))
+        # Rerouting the curved net itself replaces the curve by straight track.
+        data, after, report = board.repair(pcb, project, before, ["/TCK"])
+        self.assertNotIn("arcs", after)
+        change = board.difference(pcb, data)
+        self.assertEqual(len(change["tracks"]) > 0, True)
 
     def test_guided_routing_is_judged_by_kicad(self):
         sample = Path(os.environ["ROUTE_TEST_BOARD"])

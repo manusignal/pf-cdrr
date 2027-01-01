@@ -123,6 +123,14 @@ Almost every miss is a net the router could not complete under the instruction. 
 
 **When the layer cannot be kept.** If no route stays on the wanted layer, ManuRouter searches again and allows longer pieces on another one. At least 75% of the new track must still be where you asked, and the result states the share. On the 79 boards without a route this found 12 more, one of them entirely within the instruction. That makes 125 of 192 (65%). The mechanism was designed after seeing those failures. A search that finds nothing now takes longer, about three minutes at the median with six boards at once, and 8 of the 79 boards hit the time limit of the test. See [the reruns](../results/guide_v2.json).
 
+## Differential pairs, curved tracks and pours
+
+**Pairs.** ManuRouter routes the two nets of a pair one by one, and KiCad's standard check does not notice when they drift apart. Every result now measures each pair it touched, by KiCad's naming: the length difference and how much of the pair still runs side by side. It says **Check by hand** when the difference grows by more than 0.5 mm, more than a tenth of the shared run is lost, or only one net gained a via. Results that keep the pair are recommended first. In a test that moved the USB connector or another part on the pair by 1 mm, 7 of 10 repairs were flagged. Do not use it on pairs without looking.
+
+**Curves.** Boards with curved tracks now open. The router works on a private copy with straight pieces within 0.4 micrometers of each curve. Curves outside the edited track stay exactly as they were. New track is always straight.
+
+**Pours.** This is the weakest point. The large test above uses boards without pours. On StickHub, a KiCad demo with curves, pours and a dense layout, 2 of 7 moves were repaired, and on One Air Max none. Selected nets with a pour are now left to the pour, and only pads it does not reach get a track.
+
 ## Start from a written request
 
 This part is optional. Repairs, checks, ranking and the KiCad button use no language model. Without one the text box is hidden and the broken nets are preselected as usual.

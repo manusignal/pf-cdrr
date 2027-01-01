@@ -1,0 +1,226 @@
+{
+ "board": "One-Air-Max",
+ "opened_s": 16,
+ "layers": 4,
+ "parts": 210,
+ "pads": 655,
+ "tracks": 1862,
+ "curves": 16,
+ "zones": 37,
+ "pairs": 2,
+ "errors": 227,
+ "open": 0,
+ "moves": [
+  {
+   "part": "R49",
+   "move": [
+    -1.0,
+    0
+   ],
+   "nets": [
+    "/Solar_module/Solar+",
+    "PGND"
+   ],
+   "result": "none",
+   "reason": "Include every net with an open connection or a short. Missing +3V3, /SDA",
+   "attempts": {},
+   "seconds": 0
+  },
+  {
+   "part": "R32",
+   "move": [
+    -1.0,
+    0
+   ],
+   "nets": [
+    "/SCL",
+    "/Solar_module/Solar+",
+    "PGND"
+   ],
+   "result": "none",
+   "reason": "Include every net with an open connection or a short. Missing +3V3, /SDA",
+   "attempts": {},
+   "seconds": 0
+  },
+  {
+   "part": "C23",
+   "move": [
+    0,
+    -1.0
+   ],
+   "nets": [
+    "/Solar_module/Solar+",
+    "PGND"
+   ],
+   "result": "none",
+   "reason": "No distinct verified repair in 5 attempts. Check the editable nets and design rules.",
+   "attempts": {
+    "failed:./src/common/stdpbase.cpp(59): assert \"\"traits\"\" failed in Get(): create wxApp befo": 2,
+    "failed:session": 2,
+    "failed:unrouted": 1
+   },
+   "seconds": 201
+  },
+  {
+   "part": "C52",
+   "move": [
+    0,
+    -1.0
+   ],
+   "nets": [
+    "/Solar_module/Solar+",
+    "/VOUT1",
+    "PGND"
+   ],
+   "result": "none",
+   "reason": "No distinct verified repair in 5 attempts. Check the editable nets and design rules.",
+   "attempts": {
+    "failed:session": 1,
+    "failed:./src/common/stdpbase.cpp(59): assert \"\"traits\"\" failed in Get(): create wxApp befo": 2,
+    "failed:unrouted": 2
+   },
+   "seconds": 191
+  },
+  {
+   "part": "R42",
+   "move": [
+    1.0,
+    0
+   ],
+   "nets": [
+    "/Solar_module/Solar+",
+    "Net-(U6-MODE{slash}S-CONF)",
+    "Net-(U6-SS{slash}TR)",
+    "PGND"
+   ],
+   "result": "none",
+   "reason": "No distinct verified repair in 5 attempts. Check the editable nets and design rules.",
+   "attempts": {
+    "failed:./src/common/stdpbase.cpp(59): assert \"\"traits\"\" failed in Get(): create wxApp befo": 1,
+    "failed:session": 4
+   },
+   "seconds": 310
+  },
+  {
+   "part": "R24",
+   "move": [
+    1.0,
+    0
+   ],
+   "nets": [
+    "/Battery_holder/LD",
+    "/Solar_module/Solar+",
+    "PGND"
+   ],
+   "result": "none",
+   "reason": "No distinct verified repair in 5 attempts. Check the editable nets and design rules.",
+   "attempts": {
+    "failed:./src/common/stdpbase.cpp(59): assert \"\"traits\"\" failed in Get(): create wxApp befo": 1,
+    "failed:session": 3,
+    "failed:unrouted": 1
+   },
+   "seconds": 300
+  },
+  {
+   "part": "I2C3",
+   "move": [
+    0,
+    -1.0
+   ],
+   "nets": [
+    "/Solar_module/Solar+",
+    "PGND"
+   ],
+   "result": "none",
+   "reason": "No distinct verified repair in 5 attempts. Check the editable nets and design rules.",
+   "attempts": {
+    "failed:session": 4,
+    "failed:unrouted": 1
+   },
+   "seconds": 303
+  },
+  {
+   "part": "C19",
+   "move": [
+    1.0,
+    0
+   ],
+   "nets": [
+    "/Solar_module/Solar+",
+    "PGND"
+   ],
+   "result": "none",
+   "reason": "No distinct verified repair in 5 attempts. Check the editable nets and design rules.",
+   "attempts": {
+    "failed:./src/common/stdpbase.cpp(59): assert \"\"traits\"\" failed in Get(): create wxApp befo": 3,
+    "failed:session": 2
+   },
+   "seconds": 270
+  },
+  {
+   "part": "C74",
+   "move": [
+    1.0,
+    0
+   ],
+   "nets": [
+    "/Solar_module/Solar+",
+    "PGND"
+   ],
+   "result": "none",
+   "reason": "Include every net with an open connection or a short. Missing +5V",
+   "attempts": {},
+   "seconds": 0
+  },
+  {
+   "part": "R28",
+   "move": [
+    1.0,
+    0
+   ],
+   "nets": [
+    "/SCL",
+    "/Solar_module/Solar+",
+    "PGND"
+   ],
+   "result": "none",
+   "reason": "Include every net with an open connection or a short. Missing +3V3",
+   "attempts": {},
+   "seconds": 0
+  },
+  {
+   "part": "C45",
+   "move": [
+    1.0,
+    0
+   ],
+   "nets": [
+    "/Solar_module/Solar+",
+    "PGND"
+   ],
+   "result": "none",
+   "reason": "No distinct verified repair in 5 attempts. Check the editable nets and design rules.",
+   "attempts": {
+    "failed:session": 4,
+    "failed:unrouted": 1
+   },
+   "seconds": 303
+  },
+  {
+   "part": "R60",
+   "move": [
+    -1.0,
+    0
+   ],
+   "nets": [
+    "/EN_PM",
+    "/Solar_module/Solar+",
+    "PGND"
+   ],
+   "result": "none",
+   "reason": "Include every net with an open connection or a short. Missing GND",
+   "attempts": {},
+   "seconds": 0
+  }
+ ]
+}

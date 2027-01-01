@@ -301,6 +301,7 @@ function render(next,overview=true){
   html+=check(kicad?'Router DRC errors':'KiCad DRC errors',change(board.prior.errors,drc.errors),!drc.errors);
   html+=check('Connectivity',change(percent(board.prior.connectivity),percent(drc.connectivity)),drc.connectivity===1);
   if(report.guided)html+=check('Guidance',guideText(report.guided));
+  for(const p of report.pairs||[])html+=check('Pair '+p.nets.join(' / '),pairText(p),!p.damaged);
   if(!original)html+=check('Protected nets',report.protected.length+' unchanged')+check('Component placement','Unchanged');
   if(layout.zones){
     const pours=layout.zones.filter(z=>!z[4]).length,keep=layout.zones.length-pours;
@@ -448,6 +449,7 @@ function readGuide(){
   const avoid=$('avoid').value.split(/[\s,;]+/).filter(Boolean),layers=on.length<boxes.length?on:[];
   return layers.length||avoid.length||marks.length?{layers,avoid,areas:marks}:null;
 }
+const pairText=p=>(p.damaged?'Check by hand. ':'')+'Length difference '+p.skew[0].toFixed(2)+' to '+p.skew[1].toFixed(2)+' mm, side by side '+Math.round(100*p.beside[0])+'% to '+Math.round(100*p.beside[1])+'%';
 const guideText=g=>[g.layers?.length?(g.share===undefined?'New tracks on '+g.layers.join(', '):Math.floor(100*g.share)+'% of the new track on '+g.layers.join(', ')+', the rest on another layer. No route was found that stays closer to it'):'',g.avoid?.length?'Away from '+g.avoid.join(', '):'',g.areas?.length?g.areas.length+(g.areas.length===1?' marked area avoided':' marked areas avoided'):''].filter(Boolean).join(' · ');
 async function draftScope(){
   const out=$('drafted'),names=board.layout.nets;

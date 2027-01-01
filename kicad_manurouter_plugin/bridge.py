@@ -92,12 +92,12 @@ def nm(value):
 def saved_state(path):
     """Position of every footprint, track and via in the saved file, by identifier."""
     text, state = Path(path).read_text(encoding="utf-8"), {}
-    for kind in ("segment", "via", "footprint"):
+    for kind in ("segment", "arc", "via", "footprint"):
         for block in blocks(text, kind):
             uid = field(block, "uuid")
             if not uid:
                 continue
-            if kind == "segment":
+            if kind in ("segment", "arc"):
                 spot = [nm(v) for v in field(block, "start")[:2] + field(block, "end")[:2]]
             else:
                 spot = [nm(v) for v in field(block, "at")[:2]]
@@ -110,7 +110,7 @@ def live_state(board, pcbnew):
     for item in board.GetTracks():
         if isinstance(item, pcbnew.PCB_VIA):
             spot = [item.GetPosition().x, item.GetPosition().y]
-        elif item.GetClass() == "PCB_TRACK":
+        elif item.GetClass() in ("PCB_TRACK", "PCB_ARC"):
             spot = [item.GetStart().x, item.GetStart().y, item.GetEnd().x, item.GetEnd().y]
         else:
             continue

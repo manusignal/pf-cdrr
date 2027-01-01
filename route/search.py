@@ -88,6 +88,10 @@ def generate(pcb, project, before, names, dru=None, limits=None, prefer=None, gu
     if "keys" in found and (before.get("open_nets") or found.get("nets") or set(found.get("suggested", [])) & set(names)):
         # Something is broken. First reconnect it from the copper that is still good.
         queue.insert(0, (*queue[0][:2], frozenset({"keep"})))
+        if {z[2] for z in before.get("zones", []) if not z[4]} & set(queue[0][0]):
+            # A net with a pour needs no track from pad to pad. Remove only what is in the way and let the
+            # pour connect the rest. KiCad refills it and rejects the result if anything is left open.
+            queue.insert(0, (*queue[0][:2], frozenset({"keep", "poured"})))
     if guide:
         # Guidance is about every selected net, so no search may leave one out. Good copper can
         # stay only when all of them are broken, since nothing else would be rerouted.
@@ -151,7 +155,7 @@ def generate(pcb, project, before, names, dru=None, limits=None, prefer=None, gu
             record["result"] = "duplicate"
             continue
         # Once an aid rescued a search on this board, later searches start with it.
-        protect = aids - {"keep"}
+        protect = aids - {"keep", "poured"}
         if over(metrics(report), limits):
             record["result"] = "over_limit"
             continue
@@ -168,12 +172,14 @@ def generate(pcb, project, before, names, dru=None, limits=None, prefer=None, gu
             raise NoRepair(f"No verified repair within the stated limits in {len(attempts)} attempts.", attempts)
         raise NoRepair(f"No distinct verified repair in {len(attempts)} attempts. Check the editable nets and design rules.",
                        attempts)
+    # A differential pair that a repair pulled apart passes KiCad's standard check. Prefer a candidate that kept it.
+    hurt = lambda c: sum(p["damaged"] for p in c[2].get("pairs", []))
     for goal in ("minimal", "length", "vias"):
         winner = min(pool, key=lambda c: order(c[2]["metrics"], goal))
         winner[2]["goals"].append(goal)
     # When a repair could keep the good copper, the smallest change is the default choice.
     rule = prefer or ("minimal" if any(c[2].get("kept") for c in pool) else "balanced")
-    best = min(pool, key=lambda c: order(c[2]["metrics"], rule))
+    best = min(pool, key=lambda c: (hurt(c), *order(c[2]["metrics"], rule)))
     clean = board.clean(before)
     keep = clean and best[2]["metrics"]["score"] >= 0
     for item in pool:

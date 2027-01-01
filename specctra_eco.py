@@ -129,10 +129,38 @@ def _extract_dsn_placement_block(dsn_path: Path | None) -> str | None:
     return None
 
 
+# A curved track is read as short straight pieces that stay within 0.4 micrometers of it, which is inside KiCad's own tolerance of 0.5. The router
+# works on such pieces. The board the user gets keeps its curves, and KiCad judges that board.
+CHORDS = """
+import math
+def chords(s, m, e):
+    (ax, ay), (bx, by), (cx, cy) = s, m, e
+    bx, by, cx, cy = bx - ax, by - ay, cx - ax, cy - ay
+    d = 2 * (bx * cy - by * cx)
+    if not d:
+        return [s, e]
+    b2, c2 = bx * bx + by * by, cx * cx + cy * cy
+    ux, uy = (cy * b2 - by * c2) / d, (bx * c2 - cx * b2) / d
+    r, turn = math.hypot(ux, uy), 2 * math.pi
+    at = lambda x, y: math.atan2(y - uy, x - ux)
+    first, middle, last = at(0, 0), at(bx, by), at(cx, cy)
+    sweep = (last - first) % turn
+    if (middle - first) % turn > sweep:
+        sweep -= turn
+    step = 2 * math.acos(max(0.0, 1 - 400 / r)) if r > 2000 else math.pi / 4
+    n = max(1, math.ceil(abs(sweep) / step))
+    inner = [(round(ax + ux + r * math.cos(first + sweep * i / n)), round(ay + uy + r * math.sin(first + sweep * i / n))) for i in range(1, n)]
+    return [s, *inner, e]
+def bend(t):
+    return [(int(p.x), int(p.y)) for p in (t.GetStart(), t.GetMid(), t.GetEnd())]
+"""
+
+
 def _extract_board_copper_isolated(board_pcb_path: Path) -> dict:
     """Extract copper layers, tracks, and vias (exact integer nm) in a clean pcbnew subprocess."""
-    code = f"""
+    code = CHORDS + f"""
 import json, pcbnew
+arcs = []
 board = pcbnew.LoadBoard({str(board_pcb_path)!r})
 cu_layers = [(int(lid), board.GetLayerName(int(lid))) for lid in board.GetEnabledLayers().CuStack()]
 lmap = dict(cu_layers)
@@ -147,15 +175,21 @@ for item in board.GetTracks():
             raise ValueError("Only through vias are supported for audited SES export.")
         pos = item.GetPosition()
         vias.append([nm, int(pos.x), int(pos.y), int(item.GetWidth(pcbnew.F_Cu)), int(item.GetDrill()), int(item.TopLayer()), int(item.BottomLayer())])
+    elif item.GetClass() == "PCB_ARC":
+        lid, width, way = int(item.GetLayer()), int(item.GetWidth()), bend(item)
+        if lid in lmap:
+            arcs.append([nm, lid, width, *(v for p in way for v in p)])
+            for (x, y), (u, v) in zip(chords(*way), chords(*way)[1:]):
+                tracks.append([nm, lid, lmap[lid], width, x, y, u, v])
     elif item.GetClass() != "PCB_TRACK":
-        raise ValueError("Only straight tracks and through vias are supported.")
+        raise ValueError("Only tracks and through vias are supported.")
     elif isinstance(item, pcbnew.PCB_TRACK):
         lid = int(item.GetLayer())
         if lid not in lmap:
             continue
         st, en = item.GetStart(), item.GetEnd()
         tracks.append([nm, lid, lmap[lid], int(item.GetWidth()), int(st.x), int(st.y), int(en.x), int(en.y)])
-print(json.dumps({{"cu_layers": cu_layers, "tracks": tracks, "vias": vias}}))
+print(json.dumps({{"cu_layers": cu_layers, "tracks": tracks, "vias": vias, **({{"arcs": arcs}} if arcs else {{}})}}))
 """
     return _run_py_isolated(code)
 
@@ -315,6 +349,7 @@ def run_specctra_eco(
     allow_hdi_blind_vias: bool = False,
     routing_goal: str = "balanced",
     pour_nets: list[str] | None = None,
+    pour_gaps: list | None = None,
     inherit_violations: bool = False,
     allowed_errors: int = 0,
     eval_project_path: Path | None = None,
@@ -503,6 +538,7 @@ res = pf_cdrr.solve_standalone(
     enable_highspeed={bool(enable_highspeed)!r},
     routing_goal={routing_goal!r},
     pour_net_names={sorted(pour_nets or [])!r},
+    pour_gaps={list(pour_gaps or [])!r},
     inherit_violations={bool(inherit_violations)!r},
     keep_routing={eco_rip_items is not None!r},
 )

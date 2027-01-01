@@ -1131,6 +1131,7 @@ def solve_standalone(
     tune_skew: bool = True,
     routing_goal: str = "balanced",
     pour_net_names: list[str] | None = None,
+    pour_gaps: list | None = None,
     inherit_violations: bool = False,
     keep_routing: bool = False,
 ) -> dict:
@@ -1139,6 +1140,10 @@ def solve_standalone(
     ``pour_net_names`` lists nets joined by copper pours whose fills were cleared
     for routing. Their open connections and dangling copper are left to the
     caller, who must refill the pours and verify the result.
+
+    ``pour_gaps`` lists places on those nets, as [net, x, y] in nanometers, that
+    the pour does not reach. Each is routed until it meets a pad or via of its
+    net that was not cut off with it.
 
     ``inherit_violations`` accepts the DRC violations already present between
     the same items when routing starts, such as pad spacing on an existing
@@ -1174,8 +1179,53 @@ def solve_standalone(
         if poured or inherit_violations:
             held = frozenset(name_to_code[nm] for nm in poured if nm in name_to_code)
 
+            gaps = [(name_to_code[nm], x / 1e6, y / 1e6) for nm, x, y in (pour_gaps or []) if nm in name_to_code]
+
+            def island(code, x, y):
+                """Pads, vias and track ends joined by track to a point, without any pour."""
+                lines = [t for t in engine.get_tracks() if t.net_code == code]
+                spots = [(v.x_mm, v.y_mm, v.diameter_mm / 2, True) for v in engine.get_vias() if v.net_code == code]
+                spots += [(p.x_mm, p.y_mm, max(p.width_mm, p.height_mm) / 2, True) for p in cache.pads_by_net.get(code, ())]
+                todo, seen, used = [(x, y)], {(round(x, 3), round(y, 3))}, set()
+                stops = set()
+                while todo:
+                    a, b = todo.pop()
+                    reach = .01
+                    for i, (u, v, r, _) in enumerate(spots):
+                        if math.hypot(a - u, b - v) <= r + .01:
+                            stops.add((round(u, 3), round(v, 3)))
+                            if (round(u, 3), round(v, 3)) not in seen:
+                                seen.add((round(u, 3), round(v, 3)))
+                                todo.append((u, v))
+                            reach = max(reach, r)
+                    for i, t in enumerate(lines):
+                        if i in used:
+                            continue
+                        ends = ((t.x1_mm, t.y1_mm), (t.x2_mm, t.y2_mm))
+                        if any(math.hypot(a - u, b - v) <= reach + t.width_mm / 2 for u, v in ends):
+                            used.add(i)
+                            for u, v in ends:
+                                if (round(u, 3), round(v, 3)) not in seen:
+                                    seen.add((round(u, 3), round(v, 3)))
+                                    todo.append((u, v))
+                return seen, stops
+
+            cut_off = {code: set() for code, *_ in gaps}
+            for code, x, y in gaps:
+                cut_off[code] |= island(code, x, y)[1]
+
             def pending():
-                return [e for e in raw_ratsnest() if e.net_code not in held]
+                edges = raw_ratsnest()
+                left = [e for e in edges if e.net_code not in held]
+                for code, x, y in gaps:
+                    points, stops = island(code, x, y)
+                    if stops - cut_off[code]:
+                        continue
+                    near = [e for e in edges if e.net_code == code and any(
+                        math.hypot(e.x1_mm - u, e.y1_mm - v) < .02 or math.hypot(e.x2_mm - u, e.y2_mm - v) < .02 for u, v in points)]
+                    if near:
+                        left.append(min(near, key=lambda e: math.hypot(e.x2_mm - e.x1_mm, e.y2_mm - e.y1_mm)))
+                return left
 
             def on_pour(v):
                 nets = set(v.net_names)
@@ -1194,6 +1244,26 @@ def solve_standalone(
                         kept.append(v)
                 return kept
 
+            # Without the fills a stitching via looks loose and a whole pour looks unrouted. Nothing that is
+            # already on a poured net may be cleaned up or ripped here. What was in the way is gone by now.
+            raw_cleanup, raw_rip = engine.cleanup_tracks, engine.delete_routing_of_nets
+            raw_cut, raw_pull = engine.delete_track_near, engine.delete_via_near
+
+            def cleanup(*a, net_codes=None, **k):
+                wanted = [n for n in (net_codes or sorted(cache.net_names)) if n > 0 and n not in held]
+                if not wanted:
+                    k["dry_run"], wanted = True, sorted(held)[:1]
+                return raw_cleanup(*a, net_codes=wanted, **k)
+
+            def rip(codes, *a, **k):
+                codes = [n for n in codes if n not in held]
+                return raw_rip(codes, *a, **k) if codes else 0
+
+            if held:
+                engine.cleanup_tracks, engine.delete_routing_of_nets = cleanup, rip
+                engine.delete_track_near = lambda x1, y1, x2, y2, layer, net, *a, **k: (
+                    False if net in held else raw_cut(x1, y1, x2, y2, layer, net, *a, **k))
+                engine.delete_via_near = lambda x, y, net, *a, **k: False if net in held else raw_pull(x, y, net, *a, **k)
             engine.get_ratsnest = pending
             engine.get_unrouted_count = lambda: len(pending())
             engine.run_drc = lambda *a, **k: counted(raw_drc(*a, **k))

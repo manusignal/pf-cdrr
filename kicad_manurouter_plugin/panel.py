@@ -22,6 +22,11 @@ def guide_text(guide):
     return "; ".join(parts)
 
 
+def pair_text(pair):
+    return "Check by hand: the pair %s was pulled apart. Length difference %.2f to %.2f mm, side by side %d%% to %d%%." % (
+        " and ".join(pair["nets"]), *pair["skew"], *(100 * v for v in pair["beside"]))
+
+
 class Preview(wx.Panel):
     """The board with one candidate. Red was removed, green was added."""
 
@@ -254,7 +259,8 @@ class Window(wx.Frame):
         self.view.show(self.state["layout"], report or dict(geometry=dict(same=self.state["report"]["geometry"]["same"],
                        removed=dict(tracks=[], vias=[]), added=dict(tracks=[], vias=[]))))
         words = guide_text(report["guided"]) if report and report.get("guided") else ""
-        self.about.SetLabel("Green is new track, red is removed." + ("\nChecked by KiCad: " + words + "." if words else ""))
+        self.about.SetLabel("Green is new track, red is removed." + ("\nChecked by KiCad: " + words + "." if words else "")
+                            + "".join("\n" + pair_text(p) for p in (report or {}).get("pairs", []) if p["damaged"]))
         self.body.Layout()
 
     def draft(self):
