@@ -68,6 +68,9 @@ def _interpreter(code: str, engine: bool = False) -> tuple[str, dict[str, str]]:
     return str(python), env
 
 
+CRASH_RETRIES = 3
+
+
 def _run_py_isolated(code: str, *, timeout: int = 240, engine: bool = False) -> dict:
     with tempfile.NamedTemporaryFile("w+", suffix=".json", delete=False) as tf:
         out_json = Path(tf.name)
@@ -76,15 +79,25 @@ def _run_py_isolated(code: str, *, timeout: int = 240, engine: bool = False) -> 
             "print(json.dumps(", "open(__OUT_JSON__, 'w').write(json.dumps("
         )
         python, env = _interpreter(code, engine)
-        proc = subprocess.run(
-            [python, "-c", wrapped],
-            env=env,
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-        )
-        if proc.returncode != 0:
-            raise RuntimeError(f"Subprocess failed (rc={proc.returncode}):\n{(proc.stderr or proc.stdout)[-1200:]}")
+        # KiCad's zone filler crashes at random on some boards, about once in ten runs on One Air Max.
+        # The scripts read one file and write another, so a run that was killed can be repeated.
+        for attempt in range(CRASH_RETRIES + 1):
+            out_json.write_text("")
+            proc = subprocess.run(
+                [python, "-c", wrapped],
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+            )
+            if proc.returncode >= 0 or out_json.read_text().strip():
+                break
+        finished = proc.returncode < 0 and out_json.read_text().strip()  # It crashed while closing, after its work was done.
+        if proc.returncode != 0 and not finished:
+            said = "\n".join(line for line in (proc.stderr or proc.stdout).splitlines() if "create wxApp before calling this" not in line)
+            if proc.returncode < 0:
+                said = (said + f"\nKiCad crashed {CRASH_RETRIES + 1} times on this board.").strip()
+            raise RuntimeError(f"Subprocess failed (rc={proc.returncode}):\n{said[-1200:]}")
         text = out_json.read_text().strip()
         if not text:
             raise RuntimeError(f"Empty JSON payload from subprocess.\nstderr: {proc.stderr[-600:]}")

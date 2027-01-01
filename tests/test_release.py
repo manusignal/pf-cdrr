@@ -21,6 +21,28 @@ ROOT = Path(__file__).resolve().parents[1]
 SAMPLE = ROOT / "examples/0400_sample.dsn"
 
 
+class Crashes(unittest.TestCase):
+    def test_a_crashed_script_is_repeated_and_an_error_is_not(self):
+        with tempfile.TemporaryDirectory() as d:
+            count = Path(d) / "count"
+            script = f"""
+import json, os, signal
+from pathlib import Path
+p = Path({str(count)!r}); n = len(p.read_text()) if p.exists() else 0; p.write_text("x" * (n + 1))
+if n < 2:
+    os.kill(os.getpid(), signal.SIGSEGV)
+print(json.dumps(n))
+"""
+            self.assertEqual(eco._run_py_isolated(script), 2)
+            count.unlink()
+            with self.assertRaisesRegex(RuntimeError, "crashed 4 times"):
+                eco._run_py_isolated(script.replace("n < 2", "True"))
+            count.unlink()
+            with self.assertRaisesRegex(RuntimeError, "no such net"):
+                eco._run_py_isolated(script.replace("if n < 2:", "if True:").replace("os.kill(os.getpid(), signal.SIGSEGV)", "raise ValueError('no such net')"))
+            self.assertEqual(len(count.read_text()), 1)
+
+
 class Videos(unittest.TestCase):
     @unittest.skipUnless(shutil.which("ffmpeg"), "needs ffmpeg")
     def test_every_video_decodes(self):
