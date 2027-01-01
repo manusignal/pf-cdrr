@@ -129,7 +129,7 @@ Almost every miss is a net the router could not complete under the instruction. 
 
 **Curves.** Boards with curved tracks now open. The router works on a private copy with straight pieces within 0.4 micrometers of each curve. Curves outside the edited track stay exactly as they were. New track is always straight.
 
-**Pours.** This is the weakest point. The large test above uses boards without pours. On StickHub, a KiCad demo with curves, pours and a dense layout, 2 of 7 moves were repaired, and on One Air Max none. Selected nets with a pour are now left to the pour, and only pads it does not reach get a track.
+**Pours.** This is the weakest point. The large test above uses boards without pours. On StickHub, a KiCad demo with curves, pours and a dense layout, 6 of 12 moves were repaired, and on One Air Max none of 12. Selected nets with a pour are now left to the pour, and only pads it does not reach get a track.
 
 ## Start from a written request
 
