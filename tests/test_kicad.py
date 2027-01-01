@@ -596,7 +596,7 @@ t = max((t for t in b.GetTracks() if t.GetClass() == "PCB_TRACK" and t.GetNetnam
 a, e = t.GetStart(), t.GetEnd()
 dx, dy, n = e.x - a.x, e.y - a.y, math.hypot(e.x - a.x, e.y - a.y)
 arc = k.PCB_ARC(b)
-arc.SetStart(a); arc.SetEnd(e); arc.SetMid(k.VECTOR2I(int((a.x + e.x) / 2 - dy / n * 20000), int((a.y + e.y) / 2 + dx / n * 20000)))
+arc.SetStart(a); arc.SetEnd(e); arc.SetMid(k.VECTOR2I(int((a.x + e.x) / 2 - dy / n * 150000), int((a.y + e.y) / 2 + dx / n * 150000)))
 arc.SetWidth(t.GetWidth()); arc.SetLayer(t.GetLayer()); arc.SetNet(t.GetNet())
 b.Remove(t); b.Add(arc)
 k.SaveBoard({str(path)!r}, b)

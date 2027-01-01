@@ -3,7 +3,7 @@
 #   curl -fsSL <address>/install.sh | sh
 # MANUROUTER_URL and MANUROUTER_SHA256 replace the address and checksum of the release.
 set -eu
-version=0.1.0
+version=0.1.1
 sum="${MANUROUTER_SHA256:-}"  # packaging/release.sh fills this in for a release.
 url="${MANUROUTER_URL:-https://github.com/manusignal/pf-cdrr/releases/download/v$version/ManuRouter-$version-macos26-arm64.tar.gz}"
 target="${MANUROUTER_HOME:-$HOME/Applications/ManuRouter}"

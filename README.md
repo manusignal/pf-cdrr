@@ -23,7 +23,7 @@ Moving one small component by 1–2 mm on every board in **PCBench** (`1,182` hu
 
 - **Real boards carry pre-existing DRC errors:** `898 / 1,056` PCBench boards fail spotless DRC before any change. ManuRouter diffs violations by KiCad item UUID so untouched pre-existing violations carry over while any open net, short, or new error rejects the candidate.
 - **Optional local LLM request reader (`route/intent.py`):** Routing, checking, and the KiCad plugin need no language model. With a local OpenAI-compatible server (Ollama, LM Studio, or llama.cpp), code extracts exact board names and checks every model-assigned role and quote. Scored on **360 requests written by Gemma 4 12B across 12 voices and 5 languages**, checks lifted `Qwen3.5 9B` from `162/360` raw to **`352/360` (`97.8%`)** (`100/360` for rules alone).
-- **Honest scope & current status:** 2- and 4-layer boards with closed outlines, straight tracks, and through vias. Custom `.kicad_dru` rules (verified via probe rule) and refilled copper pours work on sample projects and are untested at scale. The packaged KiCad 9/10 plugin needs a Mac with Apple silicon and macOS 26 (early preview, not yet tried on a second Mac); Linux and Windows packages are not built yet. Full details in [route/README.md](route/README.md) and [launch/ECO_BENCHMARK_POST.md](launch/ECO_BENCHMARK_POST.md).
+- **Honest scope & current status:** 2- and 4-layer boards with closed outlines and through vias. **On dense real boards with ground pours it often finds no repair** (6 of 12 small moves on StickHub, 0 of 12 on One Air Max, both KiCad demos). The table above is from boards without pours. Differential pairs are routed one net at a time, with a warning when a pair was pulled apart. Custom `.kicad_dru` rules are untested at scale. The packaged KiCad 9/10 plugin needs a Mac with Apple silicon and macOS 26 (early preview, not yet tried on a second Mac); Linux and Windows packages are not built yet. Full details in [route/README.md](route/README.md) and [launch/ECO_BENCHMARK_POST.md](launch/ECO_BENCHMARK_POST.md).
 
 ### Looking for 3 KiCad 9/10 design partners
 If you reroute KiCad boards after engineering changes and would spend two hours replaying two past changes locally on your machine (nothing leaves your computer), write to [hello@manusignal.com](mailto:hello@manusignal.com) (please do not attach private board files) or send a link to a public KiCad repo you want tested. See [route/PILOT.md](route/PILOT.md).
@@ -34,9 +34,9 @@ If you reroute KiCad boards after engineering changes and would spend two hours 
 
 - **Install for KiCad 9 or 10** (Mac with Apple silicon and macOS 26, 96 MB, early preview):
   ```sh
-  curl -fsSL https://github.com/manusignal/pf-cdrr/releases/download/v0.1.0/install.sh | sh
+  curl -fsSL https://github.com/manusignal/pf-cdrr/releases/download/v0.1.1/install.sh | sh
   ```
-  Restart the PCB editor, open a board and press **ManuRouter**. It installs to `~/Applications/ManuRouter` and adds one plugin folder to KiCad. The [release page](https://github.com/manusignal/pf-cdrr/releases/tag/v0.1.0) has the matching source and checksums. How the button works: [packaging/README.md](packaging/README.md).
+  Restart the PCB editor, open a board and press **ManuRouter**. It installs to `~/Applications/ManuRouter` and adds one plugin folder to KiCad. The [release page](https://github.com/manusignal/pf-cdrr/releases/tag/v0.1.1) has the matching source and checksums. How the button works: [packaging/README.md](packaging/README.md).
 - **Local web workspace (development environment):**
   ```sh
   PCBWORLD_ROOT=/path/to/PCBWorld PYTHON=/path/to/environment/bin/python ./route.sh

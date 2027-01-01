@@ -28,7 +28,7 @@ Every claim below matches saved files in `results/eco_pcbench_v2.json`, `results
 > 2. **Keeping surviving copper mattered more than the router algorithm.** Ripping up whole nets only repaired 694/973 (71.3%) and tore out a median of 136 mm of track. Removing only broken segments and reconnecting from good copper jumped to 818/973 (84.1%) and dropped median removed track to 9.7 mm.
 > 3. **Fair comparison against Freerouting 2.6.0:** Inside our exact same good-copper + KiCad-DRC harness (plus giving Freerouting the board edge rule KiCad's export drops), Freerouting repaired 735/973 (75.5%) vs. 817/973 (84.0%) for ours—and it solved 13 boards ours missed with fewer vias.
 >
-> Honest caveats: these are synthetic 1–2 mm part moves (not recorded production ECOs), we fixed bugs while looking at failures on this corpus, pours and `.kicad_dru` custom rules work on our sample KiCad 9/10 projects but aren't in the 1,182-board set, and our packaged KiCad plugin is an early preview that needs a Mac with Apple silicon and macOS 26 (GPLv3 source is on GitHub: https://github.com/manusignal/pf-cdrr). If you're on Linux/Windows and just want to click something in the browser, there's also a 240 KB WebAssembly demo of the bare-board core linked from the article.
+> Honest caveats: these are synthetic 1–2 mm part moves (not recorded production ECOs), we fixed bugs while looking at failures on this corpus, the 1,182-board set has no ground pours and on dense real boards with pours it still often finds no repair, and our packaged KiCad plugin is an early preview that needs a Mac with Apple silicon and macOS 26 (GPLv3 source is on GitHub: https://github.com/manusignal/pf-cdrr). If you're on Linux/Windows and just want to click something in the browser, there's also a 240 KB WebAssembly demo of the bare-board core linked from the article.
 >
 > If anyone has a public KiCad repo with a messy part move or ECO they want to see tested, drop the link in the comments and I'll run ManuRouter on it and post the KiCad-verified copper diff.
 
@@ -57,7 +57,7 @@ Every claim below matches saved files in `results/eco_pcbench_v2.json`, `results
 > Full writeup (including everything that still fails): https://manusignal.com/research/kicad-eco-routing
 > Source (GPLv3): https://github.com/manusignal/pf-cdrr
 >
-> **Honest limits today:** 2- and 4-layer boards with closed outlines, straight tracks, and through vias. The packaged plugin needs a Mac with Apple silicon and macOS 26 right now, and has not been tried on a second Mac yet (Linux/Windows packaging is next depending on demand).
+> **Honest limits today:** 2- and 4-layer boards with closed outlines and through vias. On dense boards with ground pours it often finds no repair yet. It warns about differential pairs but does not route them together. The packaged plugin needs a Mac with Apple silicon and macOS 26 right now, and has not been tried on a second Mac yet (Linux/Windows packaging is next depending on demand).
 >
 > **Looking for 3 KiCad 9/10 users with a Mac on macOS 26:** If you regularly reroute after ECOs and would spend ~2 hours replaying 2 past changes locally on your own machine (nothing leaves your computer), reply here or email hello@manusignal.com — or drop a link to a public KiCad repo and I'll run a repair and share the diff.
 

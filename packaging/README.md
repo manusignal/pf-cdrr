@@ -1,6 +1,6 @@
 # Install on another Mac
 
-Users run the command in the [main README](../README.md). This page is about building the package. `packaging/release.sh 0.1.0` builds it together with the matching source, checksums and installer.
+Users run the command in the [main README](../README.md). This page is about building the package. `packaging/release.sh 0.1.1` builds it together with the matching source, checksums and installer.
 
 `packaging/build_macos.py` assembles one folder of about 280 MB with the app, a private Python and the routing engine. It uses the KiCad 9 or 10 already on the computer for reading, writing and checking boards.
 
